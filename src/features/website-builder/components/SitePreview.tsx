@@ -21,7 +21,7 @@ export function SitePreview({ data, title, className, style }: {
       title={title}
       className={className}
       style={{ width: "100%", height: "100%", border: 0, display: "block", ...style }}
-      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+      sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
       srcDoc={mounted ? html : ""}
     />
   );

@@ -165,7 +165,7 @@ export const SITE_SCRIPT = `
   });
 
   /* share: the phone's share sheet where available, otherwise WhatsApp */
-  $("[data-share]").forEach(function (b) {
+  $$("[data-share]").forEach(function (b) {
     b.addEventListener("click", function () {
       var url = location.href.split("#")[0].replace(/[?&]embed\b/, "");
       var text = cfg.couple + " are getting married! All the details are here:";
@@ -177,7 +177,13 @@ export const SITE_SCRIPT = `
   /* copy UPI */
   $$("[data-copy]").forEach(function (b) {
     b.addEventListener("click", function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-copy"));
+      var value = b.getAttribute("data-copy");
+      var fallback = function () {
+        var t = document.createElement("textarea"); t.value = value; t.setAttribute("readonly", "");
+        t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+        try { document.execCommand("copy"); } catch (e) {} t.remove();
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(value).catch(fallback); else fallback();
       b.textContent = "Copied ✓";
       setTimeout(function () { b.textContent = "Copy"; }, 1600);
     });

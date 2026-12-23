@@ -6,15 +6,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { defaultInviteData, type InviteData } from "@/features/digital-invite";
-import { defaultSiteData, MAX_CUSTOM_PAGES, MAX_DAILY_PICS, type SiteData } from "@/features/website-builder";
+import { defaultSiteData, type SiteData } from "@/features/website-builder";
 import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
+import { isUuid } from "@/lib/ids";
 import { findEditableSite } from "./lib/access";
+import { sanitizeInviteData, sanitizeSiteData } from "./lib/sanitize";
 import { baseOf, coupleSlug, publicPath, slugify } from "./lib/slug";
 
 /** Whole site per save, photos included. Matches experimental.serverActions.bodySizeLimit (8 MB). */
 const MAX_CONTENT_BYTES = 7.5 * 1024 * 1024;
 
 type Kind = "website" | "digital_invite";
+const KINDS: readonly Kind[] = ["website", "digital_invite"];
 const editorPath = (kind: Kind, id: string) => `/studio/${kind === "website" ? "website" : "invitation"}/${id}`;
 
 /** "Ananya & Kabir" → ["Ananya", "Kabir"] */
@@ -28,12 +31,14 @@ const randomSuffix = () => randomBytes(3).toString("hex").slice(0, 4);
 /** New website or invitation, pre-filled with sample content (and the couple's names when known). */
 export async function createSite(kind: Kind) {
   const me = await requireVerifiedUser();
+  if (!KINDS.includes(kind)) return;
   await insertSite(kind, { id: me.id, name: me.name, username: me.username });
 }
 
 /** Admin: create a website or invitation owned by a customer, then open it in the editor. */
 export async function createSiteFor(userId: string, kind: Kind) {
   await requireAdmin();
+  if (!KINDS.includes(kind) || !isUuid(userId)) return;
   const [owner] = await db
     .select({ id: schema.users.id, name: schema.users.name, username: schema.users.username })
     .from(schema.users)
@@ -73,17 +78,17 @@ export async function saveSite(id: string, content: unknown): Promise<SaveResult
   const site = await findEditableSite(me, id);
   if (!site) return { ok: false, error: "This site no longer exists or isn't yours." };
 
-  const json = JSON.stringify(content ?? null);
-  if (json.length > MAX_CONTENT_BYTES) {
+  // rebuild the content from known fields only: wrong types, unsafe links and oversized lists are dropped
+  const clean = site.kind === "website" ? sanitizeSiteData(content) : sanitizeInviteData(content);
+  if (!clean) return { ok: false, error: "Couldn't read the changes. Reload the page and try again." };
+  if (JSON.stringify(clean).length > MAX_CONTENT_BYTES) {
     return { ok: false, error: "Too many large photos to save. Remove a few photos and try again." };
   }
-  const valid = site.kind === "website" ? isSiteData(content) : isInviteData(content);
-  if (!valid) return { ok: false, error: "Couldn't read the changes. Reload the page and try again." };
 
   const now = new Date();
   await db
     .update(schema.sites)
-    .set({ content: content as SiteData | InviteData, weddingDate: weddingDate(content), updatedAt: now })
+    .set({ content: clean, weddingDate: weddingDate(clean), updatedAt: now })
     .where(eq(schema.sites.id, id));
   if (site.status === "published") revalidatePath(publicPath(site.kind, site.slug));
   return { ok: true, savedAt: now.toISOString() };
@@ -153,28 +158,6 @@ export async function unpublishSite(id: string): Promise<SaveResult> {
 
 // ---------- helpers ----------
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-
-function isSiteData(v: unknown): v is SiteData {
-  return isObj(v) && typeof v.theme === "string" && typeof v.p1 === "string" && typeof v.p2 === "string" && Array.isArray(v.events) && validPages(v.customPages) && validPics(v.picOfDay);
-}
-
-/** Pic of the day: optional, at most 7 photos with captions. */
-function validPics(v: unknown): boolean {
-  if (v === undefined) return true;
-  return Array.isArray(v) && v.length <= MAX_DAILY_PICS && v.every((p) => isObj(p) && typeof p.photo === "string" && typeof p.caption === "string");
-}
-
-/** The couple's own pages: optional, at most 6, and every field the right type (the site renderer trusts them). */
-function validPages(v: unknown): boolean {
-  if (v === undefined) return true;
-  if (!Array.isArray(v) || v.length > MAX_CUSTOM_PAGES) return false;
-  const text = ["id", "title", "subtitle", "text", "linkLabel", "linkUrl"];
-  return v.every((p) => isObj(p) && text.every((k) => typeof p[k] === "string") && Array.isArray(p.photos) && p.photos.every((x) => typeof x === "string"));
-}
-
-function isInviteData(v: unknown): v is InviteData {
-  return isObj(v) && typeof v.design === "string" && typeof v.one === "string" && typeof v.two === "string" && Array.isArray(v.places);
-}
 
 function weddingDate(content: unknown): string | null {
   const d = isObj(content) && typeof content.date === "string" ? content.date.slice(0, 10) : "";

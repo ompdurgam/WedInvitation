@@ -10,6 +10,9 @@ Wedding tools built with **Next.js 16 (App Router)**, **React 19** and **TypeScr
 | `/cards` | Invitation card maker : 51 designs (21 by faith: Hindu, Muslim, Sikh, Christian, Jain, Buddhist, Parsi; 30 by style), 6 layouts, 8 languages, 1080×1920 PNG and printable PDF |
 | `/invitations` | Catalogue of 26 digital-invitation designs (`/digital-invitations` redirects here) with live phone previews and colour switching |
 | `/demo/[design]-[colour]` | A full digital invitation, e.g. `/demo/aquarelle`, `/demo/royal-emerald`. `?open` skips the envelope, `?embed` hides controls |
+| `/about`, `/contact` | About Us and Contact Us (contact details come from `src/config/site.ts`) |
+| `/privacy-policy`, `/terms`, `/refund-policy` | Policies (drafts: have them reviewed before launch) |
+| `/blog`, `/blog/[slug]` | Guides; add a post in `src/features/blog/posts.ts` |
 
 `/websites`, `/aquarelle` and `/demo-<slug>` redirect to the routes above.
 
@@ -29,6 +32,10 @@ npm run dev        # http://localhost:3000
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm run typecheck` | TypeScript without emitting |
+| `npm test` | Unit tests (Node's test runner): content cleaning, HTML escaping, passwords, redirects, addresses |
+| `npm run check` | Everything CI should run: typecheck, lint, tests, production build |
+
+Set `NEXT_DIST_DIR=.next-verify` to build into a separate folder, e.g. while `npm run dev` is running.
 
 ## Project structure
 
@@ -213,3 +220,25 @@ Lost the admin password? `npm run admin:create -- --username admin --reset`.
 Code: `src/features/studio/` (actions: create, autosave, publish; `lib/access.ts`: owner, member or admin may edit, everyone else gets a 404). Both editors use `StepEditor` from the website-builder feature, so they share the step bar, sticky phone buttons and preview sheet. The invitation's editable fields are `InviteData` in `src/features/digital-invite/lib/types.ts`, stored in `sites.content` (no migration needed for new fields; missing ones are filled from the defaults when loading).
 
 **Photos** are saved inside the page content for now (resized on the phone first). Each save may be up to 8 MB (`experimental.serverActions.bodySizeLimit`). Move photos to object storage (the `photos` table is ready) before real traffic.
+
+## Security
+
+| Threat | Protection |
+| --- | --- |
+| Script injection (XSS) in couples' content | Every save is rebuilt by `features/studio/lib/sanitize.ts`: only known fields, right types, length and list limits, `http(s)` links only, raster images only (no SVG). The same cleaning runs again before rendering, so old rows are covered. React escapes invitations; the website renderer escapes every field (`escapeHtml`, `scriptJson`). |
+| A slip in the website renderer | Wedding websites (`/website/*`, `/w/*`) are served with a CSP **sandbox**: they run as an opaque origin with no access to portal cookies or actions, `connect-src 'none'`, `form-action 'none'`. The builder preview iframe is sandboxed too. |
+| SQL injection | All queries go through Drizzle with bound parameters; no raw SQL with user input. Ids are checked as UUIDs before any query. |
+| Stolen sessions / CSRF | Random 256-bit session tokens, only their SHA-256 stored. Cookie is `httpOnly`, `SameSite=Lax`, and in production `Secure` with the `__Host-` prefix. Server actions check the request origin (Next.js). |
+| Password guessing | scrypt hashes; 5 failures per User ID or IP lock for 15 minutes; same timing for unknown users; malformed hashes fail closed. |
+| Open redirects after sign-in | `lib/auth/redirect.ts` allows only same-site paths. |
+| Clickjacking, sniffing, leaks | `frame-ancestors 'self'`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS (production). Signed-in pages are `no-store`. |
+| Access to other couples' work | Every studio page and action checks the owner, a site member or an admin (`features/studio/lib/access.ts`); admin actions call `requireAdmin()`. |
+
+### Before going live
+
+1. Serve over **HTTPS** only (Vercel, or a proxy that sets `X-Forwarded-For`; the login limiter trusts its first value).
+2. Use a hosted PostgreSQL with TLS: add `?sslmode=require` to `DATABASE_URL`. Turn on automatic backups.
+3. Run `npm run db:migrate` against the production database, then `npm run admin:create` once.
+4. The login limiter and sessions are fine on **one** server. With several, move the limiter to the database or Redis.
+5. Photos are stored inside the content as data URLs (8 MB per save). Move them to object storage (S3, R2, Supabase Storage) before many couples sign up.
+6. `npm audit` reports a moderate esbuild issue inside **drizzle-kit** (a development tool, never shipped or run in production). The app's own dependencies report 0 vulnerabilities (`npm audit --omit=dev`).

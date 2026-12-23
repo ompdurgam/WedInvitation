@@ -4,6 +4,12 @@ export const siteConfig = {
   domain: "wedinvitation.in",
   tagline: "Thoughtful tools for planning a wedding without the chaos.",
   email: "hello@example.com",
+  /** Legal name and address shown on the policy and contact pages. Fill in before going live. */
+  legalName: "WedInvitation",
+  address: "",
+  /** Social profiles; empty ones are hidden. */
+  instagram: "",
+  facebook: "",
   // WhatsApp number in international format without "+", e.g. "919876543210"
   whatsapp: "",
   /** Stamp the logo (top-left) and website address (bottom-right) on invitation cards. */
@@ -29,41 +35,47 @@ export const navGroups: { title: string; links: NavLink[] }[] = [
   },
 ];
 
+export type ExploreIcon = "about" | "contact" | "privacy" | "terms" | "refund";
+
+/** Plain links after the studios in the menu. */
+export const navLinks: NavLink[] = [
+  { label: "Pricing", href: "/#pricing" },
+  { label: "Blogs", href: "/blog" },
+];
+
+/** The "Explore" section of the menu (with icons) and of the footer. */
+export const exploreLinks: (NavLink & { icon: ExploreIcon })[] = [
+  { label: "About Us", href: "/about", icon: "about" },
+  { label: "Contact Us", href: "/contact", icon: "contact" },
+  { label: "Privacy Policy", href: "/privacy-policy", icon: "privacy" },
+  { label: "Terms & Conditions", href: "/terms", icon: "terms" },
+  { label: "Refund Policy", href: "/refund-policy", icon: "refund" },
+];
+
 export const footerColumns: { title: string; links: NavLink[] }[] = [
-  {
-    title: "Planners",
-    links: [
-      { label: "Planner Kit", href: "#" },
-      { label: "Budget Tracker", href: "#" },
-      { label: "Guest List", href: "#" },
-      { label: "Gift Tracker", href: "#" },
-    ],
-  },
   {
     title: "Studios",
     links: [
       { label: "Cards", href: "/cards" },
       { label: "Wedding websites", href: "/websites/create" },
       { label: "Invitations", href: "/invitations" },
-      { label: "Pricing", href: "#" },
-    ],
-  },
-  {
-    title: "Free tools",
-    links: [
-      { label: "Checklist", href: "#" },
-      { label: "Budget calculator", href: "#" },
-      { label: "Hashtag generator", href: "#" },
-      { label: "Vow writer", href: "#" },
+      { label: "Pricing", href: "/#pricing" },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "About", href: "#" },
-      { label: "Contact", href: "#" },
-      { label: "FAQ", href: "#" },
-      { label: "Refunds", href: "#" },
+      { label: "About Us", href: "/about" },
+      { label: "Contact Us", href: "/contact" },
+      { label: "Blogs", href: "/blog" },
+    ],
+  },
+  {
+    title: "Policies",
+    links: [
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms & Conditions", href: "/terms" },
+      { label: "Refund Policy", href: "/refund-policy" },
     ],
   },
 ];

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { defaultInviteData, InvitationRenderer, resolveDesign, type InviteData } from "@/features/digital-invite";
 import { COUPLE_SLUG } from "@/features/studio";
+import { sanitizeInviteData } from "@/features/studio/lib/sanitize";
 import { getPublishedSite } from "@/features/studio/queries";
 
 type Params = { slug: string };
@@ -9,7 +10,7 @@ type Params = { slug: string };
 async function load(slug: string): Promise<InviteData | null> {
   if (!COUPLE_SLUG.test(slug)) return null;
   const site = await getPublishedSite("digital_invite", slug);
-  return site ? { ...defaultInviteData(), ...(site.content as InviteData) } : null;
+  return site ? sanitizeInviteData({ ...defaultInviteData(), ...(site.content as object) }) : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {

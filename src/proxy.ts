@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
 // Optimistic check only: no cookie → send to /login. The real check (session in the
 // database, role) happens in each page and server action via src/lib/auth/dal.ts.
-const SESSION_COOKIE = "wi_session";
+
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

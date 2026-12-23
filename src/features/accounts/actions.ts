@@ -7,6 +7,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth/dal";
+import { isUuid } from "@/lib/ids";
+
+const MAX_NAME = 100;
+const MAX_EMAIL = 254;
 import { generatePassword, hashPassword, passwordProblem, suggestUsername, USERNAME_PATTERN } from "@/lib/auth/password";
 import { destroyAllSessions } from "@/lib/auth/session";
 import { normalisePhone } from "./lib/phone";
@@ -38,6 +42,7 @@ export async function createCustomer(_prev: CreateState, form: FormData): Promis
   };
 
   if (!fields.name) return { error: "Enter the customer's name.", fields };
+  if (fields.name.length > MAX_NAME) return { error: `Keep the name under ${MAX_NAME} characters.`, fields };
   const username = fields.username || suggestUsername(fields.name);
   if (!USERNAME_PATTERN.test(username)) {
     return { error: "User ID: 3–32 characters, lowercase letters, numbers, dot, dash or underscore.", fields };
@@ -76,6 +81,7 @@ export type ResetState = { error?: string; credentials?: Credentials } | undefin
 
 export async function resetPassword(userId: string, _prev: ResetState, _form: FormData): Promise<ResetState> {
   await requireAdmin();
+  if (!isUuid(userId)) return { error: "Account not found." };
   const [user] = await db
     .select({ name: schema.users.name, username: schema.users.username, phone: schema.users.phone, role: schema.users.role })
     .from(schema.users)
@@ -96,6 +102,7 @@ export async function resetPassword(userId: string, _prev: ResetState, _form: Fo
 
 export async function setActive(userId: string, active: boolean) {
   const me = await requireAdmin();
+  if (!isUuid(userId) || typeof active !== "boolean") return;
   if (userId === me.id) return; // never lock yourself out
   await db.update(schema.users).set({ isActive: active }).where(eq(schema.users.id, userId));
   if (!active) await destroyAllSessions(userId);
@@ -112,7 +119,10 @@ export async function updateCustomer(userId: string, _prev: UpdateState, form: F
   const phoneRaw = String(form.get("phone") ?? "").trim();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
 
+  if (!isUuid(userId)) return { error: "Customer not found." };
   if (!name) return { error: "Enter the customer's name." };
+  if (name.length > MAX_NAME) return { error: `Keep the name under ${MAX_NAME} characters.` };
+  if (email.length > MAX_EMAIL) return { error: "That email address is too long." };
   if (!USERNAME_PATTERN.test(username)) return { error: "User ID: 3–32 characters, lowercase letters, numbers, dot, dash or underscore." };
   let phone: string | null = null;
   if (phoneRaw) {
@@ -142,6 +152,7 @@ export async function updateCustomer(userId: string, _prev: UpdateState, form: F
 /** Delete a customer and everything they made (websites, invitations, RSVPs). */
 export async function deleteCustomer(userId: string) {
   await requireAdmin();
+  if (!isUuid(userId)) return;
   const [user] = await db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
   if (!user || user.role !== "customer") return;
   await db.delete(schema.users).where(eq(schema.users.id, userId));

@@ -3,7 +3,7 @@ import { footerColumns, siteConfig } from "@/config/site";
 import { Logo } from "./Logo";
 
 export function SiteFooter() {
-  const chatHref = siteConfig.whatsapp ? `https://wa.me/${siteConfig.whatsapp}` : "#";
+  const chatHref = siteConfig.whatsapp ? `https://wa.me/${siteConfig.whatsapp}` : "/contact";
 
   return (
     <>
@@ -14,9 +14,9 @@ export function SiteFooter() {
               <Logo />
               <p>{siteConfig.tagline}</p>
               <div className="socials">
-                <a href="#" aria-label="Instagram">IG</a>
-                <a href="#" aria-label="Facebook">FB</a>
-                <a href={chatHref} aria-label="WhatsApp">WA</a>
+                {siteConfig.instagram && <a href={siteConfig.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">IG</a>}
+                {siteConfig.facebook && <a href={siteConfig.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">FB</a>}
+                {siteConfig.whatsapp && <a href={chatHref} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">WA</a>}
                 <a href={`mailto:${siteConfig.email}`} aria-label="Email">@</a>
               </div>
             </div>
@@ -33,7 +33,7 @@ export function SiteFooter() {
           </div>
           <div className="foot-bottom">
             <span>© {new Date().getFullYear()} {siteConfig.name}. Made with love in India.</span>
-            <span className="legal"><a href="#">Privacy</a> · <a href="#">Terms</a></span>
+            <span className="legal"><Link href="/privacy-policy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/refund-policy">Refunds</Link></span>
           </div>
         </div>
       </footer>

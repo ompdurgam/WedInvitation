@@ -26,12 +26,16 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const [algo, n, r, p, saltB64, keyB64] = stored.split("$");
   if (algo !== "scrypt" || !saltB64 || !keyB64) return false;
   const expected = Buffer.from(keyB64, "base64url");
-  const actual = await scrypt(password, Buffer.from(saltB64, "base64url"), expected.length, {
-    N: Number(n),
-    r: Number(r),
-    p: Number(p),
-  });
-  return actual.length === expected.length && timingSafeEqual(actual, expected);
+  try {
+    const actual = await scrypt(password, Buffer.from(saltB64, "base64url"), expected.length, {
+      N: Number(n),
+      r: Number(r),
+      p: Number(p),
+    });
+    return actual.length === expected.length && timingSafeEqual(actual, expected);
+  } catch {
+    return false; // malformed hash parameters: never a match
+  }
 }
 
 /** A hash to compare against when the user doesn't exist, so timing doesn't reveal valid User IDs. */

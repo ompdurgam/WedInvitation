@@ -4,12 +4,13 @@ import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
 import type { CurrentUser } from "@/lib/auth/dal";
+import { isUuid } from "@/lib/ids";
 
 export type EditableSite = typeof schema.sites.$inferSelect;
 
 /** The site, if `user` may edit it; otherwise null. */
 export async function findEditableSite(user: CurrentUser, id: string): Promise<EditableSite | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (!isUuid(id)) return null;
   const [site] = await db.select().from(schema.sites).where(eq(schema.sites.id, id)).limit(1);
   if (!site) return null;
   if (user.role === "admin" || site.ownerId === user.id) return site;

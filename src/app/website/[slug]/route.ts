@@ -1,6 +1,7 @@
 import { COUPLE_SLUG } from "@/features/studio";
+import { sanitizeSiteData } from "@/features/studio/lib/sanitize";
 import { getPublishedSite } from "@/features/studio/queries";
-import { renderSiteHtml, type SiteData } from "@/features/website-builder";
+import { renderSiteHtml, siteHeaders } from "@/features/website-builder";
 
 const notFound = () =>
   new Response(
@@ -14,10 +15,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   if (!COUPLE_SLUG.test(slug)) return notFound();
 
   const site = await getPublishedSite("website", slug);
-  if (site) {
-    return new Response(renderSiteHtml(site.content as SiteData, { baseUrl: new URL(req.url).origin }), {
-      headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" },
-    });
+  const content = site ? sanitizeSiteData(site.content) : null;
+  if (content) {
+    const origin = new URL(req.url).origin;
+    return new Response(renderSiteHtml(content, { baseUrl: origin }), { headers: siteHeaders(origin) });
   }
   return notFound();
 }

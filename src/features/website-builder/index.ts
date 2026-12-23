@@ -6,6 +6,7 @@ export { StepEditor, editorStyles, type EditorStep } from "./components/StepEdit
 export { Text, PhotoField, PhotoList, ItemTools, move } from "./components/builder/fields";
 export { HeroSample } from "./components/HeroSample";
 export { renderSiteHtml } from "./lib/siteHtml";
+export { siteHeaders } from "./lib/site/headers";
 export { sampleSiteData, sampleUrl, SAMPLE_SLUGS } from "./lib/samples";
 export { THEMES, THEME_KEYS } from "./lib/themes";
 export { defaultSiteData } from "./lib/defaults";

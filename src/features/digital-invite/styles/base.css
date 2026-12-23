@@ -4,6 +4,7 @@
   Per-design looks live in ./designs/<id>.css, scoped with [data-design="<id>"].
 */
 .inv {
+  overflow-wrap: anywhere; /* long names or links never push the page sideways */
   --paper: #fffdfc; --page: #f6eef0; --accent: #cb717e; --ink: #78635c; --muted: #78635c; --line: #d0a9b0;
   --env: #f2cbd1; --env-line: #d0a9b0; --seal: #c9b27a; --wash1: #f4c4cc; --wash2: #fbe3e2; --wash3: #e7b3bf;
   --f-title: var(--font-script), cursive; --f-names: var(--font-script), cursive; --f-body: var(--font-sans), sans-serif; --f-quote: var(--font-script), cursive;

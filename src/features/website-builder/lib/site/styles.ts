@@ -8,7 +8,7 @@ export function siteCss(t: SiteTheme) {
   const a = t.accent;
   return `
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;font-family:Montserrat,system-ui,sans-serif;background:${t.bg};color:${t.fg};text-align:center;-webkit-font-smoothing:antialiased;line-height:1.6}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;background:${t.bg};color:${t.fg};text-align:center;-webkit-font-smoothing:antialiased;line-height:1.6;overflow-wrap:anywhere}
 body.locked{overflow:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}

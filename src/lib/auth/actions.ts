@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { getCurrentUser, homeFor, requireUser } from "./dal";
+import { safeNext } from "./redirect";
 import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from "./password";
 import { clearFailures, isLimited, recordFailure } from "./rate-limit";
 import { createSession, destroyAllSessions, destroySession } from "./session";
@@ -13,16 +14,11 @@ export type LoginState = { error?: string; username?: string } | undefined;
 
 const WRONG = "User ID or password is incorrect.";
 
-/** Only allow redirects back into this site. */
-const safeNext = (v: FormDataEntryValue | null) => {
-  const s = typeof v === "string" ? v : "";
-  return s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : null;
-};
-
 export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
   const username = String(form.get("username") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   if (!username || !password) return { error: "Enter your User ID and password.", username };
+  if (username.length > 64 || password.length > 256) return { error: WRONG, username: username.slice(0, 64) };
 
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const keys = [`u:${username}`, `ip:${ip}`];
@@ -62,7 +58,7 @@ export type PasswordState = { error?: string; ok?: boolean } | undefined;
 
 export async function changePassword(_prev: PasswordState, form: FormData): Promise<PasswordState> {
   const me = await requireUser();
-  const current = String(form.get("current") ?? "");
+  const current = String(form.get("current") ?? "").slice(0, 256);
   const next = String(form.get("next") ?? "");
   const confirm = String(form.get("confirm") ?? "");
 

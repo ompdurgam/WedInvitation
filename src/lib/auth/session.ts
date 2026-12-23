@@ -5,8 +5,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { db, schema } from "@/db";
+import { SESSION_COOKIE } from "./cookie";
 
-export const SESSION_COOKIE = "wi_session";
+export { SESSION_COOKIE };
 const SESSION_DAYS = 30;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -45,7 +46,8 @@ export async function destroySession() {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) await db.delete(schema.sessions).where(eq(schema.sessions.id, hashToken(token)));
-  store.delete(SESSION_COOKIE);
+  // expire it with the same attributes it was set with (a __Host- cookie is only cleared by a Secure Set-Cookie)
+  store.set(SESSION_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
 }
 
 /** Log a user out everywhere (after a password reset or when the account is deactivated). */
