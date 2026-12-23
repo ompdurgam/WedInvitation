@@ -9,7 +9,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** Long-form text pages (policies, about, blog posts): readable column, phone-first type. */
+/** Long-form text pages (policies, about): readable column, phone-first type. */
 export function ProsePage({ eyebrow, title, meta, lead, children }: Props) {
   return (
     <article className={`section ${styles.page}`}>

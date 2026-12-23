@@ -54,8 +54,10 @@ img { max-width: 100% }
 .logo-text { font-family: var(--display); font-size: 1.35rem; font-weight: 500; letter-spacing: -.005em; color: #14223a }
 .logo-text em { font-style: normal; color: #b8923f }
 .nav { display: flex; gap: 26px; align-items: center }
-.nav-group { display: flex; gap: 18px; align-items: center }
-.nav-group b { font-size: .65rem; text-transform: uppercase; letter-spacing: .22em; color: var(--accent); font-weight: 600 }
+.nav-main, .nav-actions { display: flex; gap: 18px; align-items: center }
+.nav-actions { gap: 12px }
+/* icon and hint are for the phone menu only */
+.nav-ico, .nav-text small { display: none }
 .nav a:not(.btn) { padding: 6px 0; font-size: .8125rem; font-weight: 500; letter-spacing: .06em; color: var(--muted); text-decoration: none; transition: color .2s; white-space: nowrap }
 .nav a:not(.btn):hover { color: var(--primary) }
 .nav a[aria-current=page] { color: var(--accent-text); text-decoration: underline; text-underline-offset: 4px }
@@ -76,7 +78,23 @@ img { max-width: 100% }
 @media (max-width: 1060px) {
   .nav { display: none; position: absolute; top: 84px; left: .75rem; right: .75rem; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px; background: var(--bg); border: 1px solid var(--hairline); border-radius: 22px; box-shadow: var(--shadow) }
   .nav.open { display: flex }
-  .nav-group { flex-wrap: wrap }
+  /* main links: a 2 x 2 grid of tiles with icon, name and a short hint */
+  .nav-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100% }
+  .nav .nav-main a { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px; border: 1px solid var(--hairline); border-radius: 14px; background: #fff; color: var(--ink); font-size: .95rem; font-weight: 600; letter-spacing: 0; white-space: normal; text-decoration: none }
+  .nav .nav-main a:hover, .nav .nav-main a:focus-visible { border-color: var(--accent) }
+  .nav .nav-main a[aria-current=page] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); text-decoration: none }
+  .nav-ico { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: rgba(122, 31, 53, .08); color: var(--primary) }
+  .nav-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
+  .nav-text small { display: block; margin-top: 3px; font-size: .72rem; font-weight: 500; color: var(--muted) }
+  /* sign in + start designing side by side, full width */
+  .nav-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; width: 100%; padding-top: 4px }
+  .nav-actions .btn { width: 100%; padding-inline: 10px; justify-content: center; white-space: nowrap }
+  @media (max-width: 359px) {
+    .nav { padding: 16px }
+    .nav-ico { width: 30px; height: 30px }
+    .nav .nav-main a { gap: 8px; padding: 8px; font-size: .875rem }
+    .nav-actions { grid-template-columns: 1fr }
+  }
   .nav { max-height: calc(100dvh - 100px); overflow-y: auto }
   .nav-explore { width: 100%; padding-top: 6px; border-top: 1px solid var(--hairline) }
   /* in the phone menu the list is always open; the button is just its heading */

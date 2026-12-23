@@ -12,7 +12,6 @@ Wedding tools built with **Next.js 16 (App Router)**, **React 19** and **TypeScr
 | `/demo/[design]-[colour]` | A full digital invitation, e.g. `/demo/aquarelle`, `/demo/royal-emerald`. `?open` skips the envelope, `?embed` hides controls |
 | `/about`, `/contact` | About Us and Contact Us (contact details come from `src/config/site.ts`) |
 | `/privacy-policy`, `/terms`, `/refund-policy` | Policies (drafts: have them reviewed before launch) |
-| `/blog`, `/blog/[slug]` | Guides; add a post in `src/features/blog/posts.ts` |
 
 `/websites`, `/aquarelle` and `/demo-<slug>` redirect to the routes above.
 

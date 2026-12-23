@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { exploreLinks, navGroups, navLinks } from "@/config/site";
+import { exploreLinks, navLinks } from "@/config/site";
 import { ExploreIconSvg } from "./ExploreIcons";
 import { Logo } from "./Logo";
 
@@ -19,19 +19,14 @@ export function SiteHeader() {
         <div className="header-pill">
           <Logo />
           <nav id="site-nav" className={`nav${open ? " open" : ""}`} onClick={() => setOpen(false)}>
-            {navGroups.map((g) => (
-              <div className="nav-group" key={g.title}>
-                {g.links.map((l) => (
-                  <Link key={l.label} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
-                    {l.label}
-                  </Link>
-                ))}
-              </div>
-            ))}
-            <div className="nav-group">
+            <div className="nav-main">
               {navLinks.map((l) => (
                 <Link key={l.label} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
-                  {l.label}
+                  <span className="nav-ico"><ExploreIconSvg name={l.icon} /></span>
+                  <span className="nav-text">
+                    {l.label}
+                    <small>{l.hint}</small>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -60,8 +55,10 @@ export function SiteHeader() {
                 ))}
               </ul>
             </div>
-            <Link className="btn btn-ghost btn-sm" href="/studio">Sign in</Link>
-            <Link className="btn btn-primary btn-sm" href="/cards#designs">Start designing</Link>
+            <div className="nav-actions">
+              <Link className="btn btn-ghost btn-sm" href="/studio">Sign in</Link>
+              <Link className="btn btn-primary btn-sm" href="/cards#designs">Start designing</Link>
+            </div>
           </nav>
           <button
             className="menu-btn"

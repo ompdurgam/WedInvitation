@@ -1,9 +1,0 @@
-.list { display: grid; gap: 1rem; margin: 0 !important; padding: 0 !important; list-style: none }
-.list li { margin: 0 }
-.card { display: block; padding: 1.25rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s }
-.card:hover { border-color: var(--primary); transform: translateY(-2px) }
-.card h2 { margin: .5rem 0 .4rem; font-size: 1.25rem; line-height: 1.35 }
-.card p { margin: 0 0 .6rem; color: var(--muted) }
-.card small { color: var(--muted); font-size: .8125rem }
-.tag { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #fbe3e3; color: var(--primary); font-size: .75rem; font-weight: 600 }
-.back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 2rem; font-weight: 600 }

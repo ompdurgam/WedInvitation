@@ -40,27 +40,20 @@ export function priceLabel(price: number): string {
 
 export type NavLink = { label: string; href: string };
 
-export const navGroups: { title: string; links: NavLink[] }[] = [
-  {
-    title: "Studios",
-    links: [
-      { label: "Cards", href: "/cards" },
-      { label: "Websites", href: "/websites/create" },
-      { label: "Invitations", href: "/invitations" },
-    ],
-  },
-];
+export type NavIcon =
+  | "card" | "website" | "invitation" | "pricing"
+  | "about" | "contact" | "privacy" | "terms" | "refund";
 
-export type ExploreIcon = "about" | "contact" | "privacy" | "terms" | "refund";
-
-/** Plain links after the studios in the menu. */
-export const navLinks: NavLink[] = [
-  { label: "Pricing", href: "/#pricing" },
-  { label: "Blogs", href: "/blog" },
+/** Main menu links. The icon and hint show only in the phone menu. */
+export const navLinks: (NavLink & { icon: NavIcon; hint: string })[] = [
+  { label: "Cards", href: "/cards", icon: "card", hint: "Free to download" },
+  { label: "Websites", href: "/websites/create", icon: "website", hint: "Your own site" },
+  { label: "Invitations", href: "/invitations", icon: "invitation", hint: "Animated invites" },
+  { label: "Pricing", href: "/#pricing", icon: "pricing", hint: "30% launch offer" },
 ];
 
 /** The "Explore" section of the menu (with icons) and of the footer. */
-export const exploreLinks: (NavLink & { icon: ExploreIcon })[] = [
+export const exploreLinks: (NavLink & { icon: NavIcon })[] = [
   { label: "About Us", href: "/about", icon: "about" },
   { label: "Contact Us", href: "/contact", icon: "contact" },
   { label: "Privacy Policy", href: "/privacy-policy", icon: "privacy" },
@@ -83,7 +76,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Contact Us", href: "/contact" },
-      { label: "Blogs", href: "/blog" },
     ],
   },
   {
