@@ -1,0 +1,126 @@
+/* Home page. Mobile first: one column, then two from 900px. */
+
+/* ---------- hero ---------- */
+.hero { position: relative; overflow: hidden; background: radial-gradient(60% 70% at 85% 20%, #fbe7e4 0%, rgba(251, 231, 228, 0) 70%), var(--bg); border-bottom: 1px solid var(--hairline) }
+.heroGrid { display: grid; gap: 2.5rem; padding-top: 2.5rem; padding-bottom: 1.5rem; align-items: center }
+@media (min-width: 900px) { .heroGrid { grid-template-columns: 1.1fr .9fr; gap: 3rem; padding-top: 4.5rem } }
+
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #fbe3e3; color: var(--primary); font-size: .8125rem; font-weight: 600 }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary) }
+.title { margin-top: 1.1rem; font-size: clamp(2.3rem, 6.4vw, 4rem); font-weight: 500; line-height: 1.08; letter-spacing: -.015em }
+.love { font-family: var(--script); font-size: 1.25em; font-weight: 400; color: var(--primary); line-height: .8; padding: 0 .1em }
+.lead { margin: 1.25rem 0 0; max-width: 34rem; font-size: 1.0625rem; line-height: 1.75; color: var(--muted) }
+.ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem }
+.cta { letter-spacing: .02em; text-transform: none; font-size: .95rem }
+.ctaGhost { background: #fff; color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--accent); letter-spacing: .02em; text-transform: none; font-size: .95rem }
+.ctaGhost:hover { background: #fff7f3 }
+@media (max-width: 520px) { .ctas > a { flex: 1 1 100% } }
+.note { margin-top: 1.25rem; font-size: .8125rem; color: var(--muted) }
+
+.heroArt { position: relative; padding: 0 1rem }
+.float {
+  position: absolute; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 16px;
+  background: rgba(255, 255, 255, .92); box-shadow: 0 14px 30px -14px rgba(90, 30, 45, .45); font-size: .8125rem; font-weight: 600; color: var(--ink);
+  animation: bob 6s ease-in-out infinite;
+}
+.float b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fbe3e3; color: var(--primary) }
+.f1 { top: 18%; left: 0 }
+.f2 { top: 40%; right: 0; animation-delay: -2s }
+.f3 { bottom: 16%; left: 4%; animation-delay: -4s }
+@keyframes bob { 50% { transform: translateY(-8px) } }
+@media (max-width: 420px) { .float { display: none } }
+@media (prefers-reduced-motion: reduce) { .float { animation: none } }
+
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin: 0 auto; padding-top: 1.5rem; padding-bottom: 2rem; list-style: none }
+.chips li { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--muted) }
+.chips b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fbe3e3; color: var(--primary); font-size: .85rem }
+
+/* ---------- section heads ---------- */
+.head { max-width: 42rem; margin: 0 auto 2.5rem; text-align: center }
+.head h2 { margin-top: .75rem }
+.head p { margin: .9rem auto 0; color: var(--muted); line-height: 1.7 }
+.tag { display: inline-block; padding: 5px 12px; border-radius: 999px; background: #fbe3e3; color: var(--primary); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase }
+
+/* ---------- designs ---------- */
+.designs { padding: 4rem 0; background: var(--bg-2) }
+@media (min-width: 768px) { .designs { padding: 5.5rem 0 } }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 1.4rem } }
+.design { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 20px 40px -28px rgba(90, 30, 45, .45); transition: transform .25s }
+.design:hover { transform: translateY(-4px) }
+.shot { position: relative; aspect-ratio: 4 / 5; background: #eee }
+.shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(20, 8, 12, .72)) }
+.shotText { position: absolute; z-index: 1; left: 0; right: 0; bottom: 12px; text-align: center; color: #fff }
+.shotText small { display: block; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; opacity: .85 }
+.shotText b { font-family: var(--script); font-size: clamp(1.3rem, 4.5vw, 1.8rem); font-weight: 400 }
+.new { position: absolute; z-index: 1; top: 10px; left: 10px; padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--primary); font-size: .75rem; font-weight: 700 }
+.designBody { display: flex; flex: 1; flex-direction: column; gap: .4rem; padding: .9rem }
+.dots { display: flex; gap: 5px }
+.dots i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1) }
+.designBody h3 { font-family: var(--display); font-size: 1.1rem; font-weight: 600 }
+.designBody p { margin: 0; flex: 1; font-size: .8125rem; line-height: 1.5; color: var(--muted) }
+.designBtns { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem }
+.edit, .demo { display: inline-flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; padding: 0 .75rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; text-decoration: none; white-space: nowrap }
+.edit { color: #fff; background: var(--primary) }
+.edit:hover { background: var(--primary-hover) }
+.demo { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); background: #fff }
+.demo:hover { background: #fff7f3 }
+.more { display: flex; justify-content: center; margin-top: 2rem }
+
+.faiths { margin-top: 3rem; text-align: center }
+.faiths p { margin: 0 0 .9rem; font-family: var(--display); font-size: 1.25rem }
+.faiths div { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem }
+.faiths a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: .875rem; font-weight: 500; text-decoration: none }
+.faiths a:hover { color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary) }
+
+/* ---------- story ---------- */
+.story { max-width: 50rem; margin: 0 auto; text-align: center }
+.story h2 { color: #5a1a12; font-weight: 700 }
+.story p { margin: 1.25rem 0 0; font-style: italic; font-size: 1.05rem; line-height: 1.85; color: var(--muted) }
+.split { display: grid; gap: 2rem; margin-top: 3.5rem; align-items: center }
+@media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; gap: 4rem } }
+.split h3 { font-family: var(--display); font-size: 1.6rem; font-weight: 600 }
+.split p { color: var(--muted); line-height: 1.8 }
+.split p b { color: var(--ink) }
+.promises { display: grid; gap: 1rem }
+.promise, .feature { padding: 1.4rem; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 16px 30px -26px rgba(90, 30, 45, .5) }
+.promise b, .feature b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fbe3e3; color: var(--primary) }
+.promise h4, .feature h4 { margin: .8rem 0 .3rem; font-size: 1rem; color: #5a1a12 }
+.promise p, .feature p { margin: 0; font-size: .875rem; line-height: 1.6; color: var(--muted) }
+.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; margin-top: 3rem }
+@media (min-width: 900px) { .features { grid-template-columns: repeat(4, 1fr); gap: 1.25rem } }
+.feature { text-align: center }
+.feature b { margin: 0 auto }
+.banner { margin: 3rem 0 0; padding: 1.75rem 1.5rem; border-radius: 18px; background: linear-gradient(135deg, #6a1d14, #7a1f35); color: #fbe9e4; text-align: center; font-size: 1.02rem; line-height: 1.7 }
+.banner b { color: #fff }
+
+/* ---------- how it works ---------- */
+.how { padding: 4rem 0; background: var(--bg-2) }
+@media (min-width: 768px) { .how { padding: 5.5rem 0 } }
+.steps { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none }
+@media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem } }
+.steps li { padding: 1.6rem; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line) }
+.steps span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff; font-family: var(--display); font-size: 1.2rem }
+.steps h4 { margin: 1rem 0 .35rem; font-size: 1.1rem }
+.steps p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere }
+
+/* ---------- pricing ---------- */
+.plans { display: grid; gap: 1.25rem; align-items: stretch }
+@media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr) } }
+.plan { position: relative; display: flex; flex-direction: column; padding: 2rem 1.5rem 1.5rem; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--line); text-align: center }
+.plan.featured { box-shadow: 0 0 0 2px var(--accent), 0 30px 50px -30px rgba(122, 31, 53, .5) }
+.badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 999px; background: var(--gold-gradient); background-color: #d3af37; color: var(--ink); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap }
+.plan small { color: var(--accent-text); font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase }
+.plan h3 { margin-top: .4rem; font-family: var(--display); font-size: 1.35rem }
+.price { display: flex; align-items: baseline; justify-content: center; gap: .6rem; margin: 1rem 0 }
+.price s { color: var(--muted); font-size: 1rem }
+.price strong { font-family: var(--display); font-size: 2.8rem; font-weight: 700; color: var(--primary); line-height: 1 }
+.plan ul { flex: 1; margin: 0 0 1.5rem; padding: 0; list-style: none; text-align: left }
+.plan li { position: relative; padding: .5rem 0 .5rem 1.6rem; border-bottom: 1px dashed var(--line); font-size: .9rem }
+.plan li::before { content: "✓"; position: absolute; left: 0; color: var(--primary); font-weight: 700 }
+.plan :global(.btn) { width: 100%; letter-spacing: .02em; text-transform: none; font-size: .95rem }
+
+/* ---------- final call ---------- */
+.final { padding: 4.5rem 0; text-align: center; background: radial-gradient(60% 80% at 50% 100%, #fbe3e3, var(--bg)) }
+.final p { margin: 1rem 0 0; color: var(--muted) }
+.final .ctas { margin-top: 1.5rem }

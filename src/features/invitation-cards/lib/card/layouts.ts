@@ -305,7 +305,7 @@ function split(ctx: Ctx, t: CardTemplate, s: Scheme): Placement {
   ctx.lineWidth = 2;
   ctx.strokeRect(54, band + 90, CARD_W - 108, CARD_H - band - 144);
 
-  return { head: { x: CX, top: band + 130, bottom: CARD_H - 100, width: 860, inks: s.onCream } };
+  return { head: { x: CX, top: band + 130, bottom: CARD_H - 130, width: 860, inks: s.onCream } };
 }
 
 // ---------- medallion: names inside a large round seal ----------
@@ -340,7 +340,7 @@ function medallion(ctx: Ctx, t: CardTemplate, s: Scheme): Placement {
 
   const head: Region = { x: CX, top: cy - R + 70, bottom: cy + R - 70, width: 560, inks: s.onCream };
   // the seal already reads as a mandala, so a mandala design skips the bottom picture
-  if (t.motif === "mandala") return { head, details: { x: CX, top: cy + R + 110, bottom: CARD_H - 90, width: 840, inks: s.onBg } };
+  if (t.motif === "mandala") return { head, details: { x: CX, top: cy + R + 110, bottom: CARD_H - 130, width: 840, inks: s.onBg } };
   const scale = 0.55;
   const base = CARD_H - 60;
   drawMotif(ctx, t.motif, CX, base, scale, motifColors(s.onBg, s.gold, s.dark), t.variant);
@@ -369,7 +369,7 @@ function minimal(ctx: Ctx, t: CardTemplate, s: Scheme): Placement {
   ctx.beginPath(); ctx.moveTo(CX - 120, base + 36); ctx.lineTo(CX + 120, base + 36); ctx.stroke();
   // keep names in ink on paper; the accent goes to the small details
   const inks: Inks = { ...s.onBg, name: ink, gold: s.onBg.ac };
-  return { head: { x: CX, top: base + 80, bottom: CARD_H - 120, width: 820, inks } };
+  return { head: { x: CX, top: base + 80, bottom: CARD_H - 130, width: 820, inks } };
 }
 
 // ---------- border: ornaments round a framed panel ----------

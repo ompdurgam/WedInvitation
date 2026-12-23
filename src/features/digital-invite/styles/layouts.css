@@ -1,0 +1,92 @@
+/*
+  Layout options shared by the designs (see designs/layouts.ts).
+  Loaded after the design stylesheets, so a layout wins where both set the same thing.
+*/
+
+/* ---------- hero ---------- */
+.inv-hero { position: relative }
+
+/* overlay: names written on the photo */
+.inv[data-hero=overlay] .inv-hero { display: grid }
+.inv[data-hero=overlay] .inv-hero > .cover { grid-area: 1 / 1; aspect-ratio: 3 / 4.3 }
+.inv[data-hero=overlay] .inv-hero > .couple { grid-area: 1 / 1; align-self: end; z-index: 3; margin: 0 0 2.5rem; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .5) }
+.inv[data-hero=overlay] .inv-hero > .couple .amp { color: #fff; opacity: .85 }
+.inv[data-hero=overlay] .inv-hero .cover-fade { height: 65%; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .62)) }
+.inv[data-hero=overlay] .inv-hero > :nth-child(3) { padding-top: 2.25rem }
+
+/* arch: photo in a rounded arch window */
+.inv[data-hero=arch] .inv-hero .cover { margin: 2.25rem 2.75rem 0; aspect-ratio: 3 / 4; border-radius: 999px 999px 18px 18px; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7.5px var(--line), 0 24px 40px -24px rgba(0, 0, 0, .45) }
+.inv[data-hero=arch] .inv-hero .cover-fade, .inv[data-hero=arch] .inv-hero .cover .art-corner { display: none }
+.inv[data-hero=arch] .inv-hero .couple { margin-top: .75rem }
+
+/* frame: photo inside a fine double frame */
+.inv[data-hero=frame] .inv-hero .cover { margin: 1.75rem 1.75rem 0; outline: 1px solid var(--line); outline-offset: 9px }
+.inv[data-hero=frame] .inv-hero .cover-fade { display: none }
+.inv[data-hero=frame] .inv-hero .couple { margin-top: .75rem }
+
+/* split: names first, then a round photo */
+.inv[data-hero=split] .inv-hero { display: flex; flex-direction: column }
+.inv[data-hero=split] .inv-hero .couple { order: -1; margin: 0; padding: 4rem 1rem 1.75rem }
+.inv[data-hero=split] .inv-hero .cover { width: 72%; margin: 0 auto; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 8px var(--paper), 0 0 0 9.5px var(--line) }
+.inv[data-hero=split] .inv-hero .cover-fade, .inv[data-hero=split] .inv-hero .cover .art-corner { display: none }
+.inv[data-hero=split] .inv-hero > :nth-child(3) { padding-top: 1.75rem }
+
+/* polaroid: a tilted photo print */
+.inv[data-hero=polaroid] .inv-hero .cover { margin: 2rem 2rem .5rem; aspect-ratio: 4 / 4.5; border: 12px solid #fff; border-bottom-width: 60px; border-radius: 3px; box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .5); transform: rotate(-2.2deg) }
+.inv[data-hero=polaroid] .inv-hero .cover-fade, .inv[data-hero=polaroid] .inv-hero .cover .art-corner { display: none }
+.inv[data-hero=polaroid] .inv-hero .couple { margin-top: .5rem }
+
+/* ---------- section titles ---------- */
+.inv[data-title=caps] .title { padding: 2rem 0 1.5rem; font-family: var(--f-body); font-size: 1.05rem; font-weight: 600; line-height: 1.4; letter-spacing: .38em; text-transform: uppercase; color: var(--accent) }
+.inv[data-title=caps] .title::after { content: ""; display: block; width: 44px; height: 2px; margin: .9rem auto 0; background: var(--accent); opacity: .6 }
+
+.inv[data-title=rule] .title { display: flex; align-items: center; justify-content: center; gap: .9rem; font-size: 2.4rem }
+.inv[data-title=rule] .title::before, .inv[data-title=rule] .title::after { content: ""; flex: 0 1 3.25rem; height: 1px; background: var(--line) }
+
+.inv[data-title=numbered] .inv-col { counter-reset: inv-sec }
+.inv[data-title=numbered] .block .title::before { counter-increment: inv-sec; content: counter(inv-sec, decimal-leading-zero); display: block; margin-bottom: .75rem; font: 600 .8rem var(--f-body); letter-spacing: .3em; color: var(--accent) }
+
+.inv[data-title=badge] .title { display: inline-block; margin: 1.75rem auto 1.25rem; padding: .5rem 1.75rem .7rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 13%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); font-size: 2.1rem; color: var(--accent) }
+
+/* ---------- itinerary ---------- */
+.inv[data-itin=timeline] .itinerary { position: relative; display: flex; flex-direction: column; gap: 0; max-width: 19rem; margin: 0 auto; text-align: left }
+.inv[data-itin=timeline] .itinerary::before { content: ""; position: absolute; left: 27px; top: 1.75rem; bottom: 1.75rem; width: 2px; background: var(--line) }
+.inv[data-itin=timeline] .it { position: relative; flex-direction: row; align-items: center; gap: 1rem; padding: .7rem 0 }
+.inv[data-itin=timeline] .it svg { position: relative; z-index: 1; flex: none; width: 56px; height: 56px; padding: 10px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2px var(--line) }
+.inv[data-itin=timeline] .it b { min-width: 4.5rem; color: var(--accent) }
+
+.inv[data-itin=list] .itinerary { display: flex; flex-direction: column; gap: 0; max-width: 22rem; margin: 0 auto; text-align: left }
+.inv[data-itin=list] .it { flex-direction: row; align-items: center; gap: .85rem; padding: .95rem .25rem; border-bottom: 1px dashed var(--line) }
+.inv[data-itin=list] .it:last-child { border-bottom: 0 }
+.inv[data-itin=list] .it svg { flex: none; width: 34px; height: 34px }
+.inv[data-itin=list] .it span { order: 2 }
+.inv[data-itin=list] .it b { order: 3; margin-left: auto; color: var(--accent); font-variant-numeric: tabular-nums }
+
+/* ---------- memories ---------- */
+.inv[data-mem=polaroid] .memories { gap: 1.6rem .9rem; padding: .5rem .5rem 2rem }
+.inv[data-mem=polaroid] .memories figure { overflow: visible; border: 8px solid #fff; border-bottom-width: 36px; border-radius: 2px; box-shadow: 0 14px 24px -14px rgba(0, 0, 0, .5); transform: rotate(-2deg) }
+.inv[data-mem=polaroid] .memories figure:nth-child(even) { transform: rotate(2.5deg) }
+.inv[data-mem=polaroid] .memories figcaption.on-photo { inset: auto 0 -31px 0; padding: 0; background: none; font-size: 1.05rem; text-align: center }
+
+.inv[data-mem=strip] .memories { display: flex; gap: 10px; margin: 0 -1rem; padding: .25rem 1rem 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
+.inv[data-mem=strip] .memories figure, .inv[data-mem=strip] .memories figure:first-child { flex: 0 0 74%; aspect-ratio: 3 / 4; scroll-snap-align: center; border-radius: 14px }
+
+.inv[data-mem=mosaic] .memories { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 96px; gap: 6px }
+.inv[data-mem=mosaic] .memories figure, .inv[data-mem=mosaic] .memories figure:first-child { aspect-ratio: auto; grid-row: span 2; border-radius: 4px }
+.inv[data-mem=mosaic] .memories figure:first-child { grid-column: span 2 }
+.inv[data-mem=mosaic] .memories figure:nth-child(3n) { grid-column: span 3 }
+
+/* ---------- countdown ---------- */
+.inv[data-count=circles] .countdown div { display: grid; place-content: center; width: 70px; height: 70px; min-width: 0; padding: 0; border: 2px solid var(--accent); border-radius: 50% }
+.inv[data-count=circles] .countdown b { font-size: 1.5rem }
+.inv[data-count=circles] .countdown small { font-size: .55rem }
+
+.inv[data-count=inline] .countdown { gap: 4px }
+.inv[data-count=inline] .countdown div { position: relative; min-width: 66px; border: 0; border-radius: 0; background: none }
+.inv[data-count=inline] .countdown div + div::before { content: ":"; position: absolute; left: -6px; top: 2px; font: 400 2.2rem var(--font-serif), serif; color: var(--line) }
+.inv[data-count=inline] .countdown b { font-size: 2.6rem; font-weight: 500 }
+
+.inv[data-count=flip] .countdown div { position: relative; overflow: hidden; min-width: 62px; padding: 12px 4px 8px; border: 0; border-radius: 10px; background: var(--ink); box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .6) }
+.inv[data-count=flip] .countdown div::after { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 1px; background: rgba(0, 0, 0, .35) }
+.inv[data-count=flip] .countdown b { font-size: 1.9rem; color: var(--paper) }
+.inv[data-count=flip] .countdown small { color: color-mix(in srgb, var(--paper) 75%, transparent) }

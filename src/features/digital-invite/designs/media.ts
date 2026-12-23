@@ -30,6 +30,17 @@ export const DESIGN_MEDIA: Record<string, DesignMedia> = {
   waves: { motif: "waves", cover: { src: p("rings-2"), focus: "50% 60%" }, memories: [p("smiling-bride"), p("garden-couple"), p("bouquet")] },
   wanderlust: { motif: "travel", cover: { src: p("couple-path"), focus: "50% 50%" }, memories: [p("hawa-mahal"), p("mysore-palace"), p("laxmi-vilas")] },
   marigold: { motif: "marigold", cover: { src: p("mehndi-red"), focus: "50% 45%" }, memories: [p("henna-bangles"), p("bride-lehenga"), p("henna-hand")] },
+  shubh: { motif: "kalash", cover: { src: p("indian-couple"), focus: "50% 30%" }, memories: [p("bride-lehenga"), p("henna-bangles"), p("necklace-moment")] },
+  mandap: { motif: "marigold", cover: { src: p("bless-couple"), focus: "50% 40%" }, memories: [p("mehndi-red"), p("floral-decor"), p("henna-hand")] },
+  saptapadi: { motif: "diya", cover: { src: p("necklace-moment"), focus: "50% 40%" }, memories: [p("indian-couple"), p("rings"), p("henna-bangles")] },
+  banarasi: { motif: "paisley", cover: { src: p("bride-lehenga"), focus: "50% 30%" }, memories: [p("necklace-moment"), p("henna-hand"), p("laxmi-vilas")] },
+  mehendi: { motif: "paisley", cover: { src: p("henna-hand"), focus: "50% 50%" }, memories: [p("mehndi-red"), p("henna-bangles"), p("zinnias")] },
+  noor: { motif: "crescent", cover: { src: p("floral-decor"), focus: "50% 40%" }, memories: [p("rings-2"), p("bouquet"), p("mysore-palace")] },
+  anand: { motif: "ikonkar", cover: { src: p("couple-path"), focus: "50% 45%" }, memories: [p("bride-lehenga"), p("rings"), p("floral-decor")] },
+  grace: { motif: "doves", cover: { src: p("garden-couple"), focus: "45% 40%" }, memories: [p("rings-2"), p("bouquet"), p("smiling-bride")] },
+  jinendra: { motif: "lotus", cover: { src: p("zinnias"), focus: "50% 40%" }, memories: [p("floral-decor"), p("rings"), p("henna-hand")] },
+  padma: { motif: "lotus", cover: { src: p("dahlia-couple"), focus: "50% 30%" }, memories: [p("zinnias"), p("rings-2"), p("couple-path")] },
+  lagan: { motif: "florals", cover: { src: p("bouquet"), focus: "50% 35%" }, memories: [p("dahlia-couple"), p("dress-detail"), p("rings")] },
   royal: { motif: "royal", cover: { src: p("hawa-mahal"), focus: "50% 30%" }, memories: [p("indian-couple"), p("necklace-moment"), p("mysore-palace")] },
 };
 

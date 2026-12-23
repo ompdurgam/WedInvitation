@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { CARD_H, CARD_W, drawCard, readCardFonts, type CardDetails } from "../lib/drawCard";
+import { CARD_H, CARD_W, drawCard, loadBrandMark, readCardFonts, type CardDetails } from "../lib/drawCard";
 import type { CardTemplate } from "../lib/templates";
 
 type Props = {
@@ -40,8 +40,8 @@ export const CardCanvas = forwardRef<HTMLCanvasElement | null, Props>(function C
   useEffect(() => {
     if (!visible) return;
     let cancelled = false;
-    document.fonts.ready.then(() => {
-      if (!cancelled && canvasRef.current) drawCard(canvasRef.current, template, details, readCardFonts());
+    Promise.all([loadBrandMark(), document.fonts.ready]).then(([mark]) => {
+      if (!cancelled && canvasRef.current) drawCard(canvasRef.current, template, details, readCardFonts(), mark);
     });
     return () => {
       cancelled = true;

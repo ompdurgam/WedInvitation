@@ -185,3 +185,4 @@
 }
 .share-btn { margin-top: 1.5rem }
 .env-icon small { font-size: .85rem }
+.blessing { margin: 0 1.25rem 1rem; font-family: var(--font-serif), 'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans Gurmukhi', 'Noto Naskh Arabic', serif; font-size: 1.15rem; line-height: 1.5; color: var(--accent) }

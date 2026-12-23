@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Petals } from "@/components/motion";
 import { mediaFor } from "../designs/media";
+import { layoutFor } from "../designs/layouts";
 import { designSlug } from "../designs/registry";
 import type { ColorVariant, DesignSpec } from "../designs/types";
 import { dateLabel, dateWithOffset, defaultInviteData, initials, mapsUrl, qrUrl } from "../lib/invite";
@@ -15,6 +16,7 @@ import { BlurText, Carousel, Countdown, Envelope, Reveal, useChime } from "./par
 import { RsvpForm } from "./RsvpForm";
 import "../styles/base.css";
 import "../styles/designs.css";
+import "../styles/layouts.css";
 
 type Props = {
   design: DesignSpec;
@@ -43,6 +45,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
   const chime = useChime();
   const couple = { one: data.one || "Partner", two: data.two || "Partner" };
   const media = mediaFor(design.id);
+  const layout = layoutFor(design.id);
   const show = (k: InviteSection) => !data.hidden.includes(k);
 
   const copyUpi = async () => {
@@ -65,7 +68,9 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
   const style = { ...design.fonts, ...color.vars } as React.CSSProperties;
 
   return (
-    <div className={`inv${embed ? " embed" : ""}${opened ? " opened" : ""}`} data-design={design.id} data-color={color.id} style={style}>
+    <div className={`inv${embed ? " embed" : ""}${opened ? " opened" : ""}`} data-design={design.id} data-color={color.id}
+      data-hero={layout.hero} data-title={layout.title} data-itin={layout.itinerary} data-mem={layout.memories} data-count={layout.countdown}
+      style={style}>
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
         <filter id="inv-watercolor">
           <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves={3} seed={7} />
@@ -82,6 +87,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
       </button>
 
       <main className="inv-col">
+        <header className="inv-hero">
         <div className="cover">
           <Image
             src={data.cover || media.cover.src}
@@ -101,10 +107,12 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
           <span className="br">[</span>{couple.one}<span className="amp">&amp;</span>{couple.two}<span className="br">]</span>
         </h1>
         <Reveal>
+          {design.blessing && <p className="blessing" lang={design.faith === "muslim" ? "ar" : undefined}>{design.blessing}</p>}
           <div className="rings"><Icon.rings /></div>
-          <p className="marry">We are getting married!</p>
+          <p className="marry">{design.announce ?? "We are getting married!"}</p>
           <p className="date">{dateLabel(data.date)}</p>
         </Reveal>
+        </header>
 
         <div className="quote-wrap"><ArtDivider motif={media.motif} /><Reveal><p className="quote">{data.quote1}</p></Reveal></div>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAutoScroll } from "@/components/motion";
 import { DESIGNS, designSlug } from "../designs/registry";
-import type { DesignSpec } from "../designs/types";
+import { FAITH_LABELS, type DesignSpec, type Faith } from "../designs/types";
 import { InvitationRenderer } from "./InvitationRenderer";
 import styles from "./DesignCatalog.module.css";
 
@@ -51,6 +51,7 @@ function DesignCard({ design }: { design: DesignSpec }) {
   return (
     <article className={styles.card} data-reveal>
       {design.isNew && <span className={styles.ribbon}>New</span>}
+      <span className={styles.faith}>{FAITH_LABELS[design.faith]}</span>
       <h3>{design.name}</h3>
       <p className={styles.tagline}>{design.tagline}</p>
       <p className={styles.available}>Available colours:</p>
@@ -78,10 +79,26 @@ function DesignCard({ design }: { design: DesignSpec }) {
   );
 }
 
+const FAITH_ORDER: Faith[] = ["hindu", "muslim", "sikh", "christian", "jain", "buddhist", "parsi", "all"];
+/** Faith designs first (Hindu leading), then the designs that suit any wedding. */
+const ORDERED = [...DESIGNS].sort((a, b) => FAITH_ORDER.indexOf(a.faith) - FAITH_ORDER.indexOf(b.faith));
+
 export function DesignCatalog() {
+  const [faith, setFaith] = useState<Faith | "any">("any");
+  const shown = ORDERED.filter((d) => faith === "any" || d.faith === faith);
   return (
-    <div className={styles.grid}>
-      {DESIGNS.map((d) => <DesignCard key={d.id} design={d} />)}
-    </div>
+    <>
+      <div className={styles.filters} role="tablist" aria-label="Filter designs by tradition">
+        {(["any", ...FAITH_ORDER] as const).map((f) => (
+          <button key={f} type="button" role="tab" aria-selected={faith === f} className={faith === f ? styles.filterOn : ""} onClick={() => setFaith(f)}>
+            {f === "any" ? "All designs" : FAITH_LABELS[f]}
+            <small>{f === "any" ? DESIGNS.length : DESIGNS.filter((d) => d.faith === f).length}</small>
+          </button>
+        ))}
+      </div>
+      <div className={styles.grid}>
+        {shown.map((d) => <DesignCard key={d.id} design={d} />)}
+      </div>
+    </>
   );
 }

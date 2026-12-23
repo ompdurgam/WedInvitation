@@ -50,8 +50,9 @@ src/
   features/
     website-builder/            Builder wizard, preview, themes, HTML renderer
     invitation-cards/           Gallery, editor, canvas renderer, templates, languages
-    digital-invite/             One renderer + 15 designs
-      designs/registry.ts       Design list: names, fonts, colour variants
+    digital-invite/             One renderer + 26 designs (11 by faith)
+      designs/registry.ts       Design list: names, faith, blessing, fonts, colour variants
+      designs/layouts.ts        Per-design layout (cover, titles, itinerary, photos, countdown)
       styles/base.css           Shared layout (uses CSS variables)
       styles/designs/<id>.css   One file per design, scoped by [data-design]
       components/               Renderer, envelope, catalogue, RSVP
@@ -70,7 +71,7 @@ Rules of thumb:
 
 ## Adding a digital-invitation design
 
-1. Add an entry to `DESIGNS` in `src/features/digital-invite/designs/registry.ts` (id, name, fonts, colour variants).
+1. Add an entry to `DESIGNS` in `src/features/digital-invite/designs/registry.ts` (id, name, faith, optional blessing/announce line, fonts, colour variants). Ids are used in saved invitations and demo links: rename the display name only, never the id. Give it a layout in `designs/layouts.ts` and media in `designs/media.ts`.
 2. Create `src/features/digital-invite/styles/designs/<id>.css`. Scope every rule with `.inv[data-design=<id>]`.
 3. Add an `@import` line for it in `styles/designs.css`.
 

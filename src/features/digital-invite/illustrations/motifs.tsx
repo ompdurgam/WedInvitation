@@ -21,7 +21,14 @@ export type MotifName =
   | "waves"
   | "travel"
   | "marigold"
-  | "royal";
+  | "royal"
+  | "kalash"
+  | "diya"
+  | "paisley"
+  | "crescent"
+  | "ikonkar"
+  | "doves"
+  | "lotus";
 
 type Motif = { corner: ReactNode; divider: ReactNode };
 
@@ -87,6 +94,77 @@ const Heart = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
     fill="currentColor"
     fillOpacity=".6"
   />
+);
+
+const GOLD = "#c9a24a";
+
+const Kalash = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <Leaf x={0} y={-12} r={-155} s={0.75} fill="#5b7a2a" />
+    <Leaf x={0} y={-12} r={-115} s={0.75} fill="#6f8f34" />
+    <Leaf x={0} y={-12} r={-65} s={0.75} fill="#6f8f34" />
+    <Leaf x={0} y={-12} r={-25} s={0.75} fill="#5b7a2a" />
+    <ellipse cy="-20" rx="8" ry="9" fill="#8a4b14" />
+    <path d="M-16-6C-23 7-18 23 0 24C18 23 23 7 16-6Z" fill={GOLD} stroke="currentColor" strokeWidth=".9" />
+    <rect x="-9" y="-13" width="18" height="7" rx="2" fill={GOLD} stroke="currentColor" strokeWidth=".8" />
+    <path d="M-17 5H17" stroke="#b9480f" strokeWidth="2.2" />
+    <circle cy="13" r="2.4" fill="#b9480f" />
+  </g>
+);
+
+const Diya = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <circle cy="-10" r="11" fill="#ffd27a" opacity=".35" />
+    <path d="M0-2C-5-8-2-15 0-20C2-15 5-8 0-2Z" fill="#f59f00" />
+    <path d="M0-4C-2-8-1-11 0-13C1-11 2-8 0-4Z" fill="#fff3b0" />
+    <path d="M-15 0C-13 10 13 10 15 0Z" fill={GOLD} stroke="currentColor" strokeWidth=".9" />
+    <path d="M12 0L19-4" stroke="currentColor" strokeWidth=".9" />
+  </g>
+);
+
+const Paisley = ({ x, y, r = 0, s = 1, fill = W1 }: { x: number; y: number; r?: number; s?: number; fill?: string }) => (
+  <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} stroke="currentColor" strokeWidth=".9">
+    <path d="M0 0C-12-1-16-17-7-25C0-31 11-28 10-19C9-13 3-13 2-17" fill={fill} />
+    <path d="M-1-5C-8-6-10-15-5-20" fill="none" strokeOpacity=".6" />
+    <circle cx="-4" cy="-13" r="2" fill="currentColor" fillOpacity=".6" stroke="none" />
+  </g>
+);
+
+const Crescent = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M5-14A14 14 0 1 0 5 14A11 11 0 1 1 5-14Z" fill={GOLD} />
+    <path d="M10-3L11.2 0.6L15 0.6L12 2.8L13.1 6.4L10 4.2L6.9 6.4L8 2.8L5 0.6L8.8 0.6Z" fill={GOLD} />
+  </g>
+);
+
+const Lantern = ({ x, y, len, s = 1 }: { x: number; y: number; len: number; s?: number }) => (
+  <g>
+    <path d={`M${x} ${y}V${y + len}`} stroke="currentColor" strokeOpacity=".5" strokeWidth=".8" />
+    <g transform={`translate(${x} ${y + len}) scale(${s})`} stroke="currentColor" strokeWidth=".9">
+      <path d="M0 0C4 2 6 5 6 7H-6C-6 5-4 2 0 0Z" fill={GOLD} />
+      <path d="M-7 7H7L8 22C4 25-4 25-8 22Z" fill="#ffd27a" fillOpacity=".55" />
+      <path d="M-3 7L-4 23M3 7L4 23" strokeOpacity=".6" />
+      <path d="M-4 25H4L0 31Z" fill={GOLD} />
+    </g>
+  </g>
+);
+
+const Dove = ({ x, y, s = 1, flip = false }: { x: number; y: number; s?: number; flip?: boolean }) => (
+  <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} fill="#ffffff" stroke="currentColor" strokeWidth=".9" strokeLinejoin="round">
+    <path d="M-14 2C-8 8 8 8 14 2L22-2L14 0C10-4 4-4 0-2C-4-6-10-6-14 2Z" />
+    <path d="M-2-2C2-14 10-18 18-18C14-12 10-6 4-1Z" />
+    <circle cx="-12" cy="-1" r="4.5" />
+    <path d="M-16-1L-21 1L-16 2" fill={GOLD} />
+  </g>
+);
+
+const Lotus = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} stroke="currentColor" strokeWidth=".8">
+    {[-62, 62, -34, 34, 0].map((a) => (
+      <path key={a} d="M0 0C-6-9-6-18 0-25C6-18 6-9 0 0Z" transform={`rotate(${a})`} fill={a === 0 ? W3 : W1} />
+    ))}
+    <path d="M-16 2H16" strokeOpacity=".5" />
+  </g>
 );
 
 /** Line + centre ornament + line, the shared divider layout. */
@@ -418,6 +496,136 @@ export const MOTIFS: Record<MotifName, Motif> = {
         <path d="M120 2V-4" />
         <path d="M88 20L92 16L96 20L92 24ZM144 20L148 16L152 20L148 24Z" fill="currentColor" />
       </g>
+    ),
+  },
+  kalash: {
+    corner: (
+      <>
+        {[12, 28, 44, 60, 76, 92, 108].map((x) => <Marigold key={`t${x}`} x={x} y={8} s={0.5} />)}
+        {[24, 40, 56, 72].map((y) => <Marigold key={`l${y}`} x={8} y={y} s={0.5} />)}
+        <Kalash x={46} y={66} s={1.05} />
+      </>
+    ),
+    divider: (
+      <Rule gap={26}>
+        <Kalash x={120} y={24} s={0.62} />
+      </Rule>
+    ),
+  },
+
+  diya: {
+    corner: (
+      <>
+        <g fill="none" stroke="currentColor" strokeOpacity=".45" strokeWidth=".9">
+          <path d="M4 60C30 60 60 30 60 4" strokeDasharray="1 4" strokeLinecap="round" />
+          <path d="M4 84C44 84 84 44 84 4" strokeDasharray="1 4" strokeLinecap="round" />
+        </g>
+        <Diya x={30} y={36} s={1.1} />
+        <Diya x={66} y={70} s={0.8} />
+      </>
+    ),
+    divider: (
+      <Rule gap={44}>
+        <Diya x={96} y={26} s={0.6} />
+        <Diya x={120} y={26} s={0.8} />
+        <Diya x={144} y={26} s={0.6} />
+      </Rule>
+    ),
+  },
+
+  paisley: {
+    corner: (
+      <>
+        <path d="M4 100C20 60 60 20 100 4" fill="none" stroke="currentColor" strokeOpacity=".4" strokeDasharray="2 4" />
+        <Paisley x={34} y={58} r={20} s={1.3} />
+        <Paisley x={70} y={26} r={-40} s={0.9} fill={W3} />
+        <Paisley x={20} y={98} r={60} s={0.8} fill={W2} />
+      </>
+    ),
+    divider: (
+      <Rule gap={40}>
+        <Paisley x={106} y={28} r={-80} s={0.7} />
+        <Paisley x={134} y={28} r={80} s={0.7} />
+        <circle cx="120" cy="20" r="3" fill="currentColor" />
+      </Rule>
+    ),
+  },
+
+  crescent: {
+    corner: (
+      <>
+        <g fill="none" stroke="currentColor" strokeOpacity=".5" strokeWidth=".9">
+          <path d="M4 4H116M4 4V116" strokeOpacity=".3" />
+          <rect x="12" y="12" width="26" height="26" />
+          <rect x="12" y="12" width="26" height="26" transform="rotate(45 25 25)" />
+        </g>
+        <Crescent x={22} y={25} s={0.6} />
+        <Lantern x={62} y={4} len={22} />
+        <Lantern x={92} y={4} len={40} s={0.8} />
+      </>
+    ),
+    divider: (
+      <Rule gap={24}>
+        <Crescent x={118} y={20} s={0.7} />
+      </Rule>
+    ),
+  },
+
+  ikonkar: {
+    corner: (
+      <>
+        <circle cx="36" cy="36" r="27" fill={W2} stroke="currentColor" strokeWidth="1" />
+        <circle cx="36" cy="36" r="31" fill="none" stroke="currentColor" strokeOpacity=".4" strokeDasharray="2 3" />
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = (i * Math.PI) / 6;
+          return <circle key={i} cx={r2(36 + Math.cos(a) * 37)} cy={r2(36 + Math.sin(a) * 37)} r="2.6" fill="#f59f00" />;
+        })}
+        <text x="36" y="46" textAnchor="middle" fontSize="28" fill="currentColor" fontFamily="'Raavi','Nirmala UI','Noto Sans Gurmukhi',serif">ੴ</text>
+        <path d="M78 10C90 30 100 50 110 90" fill="none" stroke="currentColor" strokeOpacity=".35" />
+      </>
+    ),
+    divider: (
+      <Rule gap={22}>
+        <text x="120" y="29" textAnchor="middle" fontSize="24" fill="currentColor" fontFamily="'Raavi','Nirmala UI','Noto Sans Gurmukhi',serif">ੴ</text>
+      </Rule>
+    ),
+  },
+
+  doves: {
+    corner: (
+      <>
+        <path d="M6 110C10 70 40 30 96 12" fill="none" stroke="#6f8f34" strokeWidth="1.2" />
+        {[20, 34, 48, 62, 76].map((t, i) => (
+          <Leaf key={t} x={r2(6 + t * 0.55)} y={r2(110 - t * 1.1)} r={i % 2 ? -40 : -130} s={0.7} fill="#9cb86a" />
+        ))}
+        <Dove x={64} y={40} s={1.2} />
+      </>
+    ),
+    divider: (
+      <Rule gap={40}>
+        <Dove x={102} y={24} s={0.7} />
+        <Dove x={138} y={24} s={0.7} flip />
+        <Heart x={120} y={16} s={1.2} />
+      </Rule>
+    ),
+  },
+
+  lotus: {
+    corner: (
+      <>
+        <g fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth=".9">
+          <path d="M4 100H60M10 108H70M16 116H64" />
+        </g>
+        <ellipse cx="74" cy="98" rx="20" ry="5" fill="#7a9a5a" opacity=".55" />
+        <Lotus x={34} y={96} s={1.4} />
+        <Lotus x={84} y={60} s={0.7} />
+        <Heart x={20} y={30} s={0.8} />
+      </>
+    ),
+    divider: (
+      <Rule gap={30}>
+        <Lotus x={120} y={30} s={0.9} />
+      </Rule>
     ),
   },
 };

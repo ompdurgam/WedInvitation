@@ -4,9 +4,11 @@ import { foil } from "./card/helpers";
 import { drawLayout, scheme } from "./card/layouts";
 import { detailBlocks, headBlocks, placeBlocks, type TextSpec } from "./card/text";
 import type { CardDetails, CardFonts } from "./card/types";
+import { drawWatermark } from "./card/watermark";
 
 export { CARD_H, CARD_W } from "./card/helpers";
 export type { CardDetails, CardFonts } from "./card/types";
+export { loadBrandMark } from "./card/watermark";
 
 /** Reads the next/font families from CSS variables so the canvas uses the same fonts as the page. */
 export function readCardFonts(): CardFonts {
@@ -19,8 +21,8 @@ export function readCardFonts(): CardFonts {
   };
 }
 
-/** Paints one invitation card: the layout first, then the wording in the space it leaves. */
-export function drawCard(canvas: HTMLCanvasElement, t: CardTemplate, d: CardDetails, fonts: CardFonts) {
+/** Paints one invitation card: the layout first, then the wording in the space it leaves, then the logo watermark. */
+export function drawCard(canvas: HTMLCanvasElement, t: CardTemplate, d: CardDetails, fonts: CardFonts, mark: HTMLImageElement | null = null) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const s = scheme(ctx, t, foil(ctx));
@@ -34,6 +36,7 @@ export function drawCard(canvas: HTMLCanvasElement, t: CardTemplate, d: CardDeta
   } else {
     placeBlocks(ctx, [...headBlocks(spec, place.head), ...detailBlocks(spec, place.head)], place.head);
   }
+  drawWatermark(ctx, fonts, mark);
 }
 
 export function defaultCardDetails(now = new Date()): CardDetails {

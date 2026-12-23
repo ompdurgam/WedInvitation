@@ -8,7 +8,8 @@ const sans = Montserrat({ subsets: ["latin"], weight: ["300", "400", "500", "600
 const script = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-script" });
 
 // Invitation design fonts (loaded on demand, not preloaded)
-const playfair = Playfair_Display({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-playfair", preload: false });
+// Headings across the site (preloaded); also used by some invitation designs
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-playfair" });
 const dancing = Dancing_Script({ subsets: ["latin"], variable: "--font-dancing", preload: false });
 const josefin = Josefin_Sans({ subsets: ["latin"], variable: "--font-josefin", preload: false });
 const typewriter = Special_Elite({ subsets: ["latin"], weight: "400", variable: "--font-typewriter", preload: false });

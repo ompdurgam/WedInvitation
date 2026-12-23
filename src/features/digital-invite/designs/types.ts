@@ -29,10 +29,30 @@ export type FontVars = {
   "--f-quote": string; // quotes
 };
 
+/** Which weddings a design is made for; "all" suits any wedding. */
+export type Faith = "all" | "hindu" | "muslim" | "sikh" | "christian" | "jain" | "buddhist" | "parsi";
+
+export const FAITH_LABELS: Record<Faith, string> = {
+  all: "For every wedding",
+  hindu: "Hindu",
+  muslim: "Muslim · Nikah",
+  sikh: "Sikh · Anand Karaj",
+  christian: "Christian",
+  jain: "Jain",
+  buddhist: "Buddhist",
+  parsi: "Parsi",
+};
+
 export type DesignSpec = {
+  /** Stable id used in links and saved invitations. Never rename it; change `name` instead. */
   id: string;
   name: string;
   tagline: string;
+  faith: Faith;
+  /** Sacred opening line shown above the announcement, in its own script. */
+  blessing?: string;
+  /** Replaces "We are getting married!" */
+  announce?: string;
   isNew?: boolean;
   fonts: FontVars;
   colors: ColorVariant[];

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { DESIGNS, designSlug, type InviteData, type InviteSection } from "@/features/digital-invite";
+import { DESIGNS, designSlug, FAITH_LABELS, type InviteData, type InviteSection } from "@/features/digital-invite";
 import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
 import { editorStyles as f, ItemTools, move, PhotoField, Text } from "@/features/website-builder";
 import styles from "./studio.module.css";
@@ -38,7 +38,7 @@ export function DesignStep({ data, set }: InviteStepProps) {
             <div key={d.id} className={`${styles.designOpt} ${on ? styles.designOn : ""}`}>
               <button type="button" className={styles.designName} onClick={() => set({ design: d.id, color: d.colors[0].id })} aria-pressed={on}>
                 <b>{d.name}</b>
-                <span>{d.tagline}</span>
+                <span>{d.faith !== "all" && <em>{FAITH_LABELS[d.faith]} · </em>}{d.tagline}</span>
               </button>
               <div className={styles.dots}>
                 {d.colors.map((c) => (

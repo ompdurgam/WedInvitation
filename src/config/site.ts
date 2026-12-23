@@ -1,9 +1,13 @@
 export const siteConfig = {
   name: "WedInvitation",
+  /** Shown on invitation watermarks. */
+  domain: "wedinvitation.in",
   tagline: "Thoughtful tools for planning a wedding without the chaos.",
   email: "hello@example.com",
   // WhatsApp number in international format without "+", e.g. "919876543210"
   whatsapp: "",
+  /** Stamp the logo (top-left) and website address (bottom-right) on invitation cards. */
+  watermark: true,
   prices: {
     website: 599,
     invitation: 299,
