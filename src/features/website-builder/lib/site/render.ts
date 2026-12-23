@@ -81,11 +81,6 @@ ${cover && !cover.startsWith("data:") ? `<meta property="og:image" content="${e(
   <div class="diamond"></div>
   <div class="date">${e(dateRange(s))}</div>
   ${s.city ? `<div class="city">${e(s.city)}</div>` : ""}
-  <div class="ctas">
-    ${sections.some((x) => x.key === "events") ? `<a class="btn btn-gold" href="#events">View events →</a>` : ""}
-    ${hasRsvp ? `<a class="btn btn-line" href="#rsvp">RSVP</a>` : ""}
-    <button type="button" class="btn btn-line" data-share aria-label="Share this wedding website">Share ↗</button>
-  </div>
   <div class="cue" aria-hidden="true"></div>
 </header>
 ${nav}

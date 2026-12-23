@@ -45,7 +45,7 @@ a{color:inherit}
 .diamond{width:8px;height:8px;background:${a};transform:rotate(45deg);margin:18px auto}
 .date{font-size:15px;letter-spacing:.28em;text-transform:uppercase;font-weight:500}
 .city{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;margin-top:8px;opacity:.9}
-.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+
 .cue{position:absolute;z-index:1;bottom:34px;left:50%;width:22px;height:36px;margin-left:-11px;border:1.5px solid currentColor;border-radius:12px;opacity:.7}
 .cue:after{content:"";position:absolute;top:7px;left:50%;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:currentColor;animation:cue 1.8s infinite}
 @keyframes cue{to{transform:translateY(12px);opacity:0}}
