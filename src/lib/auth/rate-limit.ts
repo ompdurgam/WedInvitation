@@ -7,14 +7,14 @@ const MAX_FAILURES = 5;
 
 const failures = new Map<string, { count: number; first: number }>();
 
-export function isLimited(key: string): boolean {
+export function isLimited(key: string, max = MAX_FAILURES): boolean {
   const entry = failures.get(key);
   if (!entry) return false;
   if (Date.now() - entry.first > WINDOW_MS) {
     failures.delete(key);
     return false;
   }
-  return entry.count >= MAX_FAILURES;
+  return entry.count >= max;
 }
 
 /** Upper bound on tracked keys, so a flood of made-up User IDs or IPs can't grow memory forever. */

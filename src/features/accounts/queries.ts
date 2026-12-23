@@ -49,7 +49,7 @@ export async function getCustomer(id: string) {
     .limit(1);
   if (!user || user.role !== "customer") return null;
   const sites = await db
-    .select({ id: schema.sites.id, kind: schema.sites.kind, slug: schema.sites.slug, status: schema.sites.status, updatedAt: schema.sites.updatedAt })
+    .select({ id: schema.sites.id, kind: schema.sites.kind, slug: schema.sites.slug, status: schema.sites.status, updatedAt: schema.sites.updatedAt, paidOrderId: schema.sites.paidOrderId })
     .from(schema.sites)
     .where(eq(schema.sites.ownerId, id))
     .orderBy(desc(schema.sites.updatedAt));

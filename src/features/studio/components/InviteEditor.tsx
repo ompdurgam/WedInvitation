@@ -53,6 +53,7 @@ export function InviteEditor({ site }: { site: EditorSite<InviteData> }) {
         <PublishDialog
           siteId={site.id}
           kind="digital_invite"
+          payment={site.payment}
           slug={pub.slug}
           live={pub.live}
           suggested={coupleSlug(data.one, data.two, data.date)}

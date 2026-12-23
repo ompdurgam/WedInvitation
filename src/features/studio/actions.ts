@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { defaultInviteData, type InviteData } from "@/features/digital-invite";
 import { defaultSiteData, type SiteData } from "@/features/website-builder";
+import { ensurePaid } from "@/features/payments/lib/gate";
 import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
 import { isUuid } from "@/lib/ids";
 import { findEditableSite } from "./lib/access";
@@ -108,6 +109,9 @@ export async function publishSite(id: string, _prev: PublishState, _form: FormDa
   const c = site.content as Partial<SiteData & InviteData>;
   const want = site.kind === "website" ? coupleSlug(c.p1 ?? "", c.p2 ?? "", c.date ?? "") : coupleSlug(c.one ?? "", c.two ?? "", c.date ?? "");
   if (want.error !== undefined) return { error: want.error };
+
+  const unpaid = await ensurePaid(me, site);
+  if (unpaid) return { error: unpaid };
 
   const keep = site.status === "published" && baseOf(site.slug) === want.slug;
   const slug = keep ? site.slug : await freeSlug(want.slug, site);

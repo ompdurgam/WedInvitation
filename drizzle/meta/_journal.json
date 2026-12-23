@@ -22,6 +22,20 @@
       "when": 1798028845436,
       "tag": "0002_site_slug_per_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798051366426,
+      "tag": "0003_razorpay_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798051418052,
+      "tag": "0004_orders_keep_on_user_delete",
+      "breakpoints": true
     }
   ]
 }

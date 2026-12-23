@@ -9,6 +9,7 @@ import {
   accountStyles as styles,
 } from "@/features/accounts";
 import { getCustomer } from "@/features/accounts/queries";
+import { markSitePaid } from "@/features/payments/actions";
 import { publicPath } from "@/features/studio";
 import { createSiteFor } from "@/features/studio/actions";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -62,6 +63,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                         <span className={`${styles.status} ${s.status === "published" ? styles.on : styles.off}`}>
                           {s.status === "published" ? "Live" : s.status === "expired" ? "Expired" : "Draft"}
                         </span>
+                        <span className={`${styles.status} ${s.paidOrderId ? styles.on : styles.off}`}>{s.paidOrderId ? "Paid" : "Not paid"}</span>
                       </div>
                       <div className={styles.meta}>
                         <span className={styles.mono}>{s.status === "published" ? publicPath(s.kind, s.slug) : "Not published yet"}</span>
@@ -71,6 +73,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                         <Link className="btn btn-primary btn-sm" href={`/studio/${s.kind === "website" ? "website" : "invitation"}/${s.id}`}>Edit</Link>
                         {s.status === "published" && (
                           <a className="btn btn-ghost btn-sm" href={publicPath(s.kind, s.slug)} target="_blank" rel="noopener noreferrer">View ↗</a>
+                        )}
+                        {!s.paidOrderId && (
+                          <form action={markSitePaid.bind(null, s.id)}>
+                            <button type="submit" className="btn btn-ghost btn-sm" title="They paid you directly (cash or UPI)">Mark as paid</button>
+                          </form>
                         )}
                       </div>
                     </li>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { PayPanel } from "@/features/payments";
+import type { PaymentGate } from "@/features/payments/lib/gate";
 import { publishSite, unpublishSite } from "../actions";
 import { baseOf, publicPath, type CoupleSlug } from "../lib/slug";
 import styles from "./studio.module.css";
@@ -8,6 +10,7 @@ import styles from "./studio.module.css";
 type Props = {
   siteId: string;
   kind: "website" | "digital_invite";
+  payment: PaymentGate;
   /** current address (a placeholder until first published) */
   slug: string;
   live: boolean;
@@ -19,11 +22,18 @@ type Props = {
 };
 
 /** Go live at the couple's address, then copy / share the link. */
-export function PublishDialog({ siteId, kind, slug, live, suggested, shareText, onClose, onChange }: Props) {
+export function PublishDialog({ siteId, kind, payment, slug, live, suggested, shareText, onClose, onChange }: Props) {
   const [state, action, pending] = useActionState(publishSite.bind(null, siteId), undefined);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [paid, setPaid] = useState(false);
+  const mustPay = payment.needed && !paid;
   const ref = useRef<HTMLDialogElement>(null);
+  // true while Razorpay's window is open and ours is hidden (its close event must not unmount us)
+  const suspended = useRef(false);
+  const hideForCheckout = () => { suspended.current = true; ref.current?.close(); };
+  const showAfterCheckout = () => { if (ref.current && !ref.current.open) ref.current.showModal(); suspended.current = false; };
+  const handleClose = () => { if (!suspended.current) onClose(); };
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   const isLive = live || !!state?.ok;
@@ -50,13 +60,25 @@ export function PublishDialog({ siteId, kind, slug, live, suggested, shareText, 
   };
 
   return (
-    <dialog ref={ref} className={styles.dialog} onClose={onClose} aria-labelledby="publish-title">
-      <h2 id="publish-title">{isLive ? "Your link is live" : "Publish"}</h2>
+    <dialog ref={ref} className={styles.dialog} onClose={handleClose} aria-labelledby="publish-title">
+      <h2 id="publish-title">{isLive ? "Your link is live" : mustPay ? "Pay & publish" : "Publish"}</h2>
 
-      {!isLive && (
+      {!isLive && mustPay && (
+        <>
+          {preview && <Address value={preview} />}
+          {payment.ready ? (
+            <PayPanel siteId={siteId} plans={payment.plans} onPaid={() => setPaid(true)} onCheckoutOpen={hideForCheckout} onCheckoutClose={showAfterCheckout} />
+          ) : (
+            <p className={styles.error} role="alert">Online payments aren&apos;t set up yet. Please contact us to publish.</p>
+          )}
+        </>
+      )}
+
+      {!isLive && !mustPay && (
         <form action={action}>
+          {paid && <p className={styles.paidNote} role="status">Payment received ✓ Thank you!</p>}
           <p className={styles.muted}>Your guests will open:</p>
-          {preview ? <p className={styles.address}>{preview}</p> : <p className={styles.error} role="alert">{suggested.error}</p>}
+          {preview ? <Address value={preview} /> : <p className={styles.error} role="alert">{suggested.error}</p>}
           <p className={styles.hint}>Made from your first names and wedding date. If another couple already has it, we add “-2”.</p>
           {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
           <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 14 }} disabled={pending || !suggested.slug}>
@@ -92,5 +114,16 @@ export function PublishDialog({ siteId, kind, slug, live, suggested, shareText, 
 
       <button type="button" className={styles.close} onClick={() => ref.current?.close()} aria-label="Close">✕</button>
     </dialog>
+  );
+}
+
+/** "wedinvitation.in/website/" on one line, the couple's part below, so it never breaks mid-name. */
+function Address({ value }: { value: string }) {
+  const cut = value.lastIndexOf("/") + 1;
+  return (
+    <p className={styles.address}>
+      <span className={styles.addressHost}>{value.slice(0, cut)}</span>
+      <span>{value.slice(cut)}</span>
+    </p>
   );
 }

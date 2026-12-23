@@ -256,3 +256,26 @@ Code: `src/features/studio/` (actions: create, autosave, publish; `lib/access.ts
 | Card pages in Indian languages (`/cards/hindi`, `/cards/telugu`, …), written in the language with the English-letter search words (shaadi card, pelli patrika), linked to each other with `hreflang` | text in `src/features/invitation-cards/lib/landing.ts`, page in `src/app/(marketing)/cards/[lang]/` |
 
 Couples' pages, samples, demos and everything behind sign-in send `noindex`, so guests' names never show up in search. When you add a public page, add it to `publicPages` and give it `pageMetadata`.
+
+## Payments (Razorpay)
+
+Couples pay once before a website or invitation goes live; it then stays online for 12 months.
+
+| Plan | Price | Covers |
+|---|---|---|
+| Website | `prices.website` | that website |
+| Invitation | `prices.invitation` | that invitation |
+| Combo | `prices.combo` | one website **and** one invitation of the same customer |
+
+Prices come from `src/config/site.ts`; the server sets the amount, never the browser.
+
+**Flow:** Publish → pick a plan → Razorpay Checkout (UPI, cards, netbanking) → the server checks Razorpay's signature, fetches the payment from Razorpay and captures it if needed → the page unlocks → Publish now. A webhook unlocks it too, so a customer who closes the tab right after paying isn't stuck.
+
+**No payment needed:** pages that are live right now (they can still move to a new address), admins publishing (for example on a customer's behalf), and pages an admin marks paid in `/admin` (**Mark as paid**, for cash or UPI paid to you directly). A page taken offline without a payment must be paid for to go live again. Without Razorpay keys nobody but an admin can publish; to try the app locally without keys, set `PAYMENTS_DISABLED=true` (ignored in production).
+
+**Setup:**
+1. In the Razorpay dashboard, create API keys (test keys first) and put them in `.env.local` as `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+2. Add a webhook to `https://<your-domain>/api/razorpay/webhook` with events `payment.captured`, `payment.failed`, `order.paid` and `refund.processed`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`.
+3. Run `npm run db:migrate` (migrations `0003` and `0004`).
+
+Code: `src/features/payments/` (gate and payment recording in `lib/gate.ts`, Razorpay client in `lib/razorpay.ts`, signature checks in `lib/signature.ts`), webhook in `src/app/api/razorpay/webhook/route.ts`. Payment records are kept when a customer's account is deleted.

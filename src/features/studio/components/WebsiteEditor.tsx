@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import type { PaymentGate } from "@/features/payments/lib/gate";
 import { WebsiteBuilder, type SiteData } from "@/features/website-builder";
 import { coupleSlug, publicPath } from "../lib/slug";
 import { EditorBar } from "./EditorBar";
@@ -15,6 +16,8 @@ export type EditorSite<T> = {
   content: T;
   /** where the back arrow goes (an admin editing a customer's page returns to that customer) */
   back?: { href: string; label: string };
+  /** whether publishing needs a payment first */
+  payment: PaymentGate;
 };
 
 /** The website builder, saving to the couple's account as they type. */
@@ -50,6 +53,7 @@ export function WebsiteEditor({ site }: { site: EditorSite<SiteData> }) {
         <PublishDialog
           siteId={site.id}
           kind="website"
+          payment={site.payment}
           slug={pub.slug}
           live={pub.live}
           suggested={coupleSlug(data.p1, data.p2, data.date)}

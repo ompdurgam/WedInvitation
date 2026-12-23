@@ -12,6 +12,7 @@
  */
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   index,
@@ -39,7 +40,8 @@ const updatedAt = () =>
 export const siteKind = pgEnum("site_kind", ["website", "digital_invite"]);
 export const siteStatus = pgEnum("site_status", ["draft", "published", "expired"]);
 export const memberRole = pgEnum("member_role", ["owner", "editor"]);
-export const product = pgEnum("product", ["website", "invitation_card", "digital_invite"]);
+/** combo = one website + one digital invitation, paid together */
+export const product = pgEnum("product", ["website", "invitation_card", "digital_invite", "combo"]);
 export const orderStatus = pgEnum("order_status", ["created", "paid", "failed", "refunded"]);
 export const userRole = pgEnum("user_role", ["admin", "customer"]);
 
@@ -105,11 +107,14 @@ export const sites = pgTable(
     publishedAt: timestamp({ withTimezone: true }),
     /** published sites stay online for 12 months */
     expiresAt: timestamp({ withTimezone: true }),
+    /** the paid order that unlocks publishing (a combo order can unlock one website and one invitation) */
+    paidOrderId: uuid().references((): AnyPgColumn => orders.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index("sites_owner_idx").on(t.ownerId),
+    index("sites_paid_order_idx").on(t.paidOrderId),
     uniqueIndex("sites_kind_slug_unique").on(t.kind, t.slug),
     check("sites_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
   ],
@@ -199,15 +204,18 @@ export const orders = pgTable(
   "orders",
   {
     id: uuid().primaryKey().defaultRandom(),
-    userId: uuid()
-      .notNull()
-      .references(() => users.id, { onDelete: "restrict" }),
+    /** null once the customer's account is deleted: payment records are kept for accounts */
+    userId: uuid().references(() => users.id, { onDelete: "set null" }),
     siteId: uuid().references(() => sites.id, { onDelete: "set null" }),
     product: product().notNull(),
     amountPaise: integer().notNull(),
     currency: text().notNull().default("INR"),
     status: orderStatus().notNull().default("created"),
     razorpayOrderId: text().unique(),
+    paidAt: timestamp({ withTimezone: true }),
+    /** set when an admin records a payment made outside Razorpay (cash, direct UPI) */
+    markedPaidBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    note: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

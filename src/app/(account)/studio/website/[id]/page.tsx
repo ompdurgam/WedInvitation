@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { paymentGate } from "@/features/payments/lib/gate";
 import { WebsiteEditor } from "@/features/studio";
 import { getEditableSite } from "@/features/studio/lib/access";
 import { sanitizeSiteData } from "@/features/studio/lib/sanitize";
@@ -13,7 +14,7 @@ export default async function EditWebsitePage({ params }: { params: Promise<{ id
   const back = user.role === "admin" && site.ownerId !== user.id ? { href: `/admin/customers/${site.ownerId}`, label: "Customer" } : undefined;
   return (
     <WebsiteEditor
-      site={{ id: site.id, slug: site.slug, live: site.status === "published", content: sanitizeSiteData(site.content) ?? defaultSiteData(), back }}
+      site={{ id: site.id, slug: site.slug, live: site.status === "published", content: sanitizeSiteData(site.content) ?? defaultSiteData(), back, payment: await paymentGate(user, site) }}
     />
   );
 }
