@@ -14,13 +14,29 @@ export const siteConfig = {
   whatsapp: "",
   /** Stamp the logo (top-left) and website address (bottom-right) on invitation cards. */
   watermark: true,
+  /**
+   * Prices in rupees, already after the launch discount. The struck-through
+   * "was" price shown next to each is worked out from discountPercent.
+   */
   prices: {
-    website: 599,
+    discountPercent: 30,
+    card: 0,
     invitation: 299,
-    invitationOriginal: 499,
-    digitalInvite: 1499,
+    website: 499,
+    /** Website + digital invitation (the card is free anyway). */
+    combo: 649,
   },
 } as const;
+
+/** The price before the launch discount, e.g. 299 → 427 at 30% off. */
+export function fullPrice(price: number): number {
+  return Math.round(price / (1 - siteConfig.prices.discountPercent / 100));
+}
+
+/** "Free" for 0, otherwise "₹299". */
+export function priceLabel(price: number): string {
+  return price === 0 ? "Free" : `₹${price}`;
+}
 
 export type NavLink = { label: string; href: string };
 

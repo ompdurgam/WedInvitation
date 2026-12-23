@@ -23,9 +23,10 @@ export default function RefundPage() {
           <tr><th>Product</th><th>Price</th><th>Full refund if…</th></tr>
         </thead>
         <tbody>
-          <tr><td>Invitation card</td><td>₹{prices.invitation}</td><td>you have not downloaded the card yet</td></tr>
+          <tr><td>Invitation card</td><td>Free</td><td>nothing to refund</td></tr>
+          <tr><td>Digital invitation</td><td>₹{prices.invitation}</td><td>you ask within 7 days of paying and have not published it</td></tr>
           <tr><td>Wedding website</td><td>₹{prices.website}</td><td>you ask within 7 days of paying and have not published it</td></tr>
-          <tr><td>Digital invitation</td><td>₹{prices.digitalInvite}</td><td>you ask within 7 days of paying and have not published it</td></tr>
+          <tr><td>Website + invitation combo</td><td>₹{prices.combo}</td><td>you ask within 7 days of paying and have published neither</td></tr>
         </tbody>
       </table>
 

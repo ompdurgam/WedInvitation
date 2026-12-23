@@ -3,11 +3,11 @@ import Link from "next/link";
 import { Marquee, Petals } from "@/components/motion";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { HeroSample, WebsiteStudio } from "@/features/website-builder";
-import { siteConfig } from "@/config/site";
+import { fullPrice, siteConfig } from "@/config/site";
 
 export const metadata: Metadata = { title: "Wedding Website Maker" };
 
-const price = siteConfig.prices.website;
+const { website: price, discountPercent } = siteConfig.prices;
 
 const features = [
   { icon: "✦", title: "Your story", text: "Tell how you met in your own words, under a heading you choose." },
@@ -39,7 +39,7 @@ export default function WebsitesPage() {
             <p className="lead">
               Your story, each ceremony with its venue, RSVP on WhatsApp and a shagun QR code, all on one elegant website. Share it once and every guest has what they need.
             </p>
-            <div className="price"><strong>₹{price}</strong><span className="tag">Launch price</span></div>
+            <div className="price"><strong>₹{price}</strong><s>₹{fullPrice(price)}</s><span className="tag">{discountPercent}% off · launch offer</span></div>
             <p className="price-note">Paid once, online for 12 months · UPI or card · Free to design and preview</p>
             <ul className="chips" aria-label="Highlights"><li>No ads</li><li>Live in minutes</li><li>Edit any time</li><li>Free preview</li></ul>
             <div className="cta-row">
@@ -103,7 +103,7 @@ export default function WebsitesPage() {
       <div className="band-wrap">
         <div className="band">
           <h2>Give your guests <em>one place to look.</em></h2>
-          <p>₹{price} launch price · free to design</p>
+          <p>₹{price} (was ₹{fullPrice(price)}) · free to design</p>
           <Link className="btn btn-primary" href="#studio">Start building, free →</Link>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
-import { siteConfig } from "@/config/site";
+import { fullPrice, priceLabel, siteConfig } from "@/config/site";
 import { DESIGNS, mediaFor } from "@/features/digital-invite";
 import { HeroSample } from "@/features/website-builder";
 import styles from "./home.module.css";
@@ -36,32 +36,55 @@ const steps = [
   { n: "3", title: "Share the link", text: "Publish to your own address, like /website/ananyawedskabir23032027, and send it on WhatsApp." },
 ];
 
-const plans = [
+type Plan = {
+  tier: string;
+  title: string;
+  price: number;
+  href: string;
+  cta: string;
+  badge?: string;
+  points: string[];
+};
+
+const plans: Plan[] = [
   {
     tier: "Card",
     title: "Invitation card",
-    price: prices.invitation,
-    was: prices.invitationOriginal,
+    price: prices.card,
     href: "/cards#designs",
     cta: "Design a card",
     points: ["51 designs, including every faith", "8 languages", "WhatsApp-ready image", "Printable PDF"],
+  },
+  {
+    tier: "Animated",
+    title: "Digital invitation",
+    price: prices.invitation,
+    href: "/invitations",
+    cta: "See invitations",
+    points: [`${DESIGNS.length} designs that open from an envelope`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
   },
   {
     tier: "Website",
     title: "Wedding website",
     price: prices.website,
     href: "/websites/create",
-    cta: "Create your website",
-    featured: true,
+    cta: "Create website",
+    badge: "Most loved",
     points: ["Your own wedding address", "Events, maps and photo gallery", "RSVP on WhatsApp", "Shagun UPI QR code", "Edit any time"],
   },
   {
-    tier: "Animated",
-    title: "Digital invitation",
-    price: prices.digitalInvite,
-    href: "/invitations",
-    cta: "See invitations",
-    points: [`${DESIGNS.length} designs that open from an envelope`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
+    tier: "Combo",
+    title: "Website + invitation",
+    price: prices.combo,
+    href: "/websites/create",
+    cta: "Get the combo",
+    badge: "Best value",
+    points: [
+      "Wedding website and digital invitation",
+      "Both on the same address",
+      `Save ₹${prices.website + prices.invitation - prices.combo} on buying separately`,
+      "Invitation card free as always",
+    ],
   },
 ];
 
@@ -237,22 +260,22 @@ export default function HomePage() {
         <div className="wrap">
           <div className={styles.head}>
             <h2>Choose what you need</h2>
-            <p>One-time payment for each wedding. No subscription.</p>
+            <p>Launch offer: {prices.discountPercent}% off everything. One-time payment for each wedding, no subscription.</p>
           </div>
           <div className={styles.plans}>
             {plans.map((p) => (
-              <div key={p.title} className={`${styles.plan} ${p.featured ? styles.featured : ""}`} data-reveal>
-                {p.featured && <span className={styles.badge}>Most loved</span>}
+              <div key={p.title} className={`${styles.plan} ${p.badge ? styles.featured : ""}`} data-reveal>
+                {p.badge && <span className={styles.badge}>{p.badge}</span>}
                 <small>{p.tier}</small>
                 <h3>{p.title}</h3>
                 <div className={styles.price}>
-                  {p.was && <s>₹{p.was}</s>}
-                  <strong>₹{p.price}</strong>
+                  {p.price > 0 && <s>₹{fullPrice(p.price)}</s>}
+                  <strong>{priceLabel(p.price)}</strong>
                 </div>
                 <ul>
                   {p.points.map((pt) => <li key={pt}>{pt}</li>)}
                 </ul>
-                <Link className={`btn ${p.featured ? "btn-primary" : styles.ctaGhost}`} href={p.href}>{p.cta} →</Link>
+                <Link className={`btn ${p.badge ? "btn-primary" : styles.ctaGhost}`} href={p.href}>{p.cta} →</Link>
               </div>
             ))}
           </div>

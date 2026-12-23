@@ -106,7 +106,8 @@
 
 /* ---------- pricing ---------- */
 .plans { display: grid; gap: 1.25rem; align-items: stretch }
-@media (min-width: 900px) { .plans { grid-template-columns: repeat(3, 1fr) } }
+@media (min-width: 640px) { .plans { grid-template-columns: repeat(2, 1fr) } }
+@media (min-width: 1100px) { .plans { grid-template-columns: repeat(4, 1fr) } }
 .plan { position: relative; display: flex; flex-direction: column; padding: 2rem 1.5rem 1.5rem; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--line); text-align: center }
 .plan.featured { box-shadow: 0 0 0 2px var(--accent), 0 30px 50px -30px rgba(122, 31, 53, .5) }
 .badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 999px; background: var(--gold-gradient); background-color: #d3af37; color: var(--ink); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap }

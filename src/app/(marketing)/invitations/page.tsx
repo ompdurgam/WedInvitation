@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AutoScrollFrame, Marquee, Petals } from "@/components/motion";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
-import { siteConfig } from "@/config/site";
+import { fullPrice, siteConfig } from "@/config/site";
 import { DESIGNS, DesignCatalog } from "@/features/digital-invite";
 
 export const metadata: Metadata = { title: "Digital Wedding Invitations" };
 
-const price = siteConfig.prices.digitalInvite;
+const { invitation: price, discountPercent } = siteConfig.prices;
 
 const included = [
   { icon: "✓", title: "RSVP form", text: "Guests confirm inside the invitation. You see every reply, meal choice and guest count." },
@@ -43,7 +43,7 @@ export default function DigitalInvitationsPage() {
             <p className="lead">
               An animated invitation that opens from an envelope, with RSVP, maps, countdown, shagun QR and music built in. Try every design free and pay only when you love it.
             </p>
-            <div className="price"><strong>₹{price}</strong><span className="tag">Launch price</span></div>
+            <div className="price"><strong>₹{price}</strong><s>₹{fullPrice(price)}</s><span className="tag">{discountPercent}% off · launch offer</span></div>
             <p className="price-note">{DESIGNS.length} designs · {DESIGNS.reduce((n, d) => n + d.colors.length, 0)} colour options · unlimited guests</p>
             <div className="cta-row">
               <Link className="btn btn-primary" href="#designs">View designs →</Link>
@@ -95,7 +95,7 @@ export default function DigitalInvitationsPage() {
       <div className="band-wrap">
         <div className="band">
           <h2>Pick a design, <em>make it yours.</em></h2>
-          <p>₹{price} launch price · free to try</p>
+          <p>₹{price} (was ₹{fullPrice(price)}) · free to try</p>
           <Link className="btn btn-primary" href="#designs">View designs →</Link>
         </div>
       </div>
