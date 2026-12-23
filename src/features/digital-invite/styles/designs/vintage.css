@@ -1,0 +1,13 @@
+/* Vintage: lace edges and postage stamps */
+.inv[data-design=vintage] .title { font-size: 2.9rem; color: var(--accent) }
+.inv[data-design=vintage] .cover { margin: 1.25rem; padding: 10px; aspect-ratio: 4 / 4.6; background: var(--paper);
+  -webkit-mask: radial-gradient(circle 7px at 7px 7px, transparent 98%, #000) -7px -7px / 18px 18px; mask: radial-gradient(circle 7px at 7px 7px, transparent 98%, #000) -7px -7px / 18px 18px; box-shadow: none }
+.inv[data-design=vintage] .cover::before { content: ""; position: absolute; inset: 10px; background: linear-gradient(160deg, var(--wash2), var(--wash1) 55%, var(--wash3)) }
+.inv[data-design=vintage] .cover-fade { display: none }
+.inv[data-design=vintage] .couple { margin-top: 0 }
+.inv[data-design=vintage] .panel { margin: 0 .5rem; background: color-mix(in srgb, var(--wash2) 80%, var(--paper)); padding: 3rem 1.25rem }
+.inv[data-design=vintage] .panel::before, .inv[data-design=vintage] .panel::after { content: ""; position: absolute; left: 0; right: 0; height: 14px; background: radial-gradient(circle at 50% 0, transparent 6px, color-mix(in srgb, var(--wash2) 80%, var(--paper)) 6.5px) 0 0 / 18px 14px }
+.inv[data-design=vintage] .panel::before { top: -13px; transform: scaleY(-1) }
+.inv[data-design=vintage] .panel::after { bottom: -13px }
+.inv[data-design=vintage] .sprig { display: block; color: var(--accent); opacity: .55 }
+.inv[data-design=vintage] .quote { font-style: italic; font-size: 1.7rem }

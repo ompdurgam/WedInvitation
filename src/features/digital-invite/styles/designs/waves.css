@@ -1,0 +1,11 @@
+/* Coastal Waves: flowing wave dividers */
+.inv[data-design=waves] .title { font-size: 2rem; font-style: italic; color: var(--accent) }
+.inv[data-design=waves] .block::before { content: ""; display: block; height: 22px; margin: 0 1.5rem 1rem; background: var(--line);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22'%3E%3Cpath d='M0 11c15-12 25-12 40 0s25 12 40 0 25-12 40 0' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E") 0 0 / 120px 22px repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22'%3E%3Cpath d='M0 11c15-12 25-12 40 0s25 12 40 0 25-12 40 0' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E") 0 0 / 120px 22px repeat-x }
+.inv[data-design=waves] .panel { border-radius: 24px; background: linear-gradient(180deg, var(--wash2), color-mix(in srgb, var(--wash1) 60%, var(--paper))) }
+.inv[data-design=waves] .cover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: var(--paper);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 90' preserveAspectRatio='none'%3E%3Cpath d='M0 40c60-30 120-30 200 0s140 30 200 0v50H0z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 90' preserveAspectRatio='none'%3E%3Cpath d='M0 40c60-30 120-30 200 0s140 30 200 0v50H0z'/%3E%3C/svg%3E") 0 0 / 100% 100% }
+.inv[data-design=waves] .cover-fade { display: none }
+.inv[data-design=waves] .quote { color: var(--accent) }

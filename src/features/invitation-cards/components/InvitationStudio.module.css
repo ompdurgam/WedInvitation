@@ -1,0 +1,43 @@
+/* gallery */
+.galleryHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 2rem }
+.galleryTitle { display: flex; align-items: baseline; gap: 12px }
+.galleryTitle h2 { margin: 0; font-size: 2rem }
+.galleryTitle span { font-size: .875rem; color: var(--muted) }
+.filters { display: flex; gap: 8px; flex-wrap: wrap }
+.filters button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: .8125rem; font-weight: 500; cursor: pointer; transition: .2s }
+.filters button:hover { color: var(--ink); border-color: var(--accent) }
+.filters button.on { background-color: #d3af37; background-image: var(--gold-gradient); color: var(--ink); border-color: transparent; font-weight: 600 }
+
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1.25rem }
+@media (min-width: 768px) { .gallery { grid-template-columns: repeat(3, 1fr) } }
+@media (min-width: 1024px) { .gallery { grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.75rem } }
+.tpl { display: block; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit }
+.thumb { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 9 / 16; background: var(--secondary); box-shadow: 0 18px 36px -22px rgba(60, 45, 10, .55); transition: transform .35s cubic-bezier(.22, .8, .24, 1), box-shadow .35s }
+.thumb canvas { width: 100%; height: 100%; display: block }
+.thumb::after { content: "Customise →"; position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 10px); opacity: 0; padding: 9px 16px; border-radius: 999px; background-color: #d3af37; background-image: var(--gold-gradient); color: var(--ink); font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; transition: .3s }
+.tpl:hover .thumb { transform: translateY(-6px); box-shadow: 0 30px 50px -24px rgba(60, 45, 10, .6) }
+.tpl:hover .thumb::after, .tpl:focus-visible .thumb::after { opacity: 1; transform: translate(-50%, 0) }
+.tpl b { display: block; margin-top: 14px; font-size: 1rem; font-weight: 600 }
+.tpl small { display: block; margin-top: 2px; font-size: .8125rem; color: var(--muted) }
+
+/* editor modal */
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(27, 25, 24, .55); backdrop-filter: blur(4px) }
+.editor { width: 100%; max-width: 1040px; max-height: 94vh; overflow: auto; display: grid; border-radius: 1.5rem; background: var(--bg); box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .4) }
+@media (min-width: 860px) { .editor { grid-template-columns: 1fr 380px } }
+.form { padding: 2rem }
+.form h2 { margin: .25rem 0 0; font-size: 2.2rem }
+.fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px }
+.full { grid-column: 1 / -1 }
+.pv { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 2rem; background: linear-gradient(180deg, #f7f2ea, #efe6d6); border-left: 1px solid var(--hairline) }
+.pv canvas { width: 100%; max-width: 300px; height: auto; border-radius: 10px; box-shadow: 0 24px 50px -24px rgba(60, 45, 10, .6) }
+.pv :global(.btn) { width: 100%; max-width: 300px }
+.close { float: right; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 1rem; cursor: pointer }
+.priceRow { display: flex; align-items: baseline; gap: 10px; font-family: var(--serif) }
+.priceRow strong { font-size: 2rem; color: var(--primary) }
+.priceRow s { color: var(--muted) }
+
+@media (max-width: 640px) {
+  .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 2px 1rem; scrollbar-width: none; scroll-snap-type: x proximity }
+  .filters::-webkit-scrollbar { display: none }
+  .filters button { scroll-snap-align: start }
+}

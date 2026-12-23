@@ -1,0 +1,11 @@
+/* Wanderlust: boarding-pass cards */
+.inv[data-design=wanderlust] .title { font-size: 1.25rem; font-weight: 600; letter-spacing: .35em; text-transform: uppercase; color: var(--accent) }
+.inv[data-design=wanderlust] .title::before { content: "✈ "; letter-spacing: 0 }
+.inv[data-design=wanderlust] .panel { margin: 0 .75rem; padding: 2rem 1.25rem 5.5rem; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 12px 24px -16px rgba(0,0,0,.35);
+  -webkit-mask: radial-gradient(circle 14px at 0 calc(100% - 70px), transparent 98%, #000) , radial-gradient(circle 14px at 100% calc(100% - 70px), transparent 98%, #000); -webkit-mask-composite: source-in;
+          mask: radial-gradient(circle 14px at 0 calc(100% - 70px), transparent 98%, #000), radial-gradient(circle 14px at 100% calc(100% - 70px), transparent 98%, #000); mask-composite: intersect }
+.inv[data-design=wanderlust] .panel::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 70px; border-top: 2px dashed var(--line) }
+.inv[data-design=wanderlust] .couple { font-size: 3.2rem }
+.inv[data-design=wanderlust] .date { font-weight: 600 }
+.inv[data-design=wanderlust] .date::before { content: "DEPARTS  " }
+.inv[data-design=wanderlust] .quote { color: var(--accent) }

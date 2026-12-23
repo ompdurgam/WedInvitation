@@ -1,0 +1,11 @@
+/* Kraft: recycled paper, taped note cards, typewriter text */
+.inv[data-design=kraft] .inv-col { background-color: var(--paper); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+.inv[data-design=kraft] .title { font-size: 2.8rem; color: var(--accent) }
+.inv[data-design=kraft] .panel { margin: 0 1rem; background: #fffaf0; color: #3d2c1c; box-shadow: 0 8px 18px -10px rgba(0,0,0,.45); transform: rotate(-1deg) }
+.inv[data-design=kraft] .panel.panel--alt { transform: rotate(1.2deg) }
+.inv[data-design=kraft] .panel::before, .inv[data-design=kraft] .panel::after { content: ""; position: absolute; top: -12px; width: 90px; height: 26px; background: rgba(255,255,255,.55); box-shadow: 0 1px 2px rgba(0,0,0,.1) }
+.inv[data-design=kraft] .panel::before { left: 12px; transform: rotate(-8deg) }
+.inv[data-design=kraft] .panel::after { right: 12px; transform: rotate(7deg) }
+.inv[data-design=kraft] .cover { margin: 1.25rem; aspect-ratio: 4 / 4.6; border: 10px solid #fffaf0; box-shadow: 0 10px 20px -10px rgba(0,0,0,.5); transform: rotate(-1.5deg) }
+.inv[data-design=kraft] .cover-fade { display: none }
+.inv[data-design=kraft] .couple { margin-top: 0 }

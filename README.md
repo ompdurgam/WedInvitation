@@ -1,0 +1,132 @@
+# WedInvitation
+
+Wedding tools built with **Next.js 16 (App Router)**, **React 19** and **TypeScript**:
+
+| Route | What it is |
+| --- | --- |
+| `/` | Home page linking to the studios |
+| `/websites/create` | Wedding website builder: 5-step wizard, live phone/desktop preview, 3 themes |
+| `/w/[slug]` | Public sample wedding sites (`sample-classic`, `sample-royal`, `sample-botanical`) |
+| `/invitations` | Invitation card maker: 30 designs, 5 filters, 8 languages, 1080×1920 PNG and printable PDF |
+| `/digital-invitations` | Catalogue of 15 digital-invitation designs with live phone previews and colour switching |
+| `/demo/[design]-[colour]` | A full digital invitation, e.g. `/demo/aquarelle`, `/demo/royal-emerald`. `?open` skips the envelope, `?embed` hides controls |
+
+`/websites`, `/aquarelle` and `/demo-<slug>` redirect to the routes above.
+
+## Getting started
+
+Requires Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
+| `npm run typecheck` | TypeScript without emitting |
+
+## Project structure
+
+Feature-based modules. Each feature owns its components, logic and styles and exposes a small public API through `index.ts`; pages import only from that entry point.
+
+```
+src/
+  app/                          Routing only (thin pages)
+    layout.tsx                  Root layout, fonts via next/font
+    globals.css                 Design tokens + shared UI classes
+    (marketing)/                Route group sharing header + footer
+      layout.tsx
+      page.tsx                  /
+      invitations/              /invitations (+ page-only styles)
+      websites/create/          /websites/create
+    w/[slug]/route.ts           /w/:slug sample sites (static HTML)
+    (marketing)/digital-invitations/  /digital-invitations catalogue
+    (invite)/demo/[slug]/       /demo/:slug full-screen invitations
+  features/
+    website-builder/            Builder wizard, preview, themes, HTML renderer
+    invitation-cards/           Gallery, editor, canvas renderer, templates, languages
+    digital-invite/             One renderer + 15 designs
+      designs/registry.ts       Design list: names, fonts, colour variants
+      styles/base.css           Shared layout (uses CSS variables)
+      styles/designs/<id>.css   One file per design, scoped by [data-design]
+      components/               Renderer, envelope, catalogue, RSVP
+      lib/invite.ts             Invitation content
+  components/
+    layout/                     Header, footer, logo, marketing shell
+    ui/                         Generic UI (FAQ accordion)
+  hooks/                        Shared hooks (useMounted)
+  config/site.ts                Brand, contact details, prices, navigation
+```
+
+Rules of thumb:
+- Pages compose features; they hold no business logic.
+- Inside a feature, use relative imports. Across features, import from `@/features/<name>` only.
+- Shared, feature-agnostic code goes in `components/`, `hooks/` or `config/`.
+
+## Adding a digital-invitation design
+
+1. Add an entry to `DESIGNS` in `src/features/digital-invite/designs/registry.ts` (id, name, fonts, colour variants).
+2. Create `src/features/digital-invite/styles/designs/<id>.css`. Scope every rule with `.inv[data-design=<id>]`.
+3. Add an `@import` line for it in `styles/designs.css`.
+
+It then appears in the catalogue, and `/demo/<id>` and every colour route are generated automatically.
+
+## Images
+
+All artwork is drawn in code (canvas and SVG). For real photos, put them in `public/` (for example `public/invites/cover.jpg`) and reference them in `src/features/digital-invite/lib/invite.ts`. Use only images you own or have a licence for.
+
+## Customising
+
+- **Brand, prices and contact details:** `src/config/site.ts`
+- **Watercolour invitation content** (names, date, venues, photos, UPI): `src/features/digital-invite/lib/invite.ts`. Put photos in `public/photos/` and reference them as `/photos/name.jpg`.
+- **Invitation designs:** add entries to `src/features/invitation-cards/lib/templates.ts`. Motifs are drawn in `drawCard.ts`.
+- **Website themes:** `src/features/website-builder/lib/themes.ts`
+
+## Not yet implemented
+
+- Payments (UPI/card). "Publish" and downloads are free in this demo.
+- Hosting published wedding sites, and private edit links.
+- A store for RSVP responses. They currently open WhatsApp with a pre-filled message.
+
+## Motion
+
+Shared motion lives in `src/components/motion` and respects `prefers-reduced-motion`.
+
+| Piece | What it does | How to use it |
+|---|---|---|
+| `ScrollReveal` | Fades sections, cards, steps and FAQs up as they enter the viewport. Mounted once in `MarketingShell`. | Automatic for `.section-head`, `.card`, `.steps > *`, `.faq`, `.band`; add `data-reveal` to anything else. |
+| `useAutoScroll` / `AutoScrollFrame` | Phone previews scroll themselves like a demo video, pause on hover or touch, and loop. | `useAutoScroll(ref)` on a scrollable element, or `<AutoScrollFrame src=… />` for a same-origin iframe. |
+| `Petals` | CSS-only drifting petals. Colour from `--petal`. | Drop `<Petals />` inside any `position: relative` section. |
+| `Marquee` | Endless ribbon of highlights; pauses on hover. | `<Marquee items={[…]} />` |
+| `data-rise` | Staggered rise-in on page load for a hero's children. | Add the attribute to the hero text wrapper. |
+
+Invitations animate themselves in `styles/base.css` (cover zoom, names after the envelope opens, swaying corner art, dividers that unfold on scroll).
+
+## Wedding website flow
+
+Generated by `src/features/website-builder/lib/site/` (one module each for helpers, styles, sections, the guest-side script and the page assembly). Guests see:
+
+1. **Opening invitation**: names, dates and a seal; tap "Open invitation". Skipped in previews and with `?embed`.
+2. **Hero**: cover photo, names, dates, View events / RSVP / Share.
+3. **Sticky section menu**: highlights the section on screen.
+4. Welcome → Meet the couple → **Love story timeline** (how we met, first conversation, first date, journey, proposal; editable and reorderable) → Pre-wedding photos & film → Countdown → **Events & schedule** (grouped into day tabs, dress code per event) → Family → Gallery (tap for full screen) → Venue & directions (embedded map) → Dress code (palette) → **RSVP form** (sent to WhatsApp) → Wishes wall → Shagun (UPI QR).
+5. **Thank you** footer with a Share button.
+
+Empty sections hide themselves, and couples can switch any section off in the builder's Review step. The order lives in `SECTION_ORDER` (`lib/types.ts`).
+
+The published site is a single static HTML file with no server, so guest wishes go to the couple's WhatsApp, and the wall shows the wishes the couple adds. A shared live guestbook needs a backend.
+
+## Mobile first
+
+Most guests open these links on a phone, so phones are the default and larger screens are the enhancement.
+
+- Every tap target is at least 44 px; every form field is at least 16 px, so iOS doesn't zoom in.
+- No page scrolls sideways at 375 px wide. Long rows (builder steps, card filters, the site menu) swipe instead.
+- Floating buttons clear the iPhone home bar (`env(safe-area-inset-*)`, `viewport-fit=cover`).
+- In the builder on a phone, Back · Preview · Next stay pinned at the bottom, and Preview opens full screen.
+- Sharing uses the phone's own share sheet (`navigator.share`), falling back to a WhatsApp link.

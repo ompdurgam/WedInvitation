@@ -1,0 +1,89 @@
+"use client";
+
+import { newId } from "../../../lib/defaults";
+import type { Wish } from "../../../lib/types";
+import styles from "../../WebsiteBuilder.module.css";
+import { PhotoList, type StepProps, Text } from "../fields";
+
+/** Step 6: gallery photos. */
+export function GalleryStep({ data, set }: StepProps) {
+  return (
+    <>
+      <p className={styles.panelTitle}>Photo gallery</p>
+      <p className={styles.hint}>Photos are resized in your browser before they&apos;re added, so your site stays fast.</p>
+      <PhotoList label="Gallery photos" max={18} value={data.gallery} onChange={(gallery) => set({ gallery })} />
+    </>
+  );
+}
+
+/** Step 7: venue, directions and dress code. */
+export function VenueStep({ data, set }: StepProps) {
+  const palette = data.palette;
+  return (
+    <>
+      <p className={styles.panelTitle}>Venue &amp; directions</p>
+      <div className="row">
+        <Text label="Main venue" value={data.venueName} onChange={(venueName) => set({ venueName })} />
+        <Text label="Address" value={data.venueAddress} onChange={(venueAddress) => set({ venueAddress })} />
+      </div>
+      <Text label="Travel & stay notes" rows={3} value={data.travel} placeholder="Nearest airport, hotel block, parking…" onChange={(travel) => set({ travel })} />
+
+      <p className={styles.panelTitle} style={{ marginTop: 24 }}>Dress code</p>
+      <Text label="General note" rows={2} value={data.dressCode} onChange={(dressCode) => set({ dressCode })} />
+      <span className="field-label">Colour palette</span>
+      <div className={styles.palette}>
+        {palette.map((c, i) => (
+          <span key={i} className={styles.swatch}>
+            <input type="color" aria-label={`Colour ${i + 1}`} value={c} onChange={(e) => set({ palette: palette.map((x, j) => (j === i ? e.target.value : x)) })} />
+            <button type="button" aria-label={`Remove colour ${i + 1}`} onClick={() => set({ palette: palette.filter((_, j) => j !== i) })}>✕</button>
+          </span>
+        ))}
+        {palette.length < 8 && (
+          <button type="button" className={styles.addSwatch} onClick={() => set({ palette: [...palette, "#d3af37"] })}>+</button>
+        )}
+      </div>
+      <p className={styles.hint}>Per-event dress codes come from the Events step.</p>
+    </>
+  );
+}
+
+/** Step 8: RSVP, guest wishes and shagun. */
+export function GuestsStep({ data, set }: StepProps) {
+  const wishes = data.wishes;
+  const update = (id: string, patch: Partial<Wish>) => set({ wishes: wishes.map((w) => (w.id === id ? { ...w, ...patch } : w)) });
+  return (
+    <>
+      <p className={styles.panelTitle}>RSVP</p>
+      <div className="row">
+        <Text label="WhatsApp number" type="tel" value={data.wa} placeholder="91XXXXXXXXXX" onChange={(wa) => set({ wa })} />
+        <Text label="Reply by" type="date" value={data.rsvpBy} onChange={(rsvpBy) => set({ rsvpBy })} />
+      </div>
+      <Text
+        label="Or a Google Form link"
+        type="url"
+        value={data.form}
+        placeholder="https://forms.gle/…"
+        hint="With a WhatsApp number, guests fill an RSVP form (events, guests, meal) that arrives in your WhatsApp ready to read."
+        onChange={(form) => set({ form })}
+      />
+
+      <p className={styles.panelTitle} style={{ marginTop: 24 }}>Guest wishes</p>
+      <p className={styles.hint}>Guests send wishes to your WhatsApp. Add your favourites here to show them on the wishes wall.</p>
+      {wishes.map((w) => (
+        <div className={styles.familyRow} key={w.id}>
+          <input className="input" aria-label="From" placeholder="From" value={w.name} onChange={(e) => update(w.id, { name: e.target.value })} />
+          <input className="input" aria-label="Wish" placeholder="Their wish" value={w.text} onChange={(e) => update(w.id, { text: e.target.value })} />
+          <button type="button" className={styles.textBtn} aria-label="Remove wish" onClick={() => set({ wishes: wishes.filter((x) => x.id !== w.id) })}>✕</button>
+        </div>
+      ))}
+      <button type="button" className="link-cta" onClick={() => set({ wishes: [...wishes, { id: newId("w"), name: "", text: "" }] })}>+ Add a wish</button>
+
+      <p className={styles.panelTitle} style={{ marginTop: 24 }}>Shagun &amp; gifts</p>
+      <div className="row">
+        <Text label="UPI ID" value={data.upi} placeholder="name@bank" onChange={(upi) => set({ upi })} />
+        <Text label="Gift registry link" type="url" value={data.registry} placeholder="https://…" onChange={(registry) => set({ registry })} />
+      </div>
+      <Text label="Thank-you message" rows={2} value={data.thanks} onChange={(thanks) => set({ thanks })} />
+    </>
+  );
+}

@@ -1,0 +1,13 @@
+/* Aquarelle: watercolour washes, bracketed script titles */
+.inv[data-design=aquarelle] .couple .br { display: inline }
+.inv[data-design=aquarelle] .title::before { content: "[" }
+.inv[data-design=aquarelle] .title::after { content: "]" }
+.inv[data-design=aquarelle] .sprig { display: block }
+.inv[data-design=aquarelle] .panel::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 46% 54% 48% 52% / 55% 45% 55% 45%;
+  background: radial-gradient(60% 70% at 30% 40%, var(--wash1), transparent 70%), radial-gradient(60% 60% at 70% 60%, var(--wash3), transparent 70%), radial-gradient(70% 70% at 50% 50%, var(--wash2), transparent 75%);
+  filter: url(#inv-watercolor) blur(2px); opacity: .85;
+}
+.inv[data-design=aquarelle] .panel.panel--alt::before { border-radius: 54% 46% 52% 48% / 45% 55% 45% 55%; background: radial-gradient(60% 70% at 70% 40%, var(--wash1), transparent 70%), radial-gradient(60% 60% at 30% 65%, var(--wash3), transparent 70%), radial-gradient(70% 70% at 50% 50%, var(--wash2), transparent 75%) }
+.inv[data-design=aquarelle] .quote-wrap::before { content: ""; position: absolute; inset: 15% 2%; background: radial-gradient(70% 60% at 50% 50%, var(--wash1), transparent 72%); transform: rotate(-6deg); filter: url(#inv-watercolor) blur(2px) }
+.inv[data-design=aquarelle] .quote { font-size: 2.25rem; transform: rotate(-8deg) }

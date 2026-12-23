@@ -1,0 +1,11 @@
+/* Royal Jaali: palace arches and lattice screens */
+.inv[data-design=royal] .title { font-size: 1.9rem; letter-spacing: .08em; color: var(--accent) }
+.inv[data-design=royal] .title::after { content: ""; display: block; width: 120px; height: 10px; margin: .8rem auto 0; background: radial-gradient(circle, var(--line) 0 3px, transparent 3.5px) center / 16px 10px repeat-x }
+.inv[data-design=royal] .cover { background: var(--wash1) }
+.inv[data-design=royal] .cover::before { content: ""; position: absolute; inset: 0; opacity: .25;
+  background: radial-gradient(circle at 50% 50%, transparent 9px, var(--line) 10px 11px, transparent 12px) 0 0 / 28px 28px, radial-gradient(circle at 50% 50%, var(--line) 0 2px, transparent 2.5px) 14px 14px / 28px 28px }
+.inv[data-design=royal] .cover::after { content: ""; position: absolute; left: 12%; right: 12%; top: 10%; bottom: -1px; border: 2px solid var(--line); border-bottom: 0; border-radius: 50% 50% 0 0 / 28% 28% 0 0; background: color-mix(in srgb, var(--wash2) 18%, transparent) }
+.inv[data-design=royal] .cover-fade { z-index: 1 }
+.inv[data-design=royal] .panel { margin: 0 .5rem; padding-top: 3.5rem; border: 2px solid var(--line); border-radius: 50% 50% 10px 10px / 70px 70px 10px 10px; background: color-mix(in srgb, var(--wash2) 70%, var(--paper)) }
+.inv[data-design=royal] .couple { color: var(--accent) }
+.inv[data-design=royal] .quote { font-style: italic; color: var(--accent) }

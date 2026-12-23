@@ -1,0 +1,9 @@
+/* Elegant: art-deco gold lines */
+.inv[data-design=elegant] .title { font-size: 1.6rem; letter-spacing: .3em; text-transform: uppercase; color: var(--accent) }
+.inv[data-design=elegant] .title::before, .inv[data-design=elegant] .title::after { content: "◆"; margin: 0 .7em; font-size: .6em; vertical-align: middle }
+.inv[data-design=elegant] .couple { font-size: 2.6rem; font-style: italic; letter-spacing: .02em }
+.inv[data-design=elegant] .cover::after { content: ""; position: absolute; inset: 16px; border: 1px solid var(--line); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%) }
+.inv[data-design=elegant] .panel { margin: 0 .75rem; border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: -8px;
+  background: linear-gradient(135deg, var(--line) 0 14px, transparent 14px) top left / 30px 30px no-repeat, linear-gradient(225deg, var(--line) 0 14px, transparent 14px) top right / 30px 30px no-repeat, linear-gradient(45deg, var(--line) 0 14px, transparent 14px) bottom left / 30px 30px no-repeat, linear-gradient(315deg, var(--line) 0 14px, transparent 14px) bottom right / 30px 30px no-repeat }
+.inv[data-design=elegant] .marry, .inv[data-design=elegant] .date { letter-spacing: .3em }
+.inv[data-design=elegant] .quote { font-size: 1.7rem; font-style: italic; color: var(--accent) }

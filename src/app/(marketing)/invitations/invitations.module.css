@@ -1,0 +1,18 @@
+/* hero */
+.hero { position: relative; overflow: hidden; padding: 4.5rem 1rem 2.5rem; text-align: center }
+.hero::after {
+  content: ""; position: absolute; right: -60px; top: -40px; width: 340px; height: 340px; pointer-events: none; opacity: .55;
+  background:
+    radial-gradient(circle at 30% 30%, #f6c9d3 0 22px, transparent 23px),
+    radial-gradient(circle at 60% 55%, #f9d7de 0 30px, transparent 31px),
+    radial-gradient(circle at 75% 25%, #f3bccb 0 18px, transparent 19px),
+    radial-gradient(ellipse 60px 22px at 45% 70%, #cfdcc4 0 100%, transparent 101%);
+  filter: blur(.3px);
+}
+.heroInner { position: relative; z-index: 1; max-width: 56rem; margin: 0 auto }
+.heroInner h1 { font-size: clamp(2.1rem, 5vw, 3.5rem) }
+.heroLead { margin: 1.25rem auto 0; max-width: 40rem; font-size: 1.0625rem; line-height: 1.7; color: var(--muted) }
+.heroLead s { color: var(--muted) }
+.launch { display: block; margin-top: 4px; font-size: .8125rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--primary) }
+.heroNote { margin: .9rem auto 0; max-width: 40rem; font-size: .875rem; color: var(--muted) }
+.inlineLink { color: var(--primary); font-weight: 600; text-underline-offset: 3px }

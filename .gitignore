@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------
+# WedInvitation (Next.js) - files git should never track
+# ---------------------------------------------------------------
+
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js build output and caches
+.next/
+out/
+build/
+dist/
+.turbo/
+next-env.d.ts
+*.tsbuildinfo
+
+# Production / hosting
+.vercel
+.netlify
+
+# Environment variables and secrets (commit .env.example only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tests and coverage
+coverage/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+
+# Editors and IDEs (shared VS Code settings can be opted back in)
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# Operating systems
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local AI assistant settings (personal, not project-wide)
+.claude/settings.local.json
+
+# Temporary files
+*.tmp
+*.temp
+.cache/

@@ -1,0 +1,10 @@
+/* Line Art: fine ink frames, spaced caps */
+.inv[data-design=lineart] .title { font-size: 1.5rem; font-style: italic; letter-spacing: .32em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 14px }
+.inv[data-design=lineart] .title::before, .inv[data-design=lineart] .title::after { content: ""; width: 42px; height: 1px; background: var(--line) }
+.inv[data-design=lineart] .couple { font-size: 3.4rem }
+.inv[data-design=lineart] .cover { background: var(--paper); border-bottom: 1px solid var(--line) }
+.inv[data-design=lineart] .cover::after { content: ""; position: absolute; inset: 18px; border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: 6px }
+.inv[data-design=lineart] .panel { margin: 0 .5rem; border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: 5px }
+.inv[data-design=lineart] .sprig { display: block; opacity: .9; color: var(--accent) }
+.inv[data-design=lineart] .quote { font-size: 1.6rem; font-style: italic }
+.inv[data-design=lineart] .countdown div { border-radius: 0 }

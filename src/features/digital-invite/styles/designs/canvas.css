@@ -1,0 +1,10 @@
+/* Canvas: linen texture + painted brush strokes */
+.inv[data-design=canvas] .inv-col { background-color: var(--paper); background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.025) 0 1px, transparent 1px 3px) }
+.inv[data-design=canvas] .title { font-size: 2.8rem; color: var(--accent) }
+.inv[data-design=canvas] .panel::before {
+  content: ""; position: absolute; inset: 8% -2%; z-index: -1; background: var(--wash1); opacity: .55;
+  border-radius: 12% 88% 14% 86% / 80% 18% 82% 20%; filter: url(#inv-watercolor);
+}
+.inv[data-design=canvas] .panel.panel--alt::before { border-radius: 88% 12% 86% 14% / 20% 82% 18% 80%; background: var(--wash3); opacity: .4 }
+.inv[data-design=canvas] .sprig { display: block; color: var(--accent); opacity: .7 }
+.inv[data-design=canvas] .quote { color: var(--accent) }

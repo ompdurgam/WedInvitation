@@ -1,0 +1,10 @@
+/* Marigold: haldi colours and flower torans */
+.inv[data-design=marigold] .title { font-size: 2.2rem; color: var(--accent) }
+.inv[data-design=marigold] .block::before { content: ""; display: block; height: 34px; margin: 0 -1rem 1rem;
+  background: radial-gradient(circle at 50% 50%, #f59f00 0 9px, #e8590c 9.5px 13px, transparent 13.5px) 0 0 / 28px 28px repeat-x,
+              radial-gradient(circle at 50% 50%, #ffd43b 0 7px, #f08c00 7.5px 10px, transparent 10.5px) 14px 8px / 28px 28px repeat-x }
+.inv[data-design=marigold] .panel { margin: 0 .5rem; border-radius: 18px; background: color-mix(in srgb, var(--wash1) 55%, var(--paper)); border: 2px solid var(--line) }
+.inv[data-design=marigold] .panel.panel--alt { background: color-mix(in srgb, var(--wash3) 25%, var(--paper)) }
+.inv[data-design=marigold] .cover { background: radial-gradient(60% 50% at 50% 35%, var(--wash2), var(--wash1) 60%, var(--wash3)) }
+.inv[data-design=marigold] .couple { color: var(--accent) }
+.inv[data-design=marigold] .quote { color: var(--accent) }

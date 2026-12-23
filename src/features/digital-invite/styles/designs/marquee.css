@@ -1,0 +1,8 @@
+/* Marquee: cinema bulbs and gold */
+.inv[data-design=marquee] .title { display: inline-block; margin: 2rem auto 0; padding: .9rem 1.4rem; font-size: 1.5rem; letter-spacing: .25em; text-transform: uppercase; color: var(--accent);
+  border: 10px solid transparent; border-image: radial-gradient(circle, #fff6d5 0 3px, var(--accent) 3.5px 5px, transparent 5.5px) 10 / 10px round }
+.inv[data-design=marquee] .couple { font-size: 3.6rem; color: var(--accent); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent) }
+.inv[data-design=marquee] .cover { background: radial-gradient(70% 50% at 50% 40%, var(--wash3), var(--paper)) }
+.inv[data-design=marquee] .cover::after { content: "★"; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 5rem; color: var(--accent); opacity: .5 }
+.inv[data-design=marquee] .panel { margin: 1rem .75rem 0; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--wash1) 60%, var(--paper)) }
+.inv[data-design=marquee] .quote { font-style: italic; color: var(--accent) }

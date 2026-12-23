@@ -1,0 +1,7 @@
+/* Classic: serif italics, ornament dividers, double frame */
+.inv[data-design=classic] .title { font-size: 2.2rem; font-style: italic }
+.inv[data-design=classic] .title::after { content: "❦"; display: block; margin-top: .6rem; font-size: 1.1rem; font-style: normal; color: var(--accent) }
+.inv[data-design=classic] .couple { font-size: 3.2rem }
+.inv[data-design=classic] .panel { margin: 0 .25rem; border: 1px solid var(--line); box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--line); background: color-mix(in srgb, var(--wash2) 60%, var(--paper)) }
+.inv[data-design=classic] .quote { font-size: 1.7rem; font-style: italic }
+.inv[data-design=classic] .quote::before, .inv[data-design=classic] .quote::after { content: "—"; margin: 0 .4em; color: var(--accent) }

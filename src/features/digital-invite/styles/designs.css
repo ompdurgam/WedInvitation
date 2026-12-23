@@ -1,0 +1,16 @@
+/* Imports every design stylesheet. Add a line here when you add a design. */
+@import "./designs/aquarelle.css";
+@import "./designs/canvas.css";
+@import "./designs/classic.css";
+@import "./designs/coquette.css";
+@import "./designs/elegant.css";
+@import "./designs/kraft.css";
+@import "./designs/lineart.css";
+@import "./designs/marigold.css";
+@import "./designs/marquee.css";
+@import "./designs/minimal.css";
+@import "./designs/royal.css";
+@import "./designs/vintage.css";
+@import "./designs/wanderlust.css";
+@import "./designs/waves.css";
+@import "./designs/winter.css";
