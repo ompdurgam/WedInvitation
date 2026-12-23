@@ -13,19 +13,23 @@ type Props = {
   /** offer a desktop preview as well as the phone */
   devices?: Device[];
   previewLabel?: string;
+  /** steps from this index on need an account: they show `locked` instead of the form */
+  lockedFrom?: number;
+  locked?: () => React.ReactNode;
 };
 
 /**
  * Step-by-step form beside a live preview. Phones: steps scroll sideways, Back/Preview/Next stick
  * to the bottom, and the preview opens as a full-screen sheet. Shared by every editor.
  */
-export function StepEditor({ steps, preview, devices = ["phone", "desktop"], previewLabel = "Live preview" }: Props) {
+export function StepEditor({ steps, preview, devices = ["phone", "desktop"], previewLabel = "Live preview", lockedFrom, locked }: Props) {
   const [step, setStep] = useState(0);
   const [device, setDevice] = useState<Device>("phone");
   const [sheet, setSheet] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const stepperRef = useRef<HTMLDivElement>(null);
   const last = steps.length - 1;
+  const isLocked = (i: number) => lockedFrom !== undefined && !!locked && i >= lockedFrom;
 
   const go = (i: number) => {
     setStep(Math.max(0, Math.min(last, i)));
@@ -58,17 +62,17 @@ export function StepEditor({ steps, preview, devices = ["phone", "desktop"], pre
         <div className={styles.stepper} role="tablist" aria-label="Steps" ref={stepperRef}>
           {steps.map((s, i) => (
             <button key={s.label} type="button" role="tab" aria-selected={i === step} className={`pill ${i === step ? "on" : ""}`} onClick={() => go(i)}>
-              {i + 1}. {s.label}
+              {isLocked(i) && <LockIcon />}{i + 1}. {s.label}
             </button>
           ))}
         </div>
 
-        <div className={styles.panel}>{steps[step].render()}</div>
+        <div className={styles.panel}>{isLocked(step) ? locked!() : steps[step].render()}</div>
 
         <div className={styles.navBtns}>
           <button type="button" className="btn btn-ghost btn-sm" disabled={step === 0} onClick={() => go(step - 1)}>Back</button>
           <button type="button" className={`btn btn-ghost btn-sm ${styles.previewBtn}`} onClick={() => setSheet(true)}>Preview</button>
-          {step < last && (
+          {step < last && !isLocked(step) && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => go(step + 1)}>
               Next<span className={styles.nextLabel}>: {steps[step + 1].label}</span>
             </button>
@@ -93,6 +97,14 @@ export function StepEditor({ steps, preview, devices = ["phone", "desktop"], pre
         <div className={`${styles.device} ${styles[device]}`}>{preview(device)}</div>
       </div>
     </div>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-label="Needs sign-in" style={{ marginRight: 5, verticalAlign: "-1px" }}>
+      <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
   );
 }
 

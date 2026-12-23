@@ -3,6 +3,7 @@
 // Public sign-up: anyone can create a customer account and go straight to their studio.
 // Server actions are reachable like public endpoints, so everything is checked here.
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/auth/redirect";
 import { db, schema } from "@/db";
 import { getCurrentUser, homeFor } from "@/lib/auth/dal";
 import { hashPassword, passwordProblem, suggestUsername, USERNAME_PATTERN } from "@/lib/auth/password";
@@ -80,5 +81,5 @@ export async function signup(_prev: SignupState, form: FormData): Promise<Signup
 
   await recordFailure(key); // counts accounts made from this network, at most 5 per 15 minutes
   await createSession(id);
-  redirect("/studio?welcome=1");
+  redirect(safeNext(form.get("next")) ?? "/studio?welcome=1");
 }

@@ -9,6 +9,7 @@ import { defaultInviteData, type InviteData } from "@/features/digital-invite";
 import { defaultSiteData, type SiteData } from "@/features/website-builder";
 import { ensurePaid } from "@/features/payments/lib/gate";
 import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
+import { overLimit } from "@/lib/auth/rate-limit";
 import { isUuid } from "@/lib/ids";
 import { findEditableSite } from "./lib/access";
 import { sanitizeInviteData, sanitizeSiteData } from "./lib/sanitize";
@@ -50,17 +51,32 @@ export async function createSiteFor(userId: string, kind: Kind) {
   await insertSite(kind, owner);
 }
 
-async function insertSite(kind: Kind, me: { id: string; name: string | null; username: string }) {
-  const names = partners(me.name);
+/**
+ * Public builder → studio: the website the visitor started before signing in becomes a site in their account.
+ * The content is untrusted (it came from their browser), so it is rebuilt from known fields like an autosave.
+ */
+export async function importWebsiteDraft(draft: unknown, welcome: boolean): Promise<{ error: string } | void> {
+  const me = await requireVerifiedUser();
+  if (await overLimit(`import:${me.id}`, 10)) return { error: "Too many attempts. Please try again in a few minutes." };
+  const clean = sanitizeSiteData(draft);
+  if (!clean) return { error: "Couldn't read your saved design. Start a new website from your studio." };
+  if (JSON.stringify(clean).length > MAX_CONTENT_BYTES) return { error: "Your design has too many large photos to save. Start a new website from your studio." };
+  await insertSite("website", { id: me.id, name: me.name, username: me.username }, clean, welcome ? "?welcome=1" : "");
+}
+
+async function insertSite(kind: Kind, me: { id: string; name: string | null; username: string }, given?: SiteData, query = "") {
+  const names = given ? [given.p1, given.p2] : partners(me.name);
   let content: SiteData | InviteData;
-  if (kind === "website") {
+  if (given) {
+    content = given;
+  } else if (kind === "website") {
     const d = defaultSiteData();
     content = names ? { ...d, p1: names[0], p2: names[1] } : d;
   } else {
     const d = defaultInviteData();
     content = names ? { ...d, one: names[0], two: names[1] } : d;
   }
-  const base = slugify(names ? `${names[0]}-${names[1]}` : me.name || me.username) || "wedding";
+  const base = slugify(names && names[0] && names[1] ? `${names[0]}-${names[1]}` : me.name || me.username) || "wedding";
   const slug = `${base.slice(0, 50)}-${randomSuffix()}`;
 
   const [site] = await db
@@ -68,7 +84,7 @@ async function insertSite(kind: Kind, me: { id: string; name: string | null; use
     .values({ kind, slug, content, ownerId: me.id, weddingDate: weddingDate(content) })
     .returning({ id: schema.sites.id });
   revalidatePath("/studio");
-  redirect(editorPath(kind, site.id));
+  redirect(editorPath(kind, site.id) + query);
 }
 
 export type SaveResult = { ok: true; savedAt: string } | { ok: false; error: string };

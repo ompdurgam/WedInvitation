@@ -16,7 +16,7 @@ export { Dots } from "./builder/steps/basics";
 
 /** Builder steps, following the order guests read the site. */
 const STEPS: { label: string; Step: (p: StepProps) => React.ReactNode }[] = [
-  { label: "Look & hero", Step: LookStep },
+  { label: "Intro", Step: LookStep },
   { label: "Welcome & couple", Step: CoupleStep },
   { label: "Love story", Step: StoryStep },
   { label: "Events", Step: EventsStep },
@@ -35,9 +35,12 @@ type Props = {
   publishLabel?: string;
   /** small print under the publish button; null hides it */
   publishNote?: string | null;
+  /** public builder: steps after the first `lockAfter` ask the visitor to sign in */
+  lockAfter?: number;
+  locked?: () => React.ReactNode;
 };
 
-export function WebsiteBuilder({ data, onChange, onPublish, publishLabel, publishNote }: Props) {
+export function WebsiteBuilder({ data, onChange, onPublish, publishLabel, publishNote, lockAfter, locked }: Props) {
   const set = (patch: Partial<SiteData>) => onChange({ ...data, ...patch });
 
   const download = () => {
@@ -61,6 +64,8 @@ export function WebsiteBuilder({ data, onChange, onPublish, publishLabel, publis
         },
       ]}
       preview={() => <SitePreview data={data} title="Live preview" />}
+      lockedFrom={lockAfter}
+      locked={locked}
     />
   );
 }

@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { PayPanel } from "@/features/payments";
 import type { PaymentGate } from "@/features/payments/lib/gate";
 import { publishSite, unpublishSite } from "../actions";
+import type { Detail } from "../lib/details";
 import { baseOf, publicPath, type CoupleSlug } from "../lib/slug";
 import styles from "./studio.module.css";
 
@@ -17,16 +18,19 @@ type Props = {
   /** the address the current names and date give */
   suggested: CoupleSlug;
   shareText: string;
+  /** shown for one last look before paying or publishing */
+  details: Detail[];
   onClose: () => void;
   onChange: (next: { slug: string; live: boolean }) => void;
 };
 
 /** Go live at the couple's address, then copy / share the link. */
-export function PublishDialog({ siteId, kind, payment, slug, live, suggested, shareText, onClose, onChange }: Props) {
+export function PublishDialog({ siteId, kind, payment, slug, live, suggested, shareText, details, onClose, onChange }: Props) {
   const [state, action, pending] = useActionState(publishSite.bind(null, siteId), undefined);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState(false);
+  const [checked, setChecked] = useState(false);
   const mustPay = payment.needed && !paid;
   const ref = useRef<HTMLDialogElement>(null);
   // true while Razorpay's window is open and ours is hidden (its close event must not unmount us)
@@ -61,9 +65,31 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
 
   return (
     <dialog ref={ref} className={styles.dialog} onClose={handleClose} aria-labelledby="publish-title">
-      <h2 id="publish-title">{isLive ? "Your link is live" : mustPay ? "Pay & publish" : "Publish"}</h2>
+      <h2 id="publish-title">{isLive ? "Your link is live" : !checked ? "Check your details" : mustPay ? "Pay & publish" : "Publish"}</h2>
 
-      {!isLive && mustPay && (
+      {!isLive && !checked && (
+        <>
+          <p className={styles.muted}>Guests will see these exactly as written. Please check them once.</p>
+          <dl className={styles.checkList}>
+            {details.map((d, i) => (
+              <div key={i}>
+                <dt>{d.label}</dt>
+                <dd className={d.value ? undefined : styles.missing}>{d.value || "Not added yet"}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={styles.muted}>Your link:</p>
+          {preview ? <Address value={preview} /> : <p className={styles.error} role="alert">{suggested.error}</p>}
+          <div className={styles.checkBtns}>
+            <button type="button" className="btn btn-ghost" onClick={() => ref.current?.close()}>Edit details</button>
+            <button type="button" className="btn btn-primary" onClick={() => setChecked(true)} disabled={!suggested.slug}>
+              All correct, continue
+            </button>
+          </div>
+        </>
+      )}
+
+      {!isLive && checked && mustPay && (
         <>
           {preview && <Address value={preview} />}
           {payment.ready ? (
@@ -74,7 +100,7 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
         </>
       )}
 
-      {!isLive && !mustPay && (
+      {!isLive && checked && !mustPay && (
         <form action={action}>
           {paid && <p className={styles.paidNote} role="status">Payment received ✓ Thank you!</p>}
           <p className={styles.muted}>Your guests will open:</p>

@@ -1,15 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { readDraft, saveDraft } from "../lib/draft";
 import { sampleUrl } from "../lib/samples";
 import { defaultSiteData } from "../lib/defaults";
 import { THEME_KEYS, THEMES } from "../lib/themes";
-import type { ThemeKey } from "../lib/types";
+import type { SiteData, ThemeKey } from "../lib/types";
+import { SignInGate } from "./SignInGate";
 import { Dots, WebsiteBuilder } from "./WebsiteBuilder";
 
 /** Builder section plus the "Three looks" grid, sharing one piece of state. */
 export function WebsiteStudio() {
   const [data, setData] = useState(() => defaultSiteData());
+  const [saved, setSaved] = useState(true);
+  const loaded = useRef(false);
+
+  // pick up where they left off in this browser
+  useEffect(() => {
+    const d = readDraft();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the browser's saved draft once, after hydration
+    if (d && typeof d === "object") setData({ ...defaultSiteData(), ...(d as Partial<SiteData>) });
+    loaded.current = true;
+  }, []);
+
+  // keep the draft so it can move to their studio after they sign in
+  useEffect(() => {
+    if (loaded.current) setSaved(saveDraft(data));
+  }, [data]);
 
   const chooseLook = (theme: ThemeKey) => {
     setData((d) => ({ ...d, theme }));
@@ -23,9 +40,9 @@ export function WebsiteStudio() {
           <div className="center section-head">
             <p className="eyebrow">Build yours</p>
             <h2>Design it here. <em>Pay only to publish.</em></h2>
-            <p className="lead">Fill in each step and watch the preview update.</p>
+            <p className="lead">Start with the intro and couple details, then sign in to customise the rest.</p>
           </div>
-          <WebsiteBuilder data={data} onChange={setData} />
+          <WebsiteBuilder data={data} onChange={setData} lockAfter={2} locked={() => <SignInGate saved={saved} />} />
         </div>
       </section>
 

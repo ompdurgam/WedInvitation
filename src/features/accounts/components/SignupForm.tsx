@@ -6,11 +6,12 @@ import { signup } from "../signup";
 import styles from "./accounts.module.css";
 import { PasswordInput } from "./PasswordInput";
 
-export function SignupForm() {
+export function SignupForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(signup, undefined);
   const f = state?.fields;
   return (
     <form action={action} className={styles.stack} noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="field-label" htmlFor="name">Your name</label>
       <input id="name" name="name" className="input" defaultValue={f?.name} autoComplete="name" maxLength={100} required />
 

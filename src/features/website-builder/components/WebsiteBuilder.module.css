@@ -32,6 +32,9 @@
 .device { margin: 0 auto; overflow: hidden; background: #fff; transition: width .3s, border-radius .3s; height: 640px; border: 7px solid rgba(27, 25, 24, .85); box-shadow: 0 40px 80px -30px rgba(60, 45, 10, .5) }
 .phone { width: 320px; max-width: 100%; border-radius: 2.4rem }
 .desktop { width: 100%; border-radius: 1rem; border-width: 6px }
+/* the preview frame always fills its device box, even where a percentage height would not resolve */
+.device { position: relative }
+.device > iframe { position: absolute; inset: 0; width: 100% !important; height: 100% !important }
 
 .summary { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--hairline); background: #fffdf9 }
 .summary dt { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-top: 2px }
@@ -101,6 +104,16 @@
   }
   .sheet .toggle { display: none }
   .sheet .closePreview { display: inline-flex; padding: 0 1.4rem }
-  .sheet .device { flex: 1; width: 100%; height: auto; border: 0; border-radius: 16px; box-shadow: 0 0 0 1px var(--hairline) }
+  .sheet .device { flex: 1 1 0; min-height: 0; width: 100%; max-width: none; height: auto; border: 0; border-radius: 16px; box-shadow: 0 0 0 1px var(--hairline) }
 }
 @keyframes sheet-up { from { transform: translateY(100%) } }
+
+/* public builder: sign-in prompt in place of steps 3+ */
+.gate { text-align: center; padding: 1.25rem .25rem .5rem }
+.gateIcon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin: 0 auto .75rem; border-radius: 50%; color: var(--primary); background: rgba(197, 160, 89, .14) }
+.gate h3 { margin: 0; font-size: clamp(1.35rem, 4.5vw, 1.6rem); line-height: 1.25 }
+.gate .hint { max-width: 30rem; margin: .6rem auto 0; font-size: .92rem }
+.gateNote { margin: .9rem auto 0; font-size: .85rem; color: var(--muted) }
+.gateBtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 1.25rem }
+.gateBtns > a { flex: 0 1 220px }
+@media (max-width: 480px) { .gateBtns > a { flex: 1 1 100% } }

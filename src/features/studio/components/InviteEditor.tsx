@@ -7,6 +7,7 @@ import { coupleSlug, publicPath } from "../lib/slug";
 import { EditorBar } from "./EditorBar";
 import { CoupleStep, DesignStep, FinishStep, GiftStep, PlanStep, TravelStep, VenuesStep } from "./invite-steps";
 import { InvitePreviewFrame } from "./InvitePreviewFrame";
+import { inviteDetails } from "../lib/details";
 import { PublishDialog } from "./PublishDialog";
 import { useAutosave } from "./useAutosave";
 import type { EditorSite } from "./WebsiteEditor";
@@ -58,6 +59,7 @@ export function InviteEditor({ site }: { site: EditorSite<InviteData> }) {
           live={pub.live}
           suggested={coupleSlug(data.one, data.two, data.date)}
           shareText={`${data.one} & ${data.two} are getting married! Open our invitation:`}
+          details={inviteDetails(data)}
           onClose={() => setOpen(false)}
           onChange={onChange}
         />

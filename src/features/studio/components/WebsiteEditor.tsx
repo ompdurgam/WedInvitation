@@ -5,6 +5,7 @@ import type { PaymentGate } from "@/features/payments/lib/gate";
 import { WebsiteBuilder, type SiteData } from "@/features/website-builder";
 import { coupleSlug, publicPath } from "../lib/slug";
 import { EditorBar } from "./EditorBar";
+import { websiteDetails } from "../lib/details";
 import { PublishDialog } from "./PublishDialog";
 import { useAutosave } from "./useAutosave";
 import styles from "./studio.module.css";
@@ -21,7 +22,8 @@ export type EditorSite<T> = {
 };
 
 /** The website builder, saving to the couple's account as they type. */
-export function WebsiteEditor({ site }: { site: EditorSite<SiteData> }) {
+/** `welcomeId`: just signed up from the public builder; show the User ID they'll sign in with. */
+export function WebsiteEditor({ site, welcomeId }: { site: EditorSite<SiteData>; welcomeId?: string }) {
   const [data, setData] = useState(site.content);
   const [pub, setPub] = useState({ slug: site.slug, live: site.live });
   const [open, setOpen] = useState(false);
@@ -41,6 +43,11 @@ export function WebsiteEditor({ site }: { site: EditorSite<SiteData> }) {
         back={site.back}
       />
       <div className={styles.editorWrap}>
+        {welcomeId && (
+          <p className={styles.welcome} role="status">
+            Welcome! Your design is saved here. Sign in next time with your password and this User ID: <b className={styles.mono}>{welcomeId}</b>
+          </p>
+        )}
         <WebsiteBuilder
           data={data}
           onChange={setData}
@@ -58,6 +65,7 @@ export function WebsiteEditor({ site }: { site: EditorSite<SiteData> }) {
           live={pub.live}
           suggested={coupleSlug(data.p1, data.p2, data.date)}
           shareText={`${data.p1} & ${data.p2} are getting married! Our wedding website:`}
+          details={websiteDetails(data)}
           onClose={() => setOpen(false)}
           onChange={onChange}
         />
