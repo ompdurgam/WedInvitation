@@ -42,7 +42,7 @@ const plans = [
     title: "Invitation card",
     price: prices.invitation,
     was: prices.invitationOriginal,
-    href: "/invitations#designs",
+    href: "/cards#designs",
     cta: "Design a card",
     points: ["51 designs, including every faith", "8 languages", "WhatsApp-ready image", "Printable PDF"],
   },
@@ -59,7 +59,7 @@ const plans = [
     tier: "Animated",
     title: "Digital invitation",
     price: prices.digitalInvite,
-    href: "/digital-invitations",
+    href: "/invitations",
     cta: "See invitations",
     points: [`${DESIGNS.length} designs that open from an envelope`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
   },
@@ -148,13 +148,13 @@ export default function HomePage() {
             })}
           </div>
           <div className={styles.more}>
-            <Link className={`btn ${styles.ctaGhost}`} href="/digital-invitations">See all {DESIGNS.length} designs ⌄</Link>
+            <Link className={`btn ${styles.ctaGhost}`} href="/invitations">See all {DESIGNS.length} designs ⌄</Link>
           </div>
 
           <div className={styles.faiths}>
             <p>Printable cards for every tradition</p>
             <div>
-              {faiths.map((f) => <Link key={f} href="/invitations#designs">{f}</Link>)}
+              {faiths.map((f) => <Link key={f} href="/cards#designs">{f}</Link>)}
             </div>
           </div>
         </div>
@@ -275,7 +275,7 @@ export default function HomePage() {
           <p>Start with a design you love. You can change everything later.</p>
           <div className={styles.ctas} style={{ justifyContent: "center" }}>
             <Link className={`btn btn-primary ${styles.cta}`} href="/websites/create">Create your website →</Link>
-            <Link className={`btn ${styles.ctaGhost}`} href="/invitations">Design a card</Link>
+            <Link className={`btn ${styles.ctaGhost}`} href="/cards">Design a card</Link>
           </div>
         </div>
       </section>

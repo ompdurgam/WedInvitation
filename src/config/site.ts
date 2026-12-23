@@ -22,9 +22,9 @@ export const navGroups: { title: string; links: NavLink[] }[] = [
   {
     title: "Studios",
     links: [
-      { label: "Invitations", href: "/invitations" },
+      { label: "Cards", href: "/cards" },
       { label: "Websites", href: "/websites/create" },
-      { label: "Digital invites", href: "/digital-invitations" },
+      { label: "Invitations", href: "/invitations" },
     ],
   },
 ];
@@ -42,9 +42,9 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: "Studios",
     links: [
-      { label: "Invitation cards", href: "/invitations" },
+      { label: "Cards", href: "/cards" },
       { label: "Wedding websites", href: "/websites/create" },
-      { label: "Digital invites", href: "/digital-invitations" },
+      { label: "Invitations", href: "/invitations" },
       { label: "Pricing", href: "#" },
     ],
   },

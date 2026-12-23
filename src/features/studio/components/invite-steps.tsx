@@ -30,7 +30,7 @@ export function DesignStep({ data, set }: InviteStepProps) {
   return (
     <>
       <p className={f.panelTitle}>Design &amp; colour</p>
-      <p className={f.hint}>Tap a colour to try it. <Link href="/digital-invitations" target="_blank">See every design full size ↗</Link></p>
+      <p className={f.hint}>Tap a colour to try it. <Link href="/invitations" target="_blank">See every design full size ↗</Link></p>
       <div className={styles.designs}>
         {DESIGNS.map((d) => {
           const on = d.id === data.design;

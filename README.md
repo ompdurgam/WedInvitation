@@ -7,8 +7,8 @@ Wedding tools built with **Next.js 16 (App Router)**, **React 19** and **TypeScr
 | `/` | Home page linking to the studios |
 | `/websites/create` | Wedding website builder: 5-step wizard, live phone/desktop preview, 3 themes |
 | `/w/[slug]` | Public sample wedding sites (`sample-classic`, `sample-royal`, `sample-botanical`) |
-| `/invitations` | Invitation card maker: 51 designs (21 by faith: Hindu, Muslim, Sikh, Christian, Jain, Buddhist, Parsi; 30 by style), 6 layouts, 8 languages, 1080×1920 PNG and printable PDF |
-| `/digital-invitations` | Catalogue of 15 digital-invitation designs with live phone previews and colour switching |
+| `/cards` | Invitation card maker : 51 designs (21 by faith: Hindu, Muslim, Sikh, Christian, Jain, Buddhist, Parsi; 30 by style), 6 layouts, 8 languages, 1080×1920 PNG and printable PDF |
+| `/invitations` | Catalogue of 26 digital-invitation designs (`/digital-invitations` redirects here) with live phone previews and colour switching |
 | `/demo/[design]-[colour]` | A full digital invitation, e.g. `/demo/aquarelle`, `/demo/royal-emerald`. `?open` skips the envelope, `?embed` hides controls |
 
 `/websites`, `/aquarelle` and `/demo-<slug>` redirect to the routes above.
@@ -42,10 +42,10 @@ src/
     (marketing)/                Route group sharing header + footer
       layout.tsx
       page.tsx                  /
-      invitations/              /invitations (+ page-only styles)
+      cards/                    /cards (+ page-only styles)
       websites/create/          /websites/create
     w/[slug]/route.ts           /w/:slug sample sites (static HTML)
-    (marketing)/digital-invitations/  /digital-invitations catalogue
+    (marketing)/invitations/  /invitations catalogue (digital invitations)
     (invite)/demo/[slug]/       /demo/:slug full-screen invitations
   features/
     website-builder/            Builder wizard, preview, themes, HTML renderer
