@@ -10,20 +10,19 @@ export const metadata: Metadata = { title: "Wedding Website Maker" };
 const { website: price, discountPercent } = siteConfig.prices;
 
 const features = [
-  { icon: "✦", title: "Your story", text: "Tell how you met in your own words, under a heading you choose." },
-  { icon: "⌖", title: "Every event, mapped", text: "Haldi to reception: date, time, venue, dress code and a Google Maps pin for each." },
-  { icon: "◷", title: "A live countdown", text: "Counts down to your first ceremony, and guests can add any event to their calendar." },
-  { icon: "✓", title: "RSVP that works", text: "Guests reply on WhatsApp with a pre-filled message, or through your Google Form." },
-  { icon: "₹", title: "Shagun & gifts", text: "A UPI QR code with a copy button, and links to your gift registry." },
-  { icon: "▯", title: "Made for phones", text: "Fast and readable on any phone, because that's where guests open it." },
+  { icon: "✦", title: "Your story", text: "How you met, in your own words." },
+  { icon: "⌖", title: "Every event, mapped", text: "Time, venue and a map pin for each event." },
+  { icon: "◷", title: "Countdown & Pic of the day", text: "A new photo every day until the wedding." },
+  { icon: "✓", title: "RSVP on WhatsApp", text: "Guests reply in one tap." },
+  { icon: "₹", title: "Shagun & gifts", text: "A UPI QR code and registry links." },
+  { icon: "▤", title: "Your own pages", text: "Add tabs for travel tips, playlists and more." },
 ];
 
 const faqs: FaqItem[] = [
-  { q: "How much does it cost?", a: `₹${price}, paid once. Designing and previewing are free.` },
-  { q: "How long does the site stay online?", a: "12 months from the day you publish." },
-  { q: "Can I edit after it goes live?", a: "Yes. You get a private edit link, and changes show up straight away." },
-  { q: "How do guests RSVP?", a: "On WhatsApp with a pre-filled message, or through a Google Form if you add one." },
-  { q: "Will it show up on Google?", a: "No. Sites are hidden from search engines by default, so only people with the link can find it." },
+  { q: "How much does it cost?", a: `₹${price}, paid once. Designing is free.` },
+  { q: "How long does it stay online?", a: "12 months from the day you publish." },
+  { q: "Can I edit after it goes live?", a: "Yes, from your studio. Changes show straight away." },
+  { q: "Will it show up on Google?", a: "No. Only people with the link can find it." },
   { q: "Are there ads?", a: "Never." },
 ];
 
@@ -37,11 +36,10 @@ export default function WebsitesPage() {
             <p className="eyebrow">Wedding Website Studio</p>
             <h1>Every detail, <em>one link</em></h1>
             <p className="lead">
-              Your story, each ceremony with its venue, RSVP on WhatsApp and a shagun QR code, all on one elegant website. Share it once and every guest has what they need.
+              Your story, every event with its venue, RSVP and shagun QR, on one website.
             </p>
             <div className="price"><strong>₹{price}</strong><s>₹{fullPrice(price)}</s><span className="tag">{discountPercent}% off · launch offer</span></div>
-            <p className="price-note">Paid once, online for 12 months · UPI or card · Free to design and preview</p>
-            <ul className="chips" aria-label="Highlights"><li>No ads</li><li>Live in minutes</li><li>Edit any time</li><li>Free preview</li></ul>
+            <p className="price-note">Paid once · online for 12 months · free to design</p>
             <div className="cta-row">
               <Link className="btn btn-primary" href="#studio">Start building, free →</Link>
               <Link className="link-cta" href="#looks">See the three looks</Link>
@@ -58,8 +56,8 @@ export default function WebsitesPage() {
       <section className="section">
         <div className="wrap">
           <div className="center section-head">
-            <p className="eyebrow">Everything guests ask</p>
-            <h2>Answers, <em>before they ask.</em></h2>
+            <p className="eyebrow">Included</p>
+            <h2>Everything guests <em>need to know</em></h2>
           </div>
           <div className="grid-3">
             {features.map((f) => (
@@ -80,13 +78,10 @@ export default function WebsitesPage() {
             <h2>Live in <em>three steps</em></h2>
           </div>
           <div className="steps">
-            <div className="card"><h3>Design it free</h3><p>Pick a look, add your details and watch the preview update as you type.</p></div>
-            <div className="card"><h3>Pay ₹{price}</h3><p>Pay once by UPI or card, and your site goes live straight away.</p></div>
-            <div className="card"><h3>Share the link</h3><p>Send it on WhatsApp, print it on your cards, or turn it into a QR code.</p></div>
+            <div className="card"><h3>Design it free</h3><p>Pick a look and add your details.</p></div>
+            <div className="card"><h3>Pay ₹{price}</h3><p>Once, by UPI or card.</p></div>
+            <div className="card"><h3>Share the link</h3><p>On WhatsApp or as a QR code on your cards.</p></div>
           </div>
-          <ul className="bullets">
-            <li>Online for 12 months</li><li>Edit from a private link</li><li>Add-to-calendar for every event</li>
-          </ul>
         </div>
       </section>
 

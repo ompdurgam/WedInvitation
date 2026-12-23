@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   const wa = siteConfig.whatsapp;
   return (
-    <ProsePage eyebrow="Contact us" title="We're here to help" lead="Questions about a design, your login or a payment? Reach us here and we'll reply as soon as we can.">
+    <ProsePage eyebrow="Contact us" title="We're here to help" lead="Questions about a design, your login or a payment? We reply quickly.">
       <table>
         <tbody>
           {wa && (
@@ -35,8 +35,7 @@ export default function ContactPage() {
 
       <h2>Getting your login</h2>
       <p>
-        Our team creates your account and sends your User ID and password on WhatsApp. Then sign in at{" "}
-        <Link href="/login">the login page</Link> and start designing.
+        We send your User ID and password on WhatsApp. Then <Link href="/login">sign in</Link> and start designing.
       </p>
 
       <h2>Before you write</h2>
@@ -46,10 +45,6 @@ export default function ContactPage() {
         <li>Never share your password with anyone, including us.</li>
       </ul>
 
-      <p>
-        Questions about your data? See our <Link href="/privacy-policy">Privacy Policy</Link>. About refunds? See our{" "}
-        <Link href="/refund-policy">Refund Policy</Link>.
-      </p>
     </ProsePage>
   );
 }

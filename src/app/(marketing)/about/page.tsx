@@ -13,13 +13,12 @@ export default function AboutPage() {
     <ProsePage
       eyebrow="About us"
       title="Made for Indian weddings, made for phones"
-      lead={`${siteConfig.name} helps couples share their wedding beautifully: a wedding website, an animated digital invitation and a printable card, all ready in minutes from a phone.`}
+      lead="Wedding websites, animated invitations and cards, ready in minutes from your phone."
     >
       <h2>Why we built it</h2>
       <p>
-        Indian weddings run over several days, with many events, venues and guests who mostly open everything on their
-        phones, usually on WhatsApp. Paper cards get lost, and long forwarded messages get buried. We wanted one place
-        where every guest can find the schedule, the venue on a map, the dress code and a way to RSVP.
+        Indian weddings run over several days and venues, and guests open everything on WhatsApp. We wanted one link
+        with the schedule, maps, dress code and RSVP.
       </p>
 
       <h2>What we make</h2>
@@ -37,8 +36,7 @@ export default function AboutPage() {
 
       <h2>Your data stays yours</h2>
       <p>
-        We only collect what is needed to make your pages, never sell your information, and you can ask us to delete it
-        at any time. Read our <Link href="/privacy-policy">Privacy Policy</Link>.
+        We collect only what your pages need, never sell it, and delete it when you ask. See our <Link href="/privacy-policy">Privacy Policy</Link>.
       </p>
 
       <h2>Talk to us</h2>

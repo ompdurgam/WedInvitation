@@ -30,9 +30,9 @@ export default function RefundPage() {
         </tbody>
       </table>
 
-      <h2>After downloading or publishing</h2>
+      <h2>After publishing</h2>
       <p>
-        Once a card is downloaded or a page is published, the product has been delivered, so we don&apos;t normally refund
+        Once a page is published, the product has been delivered, so we don&apos;t normally refund
         it. You can keep editing and republishing your page at no extra cost.
       </p>
 

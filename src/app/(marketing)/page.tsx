@@ -24,22 +24,15 @@ const heroChips = [
 const faiths = ["Hindu", "Muslim · Nikah", "Sikh · Anand Karaj", "Christian", "Jain", "Buddhist", "Parsi"];
 
 const promises = [
-  { icon: "✎", title: "Change details any time", text: "Moved the sangeet or changed the venue? Edit it once and every guest sees the new details at once." },
-  { icon: "☺", title: "One link for everyone", text: "Share a single link on WhatsApp. No app to install, and it opens on any phone." },
-  { icon: "◐", title: "You stay in control", text: "Take the page offline whenever you like, and bring it back without losing anything." },
-];
-
-const features = [
-  { icon: "▦", title: "Complete event timeline", text: "Roka, haldi, mehendi, sangeet, pheras and reception, each with its own time and place." },
-  { icon: "⌖", title: "Venue navigation", text: "A Google Maps link for every venue, so guests reach on time without calling you." },
-  { icon: "◉", title: "Photo gallery", text: "Your pre-wedding shoot and family photos, shown beautifully on every phone." },
-  { icon: "✓", title: "RSVP on WhatsApp", text: "Guests reply with their headcount in a tap, straight to your WhatsApp." },
+  { icon: "✎", title: "Change details any time", text: "Venue moved? Edit once and every guest sees it." },
+  { icon: "☺", title: "One link for everyone", text: "Opens on any phone. No app to install." },
+  { icon: "◐", title: "You stay in control", text: "Take your page offline and back whenever you like." },
 ];
 
 const steps = [
-  { n: "1", title: "Pick a design", text: "Choose from websites, animated invitations and printable cards for every tradition." },
-  { n: "2", title: "Add your story", text: "Names, events, venues and photos. The preview updates as you type." },
-  { n: "3", title: "Share the link", text: "Publish to your own address, like /website/ananyawedskabir23032027, and send it on WhatsApp." },
+  { n: "1", title: "Pick a design", text: "A card, an invitation or a website, for every tradition." },
+  { n: "2", title: "Add your details", text: "Names, events and photos. The preview updates as you type." },
+  { n: "3", title: "Share the link", text: "Publish and send it on WhatsApp." },
 ];
 
 type Plan = {
@@ -95,10 +88,10 @@ const plans: Plan[] = [
 ];
 
 const faqs: FaqItem[] = [
-  { q: "Do my guests need to install anything?", a: "No. Your website and invitation open in any phone browser from the link you share." },
-  { q: "Can I change details after sharing?", a: "Yes. Edit in your studio and the live page updates straight away; the link stays the same." },
-  { q: "Which languages and traditions are supported?", a: "Cards come in 8 Indian languages, with designs for Hindu, Muslim, Sikh, Christian, Jain, Buddhist and Parsi weddings." },
-  { q: "How do I get my login?", a: "Our team creates your account and sends your User ID and password on WhatsApp. Then sign in and start designing." },
+  { q: "Do my guests need to install anything?", a: "No. Everything opens in the phone's browser." },
+  { q: "Can I change details after sharing?", a: "Yes. Edit in your studio; the link stays the same." },
+  { q: "Which languages and traditions are supported?", a: "Cards in 8 Indian languages, with designs for Hindu, Muslim, Sikh, Christian, Jain, Buddhist and Parsi weddings." },
+  { q: "How do I get my login?", a: "We create your account and send your User ID and password on WhatsApp." },
 ];
 
 export default function HomePage() {
@@ -116,8 +109,7 @@ export default function HomePage() {
               Create a wedding invite your guests will <span className={styles.love}>love</span>
             </h1>
             <p className={styles.lead}>
-              Design a wedding website, an animated digital invitation or a printable card, with RSVP on WhatsApp,
-              venue maps and a photo gallery. Ready in minutes, right from your phone.
+              Cards, animated invitations and wedding websites with RSVP on WhatsApp. Ready in minutes, on your phone.
             </p>
             <nav className={styles.tiles} aria-label="Start with">
               {heroTiles.map((l) => (
@@ -133,7 +125,6 @@ export default function HomePage() {
             <div className={styles.seeDesigns}>
               <Link className={`btn ${styles.ctaGhost}`} href="#designs">Explore designs ↓</Link>
             </div>
-            <p className={styles.note}>Made for Hindu, Muslim, Sikh, Christian, Jain, Buddhist and Parsi weddings, in 8 languages.</p>
           </div>
 
           <div className={styles.heroArt}>
@@ -156,7 +147,7 @@ export default function HomePage() {
           <div className={styles.head}>
             <span className={styles.tag}>Handpicked designs</span>
             <h2>Our wedding invitation designs</h2>
-            <p>Animated invitations that open from an envelope, with RSVP, maps, music and a countdown. Tap Demo to open one the way your guests will.</p>
+            <p>Tap Demo to open one the way your guests will.</p>
           </div>
           <div className={styles.grid}>
             {featured.map((d) => {
@@ -203,52 +194,18 @@ export default function HomePage() {
       <section className="section">
         <div className="wrap">
           <div className={styles.story}>
-            <h2>Why we built WedInvitation</h2>
-            <p>
-              Indian weddings are beautiful, but handing out invitations is hard work. Families spend weeks travelling
-              across cities to deliver cards, wait on printing, and phone every relative when a time changes. We built
-              a simpler way: one beautiful link that carries your whole celebration, ready to share in seconds.
-            </p>
+            <h2>Why WedInvitation</h2>
+            <p>No printing, no travelling to deliver cards, no calling every relative when a time changes.</p>
           </div>
-
-          <div className={styles.split}>
-            <div>
-              <h3>Stop running, start celebrating</h3>
-              <p>
-                In the middle of wedding planning, the last thing you need is the stress of physical cards. With
-                WedInvitation you don&apos;t need to worry about relatives in other cities or a typo on a printed card,
-                because <b>everything can be changed after you share it</b>.
-              </p>
-              <p>
-                Whether the <b>Haldi, Mehendi or Sangeet</b> moves by an hour or the venue changes, your guests always
-                see the latest details.
-              </p>
-            </div>
-            <div className={styles.promises}>
-              {promises.map((p) => (
-                <div key={p.title} className={styles.promise} data-reveal>
-                  <b aria-hidden>{p.icon}</b>
-                  <h4>{p.title}</h4>
-                  <p>{p.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.features}>
-            {features.map((f) => (
-              <div key={f.title} className={styles.feature} data-reveal>
-                <b aria-hidden>{f.icon}</b>
-                <h4>{f.title}</h4>
-                <p>{f.text}</p>
+          <div className={styles.promises}>
+            {promises.map((p) => (
+              <div key={p.title} className={styles.promise} data-reveal>
+                <b aria-hidden>{p.icon}</b>
+                <h4>{p.title}</h4>
+                <p>{p.text}</p>
               </div>
             ))}
           </div>
-
-          <p className={styles.banner}>
-            Your <b>names, events and photos</b>, a <b>WhatsApp RSVP</b> and a <b>studio to edit everything</b>, all in one
-            link. Save the printing, the travel and the phone calls.
-          </p>
         </div>
       </section>
 
@@ -276,7 +233,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className={styles.head}>
             <h2>Choose what you need</h2>
-            <p>Launch offer: {prices.discountPercent}% off everything. One-time payment for each wedding, no subscription.</p>
+            <p>{prices.discountPercent}% off at launch. Pay once per wedding.</p>
           </div>
           <div className={styles.plans}>
             {plans.map((p) => (
@@ -311,10 +268,9 @@ export default function HomePage() {
       <section className={styles.final}>
         <div className="wrap">
           <h2>Your wedding, <span className={styles.love}>one link</span> away</h2>
-          <p>Start with a design you love. You can change everything later.</p>
-          <div className={styles.ctas} style={{ justifyContent: "center" }}>
-            <Link className={`btn btn-primary ${styles.cta}`} href="/websites/create">Create your website →</Link>
-            <Link className={`btn ${styles.ctaGhost}`} href="/cards">Design a card</Link>
+          <div className={styles.ctas}>
+            <Link className="btn btn-primary" href="/cards">Design a free card →</Link>
+            <Link className={`btn ${styles.ctaGhost}`} href="/invitations">See invitations</Link>
           </div>
         </div>
       </section>

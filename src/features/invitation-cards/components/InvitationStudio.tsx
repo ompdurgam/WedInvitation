@@ -164,7 +164,6 @@ function CardEditor({ template, details, onChange, onClose }: {
           <CardCanvas ref={canvasRef} template={template} details={details} />
           <button type="button" className="btn btn-primary" onClick={downloadPng}>Download PNG</button>
           <button type="button" className="btn btn-ghost" onClick={printPdf}>Printable PDF</button>
-          <p className="small center" style={{ margin: 0 }}>Demo mode: payment isn&apos;t connected yet.</p>
         </div>
       </div>
     </div>

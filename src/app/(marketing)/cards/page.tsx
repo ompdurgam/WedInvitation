@@ -6,7 +6,7 @@ import styles from "./cards.module.css";
 
 export const metadata: Metadata = { title: "Wedding Invitation Card Maker" };
 
-export default function InvitationsPage() {
+export default function CardsPage() {
   return (
     <>
       <section className={styles.hero}>
@@ -15,13 +15,10 @@ export default function InvitationsPage() {
           <p className="eyebrow" style={{ justifyContent: "center" }}>Invitation Card Studio</p>
           <h1>Design your wedding invitation <em>in minutes</em></h1>
           <p className={styles.heroLead}>
-            Pick a design, type your details and watch the card update live. Download a 1080 × 1920 PNG for WhatsApp and a printable PDF, free.
+            Free to download as a WhatsApp image or printable PDF, in 8 Indian languages.
           </p>
           <p className={styles.heroNote}>
-            Write it in English, Hindi, Marathi, Gujarati, Punjabi, Bengali, Tamil or Telugu. We translate the wording and the date for you.
-          </p>
-          <p className={styles.heroNote}>
-            Want it to move? <Link href="#" className={styles.inlineLink}>Make a video invitation</Link> for your WhatsApp status and Instagram stories.
+            Want it to move? <Link href="/invitations" className={styles.inlineLink}>See animated invitations</Link>
           </p>
         </div>
       </section>

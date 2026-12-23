@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { siteConfig } from "@/config/site";
 import { sampleUrl } from "../lib/samples";
 import { defaultSiteData } from "../lib/defaults";
 import { THEME_KEYS, THEMES } from "../lib/themes";
@@ -24,7 +23,7 @@ export function WebsiteStudio() {
           <div className="center section-head">
             <p className="eyebrow">Build yours</p>
             <h2>Design it here. <em>Pay only to publish.</em></h2>
-            <p className="lead">Nine short steps, in the order your guests will read it: invitation, your story, events, family, photos, venue and RSVP. Everything you type appears in the live preview. Publishing is ₹{siteConfig.prices.website}.</p>
+            <p className="lead">Fill in each step and watch the preview update.</p>
           </div>
           <WebsiteBuilder data={data} onChange={setData} />
         </div>

@@ -10,25 +10,25 @@ export const metadata: Metadata = { title: "Digital Wedding Invitations" };
 const { invitation: price, discountPercent } = siteConfig.prices;
 
 const included = [
-  { icon: "✓", title: "RSVP form", text: "Guests confirm inside the invitation. You see every reply, meal choice and guest count." },
-  { icon: "♪", title: "Background music", text: "Your song starts as the envelope opens, so the first moment feels special." },
-  { icon: "⌖", title: "Locations", text: "A map link for every venue so nobody gets lost on the way." },
-  { icon: "☰", title: "Itinerary", text: "From the pheras to the after-party, a clear timeline for the whole day." },
-  { icon: "◷", title: "Countdown", text: "A live countdown to the big day, right inside the invitation." },
-  { icon: "₹", title: "Shagun & gifts", text: "A UPI QR code, bank details or a gift-registry link." },
-  { icon: "♢", title: "Dress code", text: "Tell guests what to wear for each event, with colour hints." },
-  { icon: "⌂", title: "Stays", text: "Recommended hotels with phone numbers and map links." },
-  { icon: "⇄", title: "Shuttle", text: "Bus timings and pick-up points so everyone arrives on time." },
-  { icon: "◎", title: "Photo album", text: "A QR code where guests upload their photos to one shared album." },
-  { icon: "▦", title: "Photo carousel", text: "Your favourite moments together, in a swipeable gallery." },
-  { icon: "☏", title: "Contact", text: "A number for last-minute questions, yours or your planner's." },
+  { icon: "✓", title: "RSVP form", text: "Replies, meal choices and guest count." },
+  { icon: "♪", title: "Background music", text: "Your song plays as the envelope opens." },
+  { icon: "⌖", title: "Locations", text: "A map link for every venue." },
+  { icon: "☰", title: "Itinerary", text: "The whole day, from pheras to after-party." },
+  { icon: "◷", title: "Countdown", text: "Live days, hours and minutes to go." },
+  { icon: "₹", title: "Shagun & gifts", text: "UPI QR, bank details or a registry link." },
+  { icon: "♢", title: "Dress code", text: "What to wear for each event." },
+  { icon: "⌂", title: "Stays", text: "Hotels with phone numbers and maps." },
+  { icon: "⇄", title: "Shuttle", text: "Bus timings and pick-up points." },
+  { icon: "◎", title: "Photo album", text: "One QR code for guests' photos." },
+  { icon: "▦", title: "Photo carousel", text: "Your favourite photos, swipeable." },
+  { icon: "☏", title: "Contact", text: "A number for last-minute questions." },
 ];
 
 const faqs: FaqItem[] = [
-  { q: "What is a digital wedding invitation?", a: "A mobile web page with everything guests need: venues, timings, RSVP, gifts and more. You share it as a link on WhatsApp, email or social media." },
-  { q: "How soon is it ready?", a: "You can design and preview it straight away. Once you publish, the link is live within minutes." },
-  { q: "Can I send it on WhatsApp?", a: "Yes. The link opens with a preview card, and the invitation is built for phones." },
-  { q: "Can I change details after sharing?", a: "Yes. Edits appear instantly for everyone who has the link." },
+  { q: "What is a digital wedding invitation?", a: "A web page with venues, timings, RSVP and gifts, shared as one link." },
+  { q: "How soon is it ready?", a: "Design and preview straight away; it goes live the moment you publish." },
+  { q: "Can I send it on WhatsApp?", a: "Yes. It's made for phones." },
+  { q: "Can I change details after sharing?", a: "Yes. Everyone with the link sees the update." },
 ];
 
 export default function DigitalInvitationsPage() {
@@ -41,7 +41,7 @@ export default function DigitalInvitationsPage() {
             <p className="eyebrow">Digital Invitation Studio</p>
             <h1><em>Online</em> wedding invitations</h1>
             <p className="lead">
-              An animated invitation that opens from an envelope, with RSVP, maps, countdown, shagun QR and music built in. Try every design free and pay only when you love it.
+              Opens from an envelope, with RSVP, maps, music and a countdown. Try every design free.
             </p>
             <div className="price"><strong>₹{price}</strong><s>₹{fullPrice(price)}</s><span className="tag">{discountPercent}% off · launch offer</span></div>
             <p className="price-note">{DESIGNS.length} designs · {DESIGNS.reduce((n, d) => n + d.colors.length, 0)} colour options · unlimited guests</p>
@@ -61,7 +61,6 @@ export default function DigitalInvitationsPage() {
           <div className="center section-head">
             <p className="eyebrow">Designs</p>
             <h2>Original <em>digital invitation</em> designs</h2>
-            <p className="lead">Find the style that suits your wedding, switch colours, and scroll each preview.</p>
           </div>
           <DesignCatalog />
         </div>

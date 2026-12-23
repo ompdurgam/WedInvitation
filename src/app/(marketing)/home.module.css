@@ -30,7 +30,6 @@
 .seeDesigns { display: flex; justify-content: center; max-width: 34rem; margin-top: 1.25rem }
 .ctaGhost { background: #fff; color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--accent); letter-spacing: .02em; text-transform: none; font-size: .95rem }
 .ctaGhost:hover { background: #fff7f3 }
-.note { margin-top: 1.25rem; font-size: .8125rem; color: var(--muted) }
 
 .heroArt { position: relative; padding: 0 1rem }
 .float {
@@ -92,22 +91,12 @@
 .story { max-width: 50rem; margin: 0 auto; text-align: center }
 .story h2 { color: #5a1a12; font-weight: 700 }
 .story p { margin: 1.25rem 0 0; font-style: italic; font-size: 1.05rem; line-height: 1.85; color: var(--muted) }
-.split { display: grid; gap: 2rem; margin-top: 3.5rem; align-items: center }
-@media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; gap: 4rem } }
-.split h3 { font-family: var(--display); font-size: 1.6rem; font-weight: 600 }
-.split p { color: var(--muted); line-height: 1.8 }
-.split p b { color: var(--ink) }
-.promises { display: grid; gap: 1rem }
-.promise, .feature { padding: 1.4rem; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 16px 30px -26px rgba(90, 30, 45, .5) }
-.promise b, .feature b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fbe3e3; color: var(--primary) }
-.promise h4, .feature h4 { margin: .8rem 0 .3rem; font-size: 1rem; color: #5a1a12 }
-.promise p, .feature p { margin: 0; font-size: .875rem; line-height: 1.6; color: var(--muted) }
-.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; margin-top: 3rem }
-@media (min-width: 900px) { .features { grid-template-columns: repeat(4, 1fr); gap: 1.25rem } }
-.feature { text-align: center }
-.feature b { margin: 0 auto }
-.banner { margin: 3rem 0 0; padding: 1.75rem 1.5rem; border-radius: 18px; background: linear-gradient(135deg, #6a1d14, #7a1f35); color: #fbe9e4; text-align: center; font-size: 1.02rem; line-height: 1.7 }
-.banner b { color: #fff }
+.promises { display: grid; gap: 1rem; margin-top: 2.5rem }
+@media (min-width: 768px) { .promises { grid-template-columns: repeat(3, 1fr); gap: 1.25rem } }
+.promise { padding: 1.4rem; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 16px 30px -26px rgba(90, 30, 45, .5); text-align: center }
+.promise b { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto; border-radius: 12px; background: #fbe3e3; color: var(--primary) }
+.promise h4 { margin: .8rem 0 .3rem; font-size: 1rem; color: #5a1a12 }
+.promise p { margin: 0; font-size: .875rem; line-height: 1.6; color: var(--muted) }
 
 /* ---------- how it works ---------- */
 .how { padding: 4rem 0; background: var(--bg-2) }
@@ -139,4 +128,6 @@
 /* ---------- final call ---------- */
 .final { padding: 4.5rem 0; text-align: center; background: radial-gradient(60% 80% at 50% 100%, #fbe3e3, var(--bg)) }
 .final p { margin: 1rem 0 0; color: var(--muted) }
-.final .ctas { margin-top: 1.5rem }
+.ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.5rem }
+.ctas :global(.btn) { letter-spacing: .02em; text-transform: none; font-size: .95rem }
+@media (max-width: 520px) { .ctas > a { flex: 1 1 100% } }
