@@ -1,0 +1,29 @@
+# Local PostgreSQL for development.
+#   npm run db:up     start (data is kept in the "wedinvitation-pgdata" volume)
+#   npm run db:down   stop (data is kept)
+# Credentials come from .env.local (copy .env.example to get started).
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: wedinvitation-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wedinvitation}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.local}
+      POSTGRES_DB: ${POSTGRES_DB:-wedinvitation}
+      TZ: Asia/Kolkata
+      PGTZ: Asia/Kolkata
+    ports:
+      # bound to localhost only, so the database isn't reachable from your network
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+    name: wedinvitation-pgdata

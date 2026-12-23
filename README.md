@@ -130,3 +130,65 @@ Most guests open these links on a phone, so phones are the default and larger sc
 - Floating buttons clear the iPhone home bar (`env(safe-area-inset-*)`, `viewport-fit=cover`).
 - In the builder on a phone, Back · Preview · Next stay pinned at the bottom, and Preview opens full screen.
 - Sharing uses the phone's own share sheet (`navigator.share`), falling back to a WhatsApp link.
+
+## Database (PostgreSQL)
+
+PostgreSQL 17 runs locally in Docker; the app talks to it through [Drizzle ORM](https://orm.drizzle.team).
+
+### First-time setup
+
+```bash
+npm install
+npm run db:env       # creates .env.local with a random password (never committed)
+npm run db:up        # starts PostgreSQL in Docker (Docker Desktop must be running)
+npm run db:migrate   # creates the tables
+npm run admin:create -- --username admin --name "Your Name"   # first admin; prints the password once
+```
+
+### Everyday commands
+
+| Command | What it does |
+|---|---|
+| `npm run db:up` / `db:down` | Start / stop the database. Data is kept in the `wedinvitation-pgdata` Docker volume. |
+| `npm run db:studio` | Browse and edit data in the browser (Drizzle Studio). |
+| `npm run db:psql` | Open a SQL shell inside the container. |
+| `npm run db:generate` | After editing `src/db/schema.ts`, create a new migration in `drizzle/`. |
+| `npm run db:migrate` | Apply pending migrations. |
+
+**Always change the schema through migrations:** edit `src/db/schema.ts`, run `db:generate`, review the SQL in `drizzle/`, run `db:migrate`, and commit the migration files. Never use `drizzle-kit push`, and never edit a migration that has already run anywhere. (`0001_auth_users_sessions` adds a NOT NULL `username` to `users`; it was applied to an empty table.)
+
+### Tables
+
+| Table | Holds |
+|---|---|
+| `users` | Admins and customers: User ID, password hash, role, optional WhatsApp number. |
+| `sessions` | Signed-in devices (hashed tokens, 30 days). |
+| `sites` | One wedding website or digital invite: `slug`, `status`, and `content` (JSONB, the builder's `SiteData`). |
+| `site_members` | Who can edit a site (partners, planner). |
+| `photos` | Where each uploaded photo is stored (files live in object storage). |
+| `rsvps` | Guest replies: attending, guest count, events, meal, note. |
+| `wishes` | Guestbook entries, shown after the couple approves them. |
+| `orders` / `payments` | Purchases and gateway payments, amounts in paise. |
+
+Use the database only from server code: `import { db, schema } from "@/db"`.
+
+For production, create a hosted PostgreSQL (Supabase or Neon, Mumbai region), set `DATABASE_URL` to its connection string, and run `npm run db:migrate`.
+
+## Accounts and sign-in
+
+There is no self sign-up and no OTP. The admin creates each customer's login and sends it on WhatsApp.
+
+1. **Admin:** sign in at `/login` → **/admin** → *New customer*. Leave User ID or password empty to have them suggested/generated.
+2. The login details are shown **once**, with *Copy message* and *Send on WhatsApp*.
+3. **Customer:** signs in at `/login` → **/dashboard**, is asked to set their own password, and sees their websites.
+4. **Forgot password:** the admin presses *Reset password* on the customer; a new one is shown once and all their devices are signed out. *Turn off* blocks an account without deleting it.
+
+Lost the admin password? `npm run admin:create -- --username admin --reset`.
+
+**How it works** (`src/lib/auth/`, `src/features/accounts/`, pages in `src/app/(account)/`):
+
+- Passwords are hashed with scrypt (Node's built-in crypto); plain passwords are never stored.
+- A sign-in creates a random session token in an `httpOnly` cookie; the database keeps only its SHA-256 hash, so a leaked database can't be used to sign in.
+- `src/proxy.ts` sends signed-out visitors of `/admin` and `/dashboard` to `/login`. The real check is in every page and server action (`requireAdmin()` / `requireUser()` in `dal.ts`), so a customer can never call an admin action.
+- 5 wrong passwords lock that User ID (and that network) out for 15 minutes. The counter lives in memory, so it resets on restart and isn't shared between servers; move it to Redis or the database before running several servers.
+- Changing or resetting a password signs out every other device.
