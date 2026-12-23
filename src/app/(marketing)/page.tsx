@@ -91,7 +91,7 @@ const faqs: FaqItem[] = [
   { q: "Do my guests need to install anything?", a: "No. Everything opens in the phone's browser." },
   { q: "Can I change details after sharing?", a: "Yes. Edit in your studio; the link stays the same." },
   { q: "Which languages and traditions are supported?", a: "Cards in 8 Indian languages, with designs for Hindu, Muslim, Sikh, Christian, Jain, Buddhist and Parsi weddings." },
-  { q: "How do I get my login?", a: "We create your account and send your User ID and password on WhatsApp." },
+  { q: "How do I start?", a: "Create a free account, pick a design and start editing." },
 ];
 
 export default function HomePage() {

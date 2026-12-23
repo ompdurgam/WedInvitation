@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/layout/Logo";
-import { siteConfig } from "@/config/site";
 import { LoginForm, accountStyles as styles } from "@/features/accounts";
 import { getCurrentUser, homeFor } from "@/lib/auth/dal";
 
@@ -17,10 +17,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className={`${styles.card} ${styles.loginCard}`}>
         <div className={styles.logoRow}><Logo /></div>
         <h1>Welcome back</h1>
-        <p>Sign in with the User ID and password {siteConfig.name} sent you.</p>
+        <p>Sign in with your User ID and password.</p>
         <LoginForm next={typeof next === "string" ? next : undefined} />
         <p className={styles.hint} style={{ textAlign: "center", marginTop: "1rem" }}>
-          Forgot your password? Message us on WhatsApp and we&apos;ll reset it.
+          Forgot your password? <Link href="/contact">Contact us</Link> and we&apos;ll reset it.
+        </p>
+        <p className={styles.switch}>
+          New here? <Link href="/signup">Create an account</Link>
         </p>
       </div>
     </main>

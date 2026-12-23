@@ -33,9 +33,9 @@ export default function ContactPage() {
         </tbody>
       </table>
 
-      <h2>Getting your login</h2>
+      <h2>Getting an account</h2>
       <p>
-        We send your User ID and password on WhatsApp. Then <Link href="/login">sign in</Link> and start designing.
+        <Link href="/signup">Create a free account</Link>, or ask us and we&apos;ll set one up for you.
       </p>
 
       <h2>Before you write</h2>

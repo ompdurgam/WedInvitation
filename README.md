@@ -183,7 +183,7 @@ For production, create a hosted PostgreSQL (Supabase or Neon, Mumbai region), se
 
 ## Accounts and sign-in
 
-There is no self sign-up and no OTP. The admin creates each customer's login and sends it on WhatsApp.
+No OTP. Customers either **create their own account** at **`/signup`** (name, WhatsApp number, password, consent to the Terms and Privacy Policy). The User ID is generated from their name (`ananya.kabir`, or `ananya.kabir.4821` if taken) and shown once in `/studio`; the admin can change it later, or the admin creates a login and sends it on WhatsApp. Sign-up is limited to 5 accounts per network every 15 minutes and has a hidden bot trap.
 
 1. **Admin:** sign in at **`/admin/login`** (team sign-in; customers are turned away there) → **/admin** → *New customer*. Leave User ID or password empty to have them suggested/generated.
 2. The login details are shown **once**, with *Copy message* and *Send on WhatsApp*.

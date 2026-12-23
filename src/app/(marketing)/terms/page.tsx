@@ -27,7 +27,7 @@ export default function TermsPage() {
 
       <h2>2. Your account</h2>
       <ul>
-        <li>Our team creates your account and sends you a User ID and password. Change the password when you first sign in.</li>
+        <li>You can create an account yourself, or we can create one for you. If we do, change the password when you first sign in.</li>
         <li>Keep your login private. You are responsible for what is done with your account.</li>
         <li>Tell us straight away if you think someone else has used it.</li>
       </ul>

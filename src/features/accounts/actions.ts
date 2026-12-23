@@ -13,6 +13,7 @@ const MAX_NAME = 100;
 const MAX_EMAIL = 254;
 import { generatePassword, hashPassword, passwordProblem, suggestUsername, USERNAME_PATTERN } from "@/lib/auth/password";
 import { destroyAllSessions } from "@/lib/auth/session";
+import { isUniqueViolation } from "./lib/db-errors";
 import { normalisePhone } from "./lib/phone";
 
 /** Shown to the admin once, right after creating or resetting an account. */
@@ -21,16 +22,6 @@ export type Credentials = { name: string | null; username: string; password: str
 export type CreateState =
   | { error?: string; fields?: Record<string, string>; credentials?: Credentials }
   | undefined;
-
-type PgError = { code?: string; constraint_name?: string; message?: string; cause?: unknown };
-
-/** True when Postgres rejected a duplicate on the named unique constraint (Drizzle wraps the error in `cause`). */
-const isUniqueViolation = (e: unknown, constraint: string): boolean => {
-  if (typeof e !== "object" || e === null) return false;
-  const err = e as PgError;
-  if (err.code === "23505") return String(err.constraint_name ?? err.message ?? "").includes(constraint);
-  return isUniqueViolation(err.cause, constraint);
-};
 
 export async function createCustomer(_prev: CreateState, form: FormData): Promise<CreateState> {
   await requireAdmin();
