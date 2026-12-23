@@ -7,7 +7,7 @@ Wedding tools built with **Next.js 16 (App Router)**, **React 19** and **TypeScr
 | `/` | Home page linking to the studios |
 | `/websites/create` | Wedding website builder: 5-step wizard, live phone/desktop preview, 3 themes |
 | `/w/[slug]` | Public sample wedding sites (`sample-classic`, `sample-royal`, `sample-botanical`) |
-| `/cards` | Invitation card maker : 51 designs (21 by faith: Hindu, Muslim, Sikh, Christian, Jain, Buddhist, Parsi; 30 by style), 6 layouts, 8 languages, 1080×1920 PNG and printable PDF |
+| `/cards` | Invitation card maker : 51 designs (21 by faith: Hindu, Muslim, Sikh, Christian, Jain, Buddhist, Parsi; 30 by style), 6 layouts, 10 languages, 1080×1920 PNG and printable PDF |
 | `/invitations` | Catalogue of 26 digital-invitation designs (`/digital-invitations` redirects here) with live phone previews and colour switching |
 | `/demo/[design]-[colour]` | A full digital invitation, e.g. `/demo/aquarelle`, `/demo/royal-emerald`. `?open` skips the envelope, `?embed` hides controls |
 | `/about`, `/contact` | About Us and Contact Us (contact details come from `src/config/site.ts`) |
@@ -241,3 +241,18 @@ Code: `src/features/studio/` (actions: create, autosave, publish; `lib/access.ts
 4. The login limiter and sessions are fine on **one** server. With several, move the limiter to the database or Redis.
 5. Photos are stored inside the content as data URLs (8 MB per save). Move them to object storage (S3, R2, Supabase Storage) before many couples sign up.
 6. `npm audit` reports a moderate esbuild issue inside **drizzle-kit** (a development tool, never shipped or run in production). The app's own dependencies report 0 vulnerabilities (`npm audit --omit=dev`).
+7. Set `NEXT_PUBLIC_SITE_URL` if the site is not served at `https://wedinvitation.in`, then submit `<site>/sitemap.xml` in Google Search Console.
+
+## SEO
+
+| What | Where |
+|---|---|
+| Site address for canonical links, sitemap and share previews | `src/config/seo.ts` (`NEXT_PUBLIC_SITE_URL`, default `https://<domain>`) |
+| Title, description, canonical and share text per page | `pageMetadata({ title, description, path })` in each page |
+| `robots.txt` (blocks studio, admin, login, couples' pages, samples and demos) | `src/app/robots.ts` |
+| `sitemap.xml` (public pages) | `src/app/sitemap.ts`, list in `publicPages` |
+| Share image (1200 × 630) | `src/app/opengraph-image.tsx` |
+| Structured data: Organization, WebSite, FAQ, Service with price | `src/components/seo/JsonLd.tsx`, used on home, cards, invitations and websites |
+| Card pages in Indian languages (`/cards/hindi`, `/cards/telugu`, …), written in the language with the English-letter search words (shaadi card, pelli patrika), linked to each other with `hreflang` | text in `src/features/invitation-cards/lib/landing.ts`, page in `src/app/(marketing)/cards/[lang]/` |
+
+Couples' pages, samples, demos and everything behind sign-in send `noindex`, so guests' names never show up in search. When you add a public page, add it to `publicPages` and give it `pageMetadata`.

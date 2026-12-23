@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { ProsePage } from "@/components/content/ProsePage";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions",
-  description: `The terms for using ${siteConfig.name}.`,
-};
+  description: `The terms for using ${siteConfig.name} wedding cards, invitations and websites.`,
+  path: "/terms",
+});
 
 const UPDATED = "23 December 2026";
 

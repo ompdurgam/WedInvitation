@@ -1,4 +1,4 @@
-export type LanguageCode = "en" | "hi" | "mr" | "gu" | "pa" | "bn" | "ta" | "te";
+export type LanguageCode = "en" | "hi" | "mr" | "gu" | "pa" | "bn" | "ta" | "te" | "ml" | "kn";
 
 export type CardWording = {
   label: string;
@@ -18,6 +18,8 @@ export const LANGUAGES: Record<LanguageCode, CardWording> = {
   bn: { label: "বাংলা", locale: "bn-IN", top: "শুভ বিবাহ", invite: "আপনাকে সপরিবারে সাদর আমন্ত্রণ", and: "ও", rsvp: "যোগাযোগ" },
   ta: { label: "தமிழ்", locale: "ta-IN", top: "திருமண அழைப்பிதழ்", invite: "தங்களை குடும்பத்துடன் அன்புடன் அழைக்கிறோம்", and: "மற்றும்", rsvp: "தொடர்பு" },
   te: { label: "తెలుగు", locale: "te-IN", top: "శుభ వివాహం", invite: "మిమ్మల్ని కుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము", and: "మరియు", rsvp: "సంప్రదించండి" },
+  ml: { label: "മലയാളം", locale: "ml-IN", top: "ശുഭ വിവാഹം", invite: "നിങ്ങളെ കുടുംബസമേതം സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു", and: "ഉം", rsvp: "ബന്ധപ്പെടുക" },
+  kn: { label: "ಕನ್ನಡ", locale: "kn-IN", top: "ಶುಭ ವಿವಾಹ", invite: "ತಮ್ಮನ್ನು ಕುಟುಂಬ ಸಮೇತ ಆದರದಿಂದ ಆಹ್ವಾನಿಸುತ್ತೇವೆ", and: "ಮತ್ತು", rsvp: "ಸಂಪರ್ಕಿಸಿ" },
 };
 
 export const LANGUAGE_CODES = Object.keys(LANGUAGES) as LanguageCode[];

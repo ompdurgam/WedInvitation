@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { Marquee, Petals } from "@/components/motion";
+import { JsonLd, faqLd, serviceLd } from "@/components/seo/JsonLd";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { HeroSample, WebsiteStudio } from "@/features/website-builder";
 import { fullPrice, siteConfig } from "@/config/site";
 
-export const metadata: Metadata = { title: "Wedding Website Maker" };
+export const metadata: Metadata = pageMetadata({
+  title: "Wedding Website Maker",
+  description: `Make a wedding website with your story, events, venue maps, WhatsApp RSVP and a shagun UPI QR code. Free to design, ₹${siteConfig.prices.website} to publish.`,
+  path: "/websites/create",
+});
 
 const { website: price, discountPercent } = siteConfig.prices;
 
@@ -29,6 +35,12 @@ const faqs: FaqItem[] = [
 export default function WebsitesPage() {
   return (
     <>
+      <JsonLd
+        data={[
+          serviceLd({ name: "Wedding website", description: "A wedding website with your story, events, maps, RSVP and shagun QR.", path: "/websites/create", price }),
+          faqLd(faqs),
+        ]}
+      />
       <section className="hero">
         <Petals />
         <div className="wrap hero-grid">

@@ -16,3 +16,11 @@
 .launch { display: block; margin-top: 4px; font-size: .8125rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--primary) }
 .heroNote { margin: .9rem auto 0; max-width: 40rem; font-size: .875rem; color: var(--muted) }
 .inlineLink { color: var(--primary); font-weight: 600; text-underline-offset: 3px }
+
+/* language landing pages */
+.langPoints { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1.5rem auto 1.75rem; padding: 0; list-style: none; max-width: 44rem }
+.langPoints li { padding: .45rem .9rem; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); font-size: .9rem }
+.alsoCalled { margin: 1.25rem auto 0; max-width: 40rem; font-size: .8rem; color: var(--muted) }
+.langLinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; max-width: 56rem; margin: 1.75rem auto 0; padding: 0; list-style: none }
+.langLinks a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: .6rem 1rem; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--line); color: var(--ink); font-weight: 600; text-decoration: none }
+.langLinks a:hover, .langLinks a:focus-visible { box-shadow: 0 0 0 1.5px var(--accent) }

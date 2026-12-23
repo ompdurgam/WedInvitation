@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { ProsePage } from "@/components/content/ProsePage";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description: `How ${siteConfig.name} collects, uses and protects your information.`,
-};
+  path: "/privacy-policy",
+});
 
 const UPDATED = "23 December 2026";
 

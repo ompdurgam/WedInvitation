@@ -6,4 +6,5 @@ export { mediaFor } from "./designs/media";
 export type { DesignSpec, ColorVariant, Faith } from "./designs/types";
 export { FAITH_LABELS } from "./designs/types";
 export { invite, defaultInviteData } from "./lib/invite";
+export { publicInviteData } from "./lib/public";
 export type { InviteData, InviteSection } from "./lib/types";

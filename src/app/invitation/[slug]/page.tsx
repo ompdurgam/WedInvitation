@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { defaultInviteData, InvitationRenderer, resolveDesign, type InviteData } from "@/features/digital-invite";
+import { defaultInviteData, InvitationRenderer, resolveDesign, type InviteData, publicInviteData } from "@/features/digital-invite";
 import { COUPLE_SLUG } from "@/features/studio";
 import { sanitizeInviteData } from "@/features/studio/lib/sanitize";
 import { getPublishedSite } from "@/features/studio/queries";
@@ -30,5 +30,6 @@ export default async function InvitationPage({ params }: { params: Promise<Param
   const data = await load((await params).slug);
   if (!data) notFound();
   const { design, color } = resolveDesign(data.design, data.color);
-  return <InvitationRenderer design={design} color={color} data={data} />;
+  // only switched-on sections reach the guest's browser
+  return <InvitationRenderer design={design} color={color} data={publicInviteData(data)} />;
 }

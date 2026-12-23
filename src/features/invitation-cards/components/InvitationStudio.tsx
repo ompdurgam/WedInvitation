@@ -21,8 +21,9 @@ const FIELDS: { key: TextKey; label: string; type?: string; placeholder?: string
   { key: "rsvp", label: "RSVP / contact", placeholder: "+91 …", half: true },
 ];
 
-export function InvitationStudio() {
-  const [details, setDetails] = useState<CardDetails>(defaultCardDetails);
+/** `initialLang` opens the card maker in that language (used by the /cards/<language> pages). */
+export function InvitationStudio({ initialLang }: { initialLang?: LanguageCode } = {}) {
+  const [details, setDetails] = useState<CardDetails>(() => ({ ...defaultCardDetails(), ...(initialLang ? { lang: initialLang } : {}) }));
   const [filter, setFilter] = useState(-1);
   const [editing, setEditing] = useState<CardTemplate | null>(null);
 

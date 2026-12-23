@@ -21,7 +21,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
         <p>Manage customers, their logins and their wedding pages.</p>
         <LoginForm scope="admin" next={typeof next === "string" && next.startsWith("/admin") ? next : undefined} />
         <p className={styles.hint} style={{ textAlign: "center", marginTop: "1rem" }}>
-          Lost the admin password? Run <code>npm run admin:create -- --username admin --reset</code> on the server.
+          Lost the admin password? Ask the person who runs the server to reset it.
         </p>
       </div>
     </main>

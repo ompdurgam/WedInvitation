@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { ProsePage } from "@/components/content/ProsePage";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Refund Policy",
-  description: `When and how ${siteConfig.name} refunds a purchase.`,
-};
+  description: `When and how ${siteConfig.name} refunds wedding invitations and websites, and how to ask for a refund.`,
+  path: "/refund-policy",
+});
 
 const UPDATED = "23 December 2026";
 

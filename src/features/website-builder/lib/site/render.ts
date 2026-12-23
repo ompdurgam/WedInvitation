@@ -50,7 +50,8 @@ export function renderSiteHtml(s: SiteData, opts: RenderOptions = {}): string {
     couple,
     date: s.date,
     time: mainEvent?.time ?? "18:00",
-    wa: s.wa.replace(/\D/g, ""),
+    // only sent when a form that needs it is on the page
+    wa: hasRsvp || sections.some((x) => x.key === "wishes") ? s.wa.replace(/\D/g, "") : "",
     preview: !!opts.preview,
   };
 

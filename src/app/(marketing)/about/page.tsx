@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { ProsePage } from "@/components/content/ProsePage";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About Us",
-  description: `${siteConfig.name} makes wedding websites, animated invitations and invitation cards for Indian weddings.`,
-};
+  description: `${siteConfig.name} makes wedding websites, animated invitations and invitation cards for Indian weddings of every tradition.`,
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
@@ -25,7 +27,7 @@ export default function AboutPage() {
       <ul>
         <li><strong><Link href="/websites/create">Wedding websites</Link>:</strong> your story, events, family, gallery, venue, RSVP and shagun details at one link.</li>
         <li><strong><Link href="/invitations">Digital invitations</Link>:</strong> an envelope that opens into your invitation, with music, a countdown and RSVP.</li>
-        <li><strong><Link href="/cards">Invitation cards</Link>:</strong> printable and WhatsApp-ready cards in 8 Indian languages.</li>
+        <li><strong><Link href="/cards">Invitation cards</Link>:</strong> printable and WhatsApp-ready cards in 10 languages.</li>
       </ul>
 
       <h2>For every tradition</h2>

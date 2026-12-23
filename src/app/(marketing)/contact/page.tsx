@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { ProsePage } from "@/components/content/ProsePage";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact Us",
-  description: `Get in touch with ${siteConfig.name} on WhatsApp or email.`,
-};
+  description: `Questions about a design, your account or a payment? Contact ${siteConfig.name} by email or WhatsApp.`,
+  path: "/contact",
+});
 
 export default function ContactPage() {
   const wa = siteConfig.whatsapp;

@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { AutoScrollFrame, Marquee, Petals } from "@/components/motion";
+import { JsonLd, faqLd, serviceLd } from "@/components/seo/JsonLd";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { fullPrice, siteConfig } from "@/config/site";
 import { DESIGNS, DesignCatalog } from "@/features/digital-invite";
 
-export const metadata: Metadata = { title: "Digital Wedding Invitations" };
+export const metadata: Metadata = pageMetadata({
+  title: "Digital Wedding Invitations & Animated E-Invites",
+  description: `Animated wedding e-invites that open from an envelope, with RSVP, venue maps, music and a countdown. ${DESIGNS.length} designs for every Indian tradition, from ₹${siteConfig.prices.invitation}.`,
+  path: "/invitations",
+});
 
 const { invitation: price, discountPercent } = siteConfig.prices;
 
@@ -34,6 +40,12 @@ const faqs: FaqItem[] = [
 export default function DigitalInvitationsPage() {
   return (
     <>
+      <JsonLd
+        data={[
+          serviceLd({ name: "Digital wedding invitation", description: "An animated wedding e-invite with RSVP, maps, music and a countdown.", path: "/invitations", price }),
+          faqLd(faqs),
+        ]}
+      />
       <section className="hero">
         <Petals />
         <div className="wrap hero-grid">

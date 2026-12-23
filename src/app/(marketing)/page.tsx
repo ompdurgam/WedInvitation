@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd, faqLd, organizationLd, websiteLd } from "@/components/seo/JsonLd";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
+import { pageMetadata } from "@/config/seo";
 import { ExploreIconSvg } from "@/components/layout/ExploreIcons";
 import { fullPrice, navLinks, priceLabel, siteConfig } from "@/config/site";
 import { DESIGNS, mediaFor } from "@/features/digital-invite";
@@ -8,6 +11,13 @@ import { HeroSample } from "@/features/website-builder";
 import styles from "./home.module.css";
 
 const { prices } = siteConfig;
+
+export const metadata: Metadata = pageMetadata({
+  title: `${siteConfig.name}: Wedding Invitation Cards, E-Invites & Wedding Websites`,
+  description: "Free wedding invitation cards, animated e-invites and wedding websites with WhatsApp RSVP. Designs for Hindu, Muslim, Sikh, Christian and every tradition.",
+  path: "/",
+  absolute: true,
+});
 
 /** Hero tiles: the three studios, in this order. */
 const heroTiles = ["/cards", "/invitations", "/websites/create"]
@@ -52,7 +62,7 @@ const plans: Plan[] = [
     price: prices.card,
     href: "/cards#designs",
     cta: "Design a card",
-    points: ["51 designs, including every faith", "8 languages", "WhatsApp-ready image", "Printable PDF"],
+    points: ["51 designs, including every faith", "10 languages", "WhatsApp-ready image", "Printable PDF"],
   },
   {
     tier: "Animated",
@@ -90,7 +100,7 @@ const plans: Plan[] = [
 const faqs: FaqItem[] = [
   { q: "Do my guests need to install anything?", a: "No. Everything opens in the phone's browser." },
   { q: "Can I change details after sharing?", a: "Yes. Edit in your studio; the link stays the same." },
-  { q: "Which languages and traditions are supported?", a: "Cards in 8 Indian languages, with designs for Hindu, Muslim, Sikh, Christian, Jain, Buddhist and Parsi weddings." },
+  { q: "Which languages and traditions are supported?", a: "Cards in 10 languages, with designs for Hindu, Muslim, Sikh, Christian, Jain, Buddhist and Parsi weddings." },
   { q: "How do I start?", a: "Create a free account, pick a design and start editing." },
 ];
 
@@ -100,6 +110,7 @@ export default function HomePage() {
 
   return (
     <>
+      <JsonLd data={[organizationLd(), websiteLd(), faqLd(faqs)]} />
       {/* ---------- hero ---------- */}
       <section className={styles.hero}>
         <div className={`wrap ${styles.heroGrid}`}>
