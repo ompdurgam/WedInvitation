@@ -10,11 +10,26 @@
 .title { margin-top: 1.1rem; font-size: clamp(2.3rem, 6.4vw, 4rem); font-weight: 500; line-height: 1.08; letter-spacing: -.015em }
 .love { font-family: var(--script); font-size: 1.25em; font-weight: 400; color: var(--primary); line-height: .8; padding: 0 .1em }
 .lead { margin: 1.25rem 0 0; max-width: 34rem; font-size: 1.0625rem; line-height: 1.75; color: var(--muted) }
-.ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem }
-.cta { letter-spacing: .02em; text-transform: none; font-size: .95rem }
+/* the three studios as tiles, side by side on every screen */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; max-width: 34rem; margin-top: 1.75rem }
+.tile { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 1.1rem .6rem 1rem; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 14px 30px -24px rgba(90, 30, 45, .5); color: var(--ink); text-align: center; text-decoration: none; transition: transform .2s, box-shadow .2s }
+.tile:hover, .tile:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 1.5px var(--accent), 0 18px 34px -22px rgba(90, 30, 45, .55) }
+.tileIco { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #fbe3e3; color: var(--primary) }
+.tileIco svg { width: 24px; height: 24px }
+.tileText { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
+.tileText b { font-size: 1rem; font-weight: 700 }
+.tileText small { margin-top: 4px; font-size: .78rem; color: var(--muted) }
+@media (max-width: 359px) {
+  .tiles { gap: .5rem }
+  .tile { padding: .9rem .35rem .85rem }
+  .tileIco { width: 38px; height: 38px }
+  .tileText b { font-size: .9rem }
+  .tileText small { font-size: .72rem }
+}
+/* centred under the tiles */
+.seeDesigns { display: flex; justify-content: center; max-width: 34rem; margin-top: 1.25rem }
 .ctaGhost { background: #fff; color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--accent); letter-spacing: .02em; text-transform: none; font-size: .95rem }
 .ctaGhost:hover { background: #fff7f3 }
-@media (max-width: 520px) { .ctas > a { flex: 1 1 100% } }
 .note { margin-top: 1.25rem; font-size: .8125rem; color: var(--muted) }
 
 .heroArt { position: relative; padding: 0 1rem }

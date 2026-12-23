@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
-import { fullPrice, priceLabel, siteConfig } from "@/config/site";
+import { ExploreIconSvg } from "@/components/layout/ExploreIcons";
+import { fullPrice, navLinks, priceLabel, siteConfig } from "@/config/site";
 import { DESIGNS, mediaFor } from "@/features/digital-invite";
 import { HeroSample } from "@/features/website-builder";
 import styles from "./home.module.css";
 
 const { prices } = siteConfig;
+
+/** Hero tiles: the three studios, in this order. */
+const heroTiles = ["/cards", "/invitations", "/websites/create"]
+  .map((href) => navLinks.find((l) => l.href === href))
+  .filter((l) => l !== undefined);
 
 const heroChips = [
   { icon: "✓", label: "RSVP on WhatsApp" },
@@ -113,9 +119,19 @@ export default function HomePage() {
               Design a wedding website, an animated digital invitation or a printable card, with RSVP on WhatsApp,
               venue maps and a photo gallery. Ready in minutes, right from your phone.
             </p>
-            <div className={styles.ctas}>
-              <Link className={`btn btn-primary ${styles.cta}`} href="/websites/create">Create your website →</Link>
-              <Link className={`btn ${styles.ctaGhost}`} href="#designs">See designs</Link>
+            <nav className={styles.tiles} aria-label="Start with">
+              {heroTiles.map((l) => (
+                <Link key={l.href} className={styles.tile} href={l.href}>
+                  <span className={styles.tileIco}><ExploreIconSvg name={l.icon} /></span>
+                  <span className={styles.tileText}>
+                    <b>{l.label}</b>
+                    <small>{l.hint}</small>
+                  </span>
+                </Link>
+              ))}
+            </nav>
+            <div className={styles.seeDesigns}>
+              <Link className={`btn ${styles.ctaGhost}`} href="#designs">Explore designs ↓</Link>
             </div>
             <p className={styles.note}>Made for Hindu, Muslim, Sikh, Christian, Jain, Buddhist and Parsi weddings, in 8 languages.</p>
           </div>
