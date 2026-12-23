@@ -86,6 +86,25 @@ export const SITE_SCRIPT = `
     tick(); setInterval(tick, 1000);
   }
 
+  /* pic of the day: one photo a day, counting down to the wedding; gone after it */
+  var potd = $("[data-potd]");
+  if (potd) {
+    var pics = $$(".potd-pic", potd), dots = $$(".potd-dots i", potd);
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var wed = new Date(potd.getAttribute("data-potd") + "T00:00:00");
+    var left = Math.round((wed - today) / 864e5);
+    if (left < 0) {
+      var potdSec = potd.closest("section"); if (potdSec) potdSec.hidden = true;
+      var potdLink = $('.nav a[href="#picofday"]'); if (potdLink) potdLink.hidden = true;
+    } else {
+      // the first photo shows on the wedding day and 7, 14… days before; the last the day before
+      var n = pics.length, show = (n - (left % n)) % n;
+      pics.forEach(function (p, i) { p.hidden = i !== show; });
+      dots.forEach(function (d, i) { d.classList.toggle("on", i === show); });
+      $(".potd-when", potd).textContent = left === 0 ? "Today's the day!" : left === 1 ? "Tomorrow we say \u201cI do\u201d" : left + " days to go";
+    }
+  }
+
   /* event day tabs */
   $$(".tabs button").forEach(function (b) {
     b.addEventListener("click", function () {

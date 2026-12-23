@@ -73,6 +73,16 @@ export function defaultSiteData(now = new Date()): SiteData {
       { id: "f6", side: "p2", name: "Arjun & Neha Rao", relation: "Uncle & Aunt" },
     ],
 
+    picOfDay: [
+      { photo: samplePhoto("bride-lehenga"), caption: "The outfit search is finally over." },
+      { photo: samplePhoto("henna-bangles"), caption: "Bangles, bangles and more bangles." },
+      { photo: samplePhoto("mehndi-red"), caption: "Mehendi trial: the colour came out dark!" },
+      { photo: samplePhoto("floral-decor"), caption: "A sneak peek at the decor." },
+      { photo: samplePhoto("necklace-moment"), caption: "Something old, something gold." },
+      { photo: samplePhoto("bouquet"), caption: "Almost time. Pack your dancing shoes!" },
+      { photo: samplePhoto("rings"), caption: "See you at the mandap." },
+    ],
+
     gallery: [
       samplePhoto("necklace-moment"),
       samplePhoto("henna-bangles"),

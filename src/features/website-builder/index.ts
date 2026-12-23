@@ -9,4 +9,5 @@ export { renderSiteHtml } from "./lib/siteHtml";
 export { sampleSiteData, sampleUrl, SAMPLE_SLUGS } from "./lib/samples";
 export { THEMES, THEME_KEYS } from "./lib/themes";
 export { defaultSiteData } from "./lib/defaults";
-export type { SiteData, ThemeKey, WeddingEvent, SectionKey } from "./lib/types";
+export type { SiteData, ThemeKey, WeddingEvent, SectionKey, CustomPage } from "./lib/types";
+export { MAX_CUSTOM_PAGES, MAX_DAILY_PICS } from "./lib/types";

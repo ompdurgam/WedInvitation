@@ -52,6 +52,27 @@ export type FamilyMember = {
 
 export type Wish = { id: string; name: string; text: string };
 
+/** A page the couple adds themselves (e.g. "Things to do in Udaipur"); shown as its own tab. */
+export type CustomPage = {
+  id: string;
+  /** tab label and page heading */
+  title: string;
+  /** optional small line above the heading */
+  subtitle: string;
+  /** free text; a blank line starts a new paragraph */
+  text: string;
+  photos: string[];
+  /** optional button, e.g. a playlist or hashtag link */
+  linkLabel: string;
+  linkUrl: string;
+};
+
+export const MAX_CUSTOM_PAGES = 6;
+
+/** One "Pic of the day" photo; the site shows one a day until the wedding. */
+export type DailyPic = { photo: string; caption: string };
+export const MAX_DAILY_PICS = 7;
+
 /** Sections in the order guests see them (the site's flow). */
 export const SECTION_ORDER = [
   "welcome",
@@ -59,6 +80,7 @@ export const SECTION_ORDER = [
   "story",
   "prewedding",
   "countdown",
+  "picofday",
   "events",
   "family",
   "gallery",
@@ -77,6 +99,7 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   story: "Love story",
   prewedding: "Pre-wedding",
   countdown: "Countdown",
+  picofday: "Pic of the day",
   events: "Events & schedule",
   family: "Family",
   gallery: "Gallery",
@@ -129,6 +152,10 @@ export type SiteData = {
   // gifts
   upi: string;
   registry: string;
+  // pic of the day: up to 7 photos, one shown each day until the wedding (missing on older sites)
+  picOfDay?: DailyPic[];
+  // the couple's own pages, shown after the built-in sections (missing on older sites)
+  customPages?: CustomPage[];
   // thank you
   thanks: string;
   /** sections the couple switched off */

@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { defaultInviteData, type InviteData } from "@/features/digital-invite";
-import { defaultSiteData, type SiteData } from "@/features/website-builder";
+import { defaultSiteData, MAX_CUSTOM_PAGES, MAX_DAILY_PICS, type SiteData } from "@/features/website-builder";
 import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
 import { findEditableSite } from "./lib/access";
 import { baseOf, coupleSlug, publicPath, slugify } from "./lib/slug";
@@ -155,7 +155,21 @@ export async function unpublishSite(id: string): Promise<SaveResult> {
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function isSiteData(v: unknown): v is SiteData {
-  return isObj(v) && typeof v.theme === "string" && typeof v.p1 === "string" && typeof v.p2 === "string" && Array.isArray(v.events);
+  return isObj(v) && typeof v.theme === "string" && typeof v.p1 === "string" && typeof v.p2 === "string" && Array.isArray(v.events) && validPages(v.customPages) && validPics(v.picOfDay);
+}
+
+/** Pic of the day: optional, at most 7 photos with captions. */
+function validPics(v: unknown): boolean {
+  if (v === undefined) return true;
+  return Array.isArray(v) && v.length <= MAX_DAILY_PICS && v.every((p) => isObj(p) && typeof p.photo === "string" && typeof p.caption === "string");
+}
+
+/** The couple's own pages: optional, at most 6, and every field the right type (the site renderer trusts them). */
+function validPages(v: unknown): boolean {
+  if (v === undefined) return true;
+  if (!Array.isArray(v) || v.length > MAX_CUSTOM_PAGES) return false;
+  const text = ["id", "title", "subtitle", "text", "linkLabel", "linkUrl"];
+  return v.every((p) => isObj(p) && text.every((k) => typeof p[k] === "string") && Array.isArray(p.photos) && p.photos.every((x) => typeof x === "string"));
 }
 
 function isInviteData(v: unknown): v is InviteData {

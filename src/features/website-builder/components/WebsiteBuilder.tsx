@@ -6,6 +6,7 @@ import type { StepProps } from "./builder/fields";
 import { CoupleStep, LookStep } from "./builder/steps/basics";
 import { GalleryStep, GuestsStep, VenueStep } from "./builder/steps/details";
 import { EventsStep, FamilyStep } from "./builder/steps/events";
+import { PagesStep } from "./builder/steps/pages";
 import { ReviewStep } from "./builder/steps/review";
 import { StoryStep } from "./builder/steps/story";
 import { SitePreview } from "./SitePreview";
@@ -23,6 +24,7 @@ const STEPS: { label: string; Step: (p: StepProps) => React.ReactNode }[] = [
   { label: "Gallery", Step: GalleryStep },
   { label: "Venue & dress", Step: VenueStep },
   { label: "RSVP & wishes", Step: GuestsStep },
+  { label: "Your pages", Step: PagesStep },
 ];
 
 type Props = {

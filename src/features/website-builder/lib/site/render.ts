@@ -1,7 +1,7 @@
 import { THEMES } from "../themes";
 import { SECTION_ORDER, type SiteData } from "../types";
 import { SITE_SCRIPT } from "./script";
-import { type Ctx, SECTIONS } from "./sections";
+import { type Ctx, customPage, SECTIONS } from "./sections";
 import { siteCss } from "./styles";
 import { dateRange, escapeHtml as e, initials, safeImage, scriptJson } from "./utils";
 
@@ -25,9 +25,10 @@ export function renderSiteHtml(s: SiteData, opts: RenderOptions = {}): string {
   const img = (u: string) => safeImage(u, opts.baseUrl ?? "");
   const ctx: Ctx = { s, t, couple, img };
 
-  const sections = SECTION_ORDER.filter((k) => !s.hidden.includes(k))
-    .map((k) => SECTIONS[k](ctx))
-    .filter((x) => x !== null);
+  const sections = [
+    ...SECTION_ORDER.filter((k) => !s.hidden.includes(k)).map((k) => SECTIONS[k](ctx)),
+    ...(s.customPages ?? []).map((p) => customPage(ctx, p)),
+  ].filter((x) => x !== null);
 
   const nav = sections.length
     ? `<nav class="nav" aria-label="Sections">${sections.map((x) => `<a href="#${x.key}">${x.nav}</a>`).join("")}</nav>`

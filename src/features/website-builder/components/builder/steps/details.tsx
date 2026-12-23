@@ -1,17 +1,38 @@
 "use client";
 
 import { newId } from "../../../lib/defaults";
-import type { Wish } from "../../../lib/types";
+import { MAX_DAILY_PICS, type Wish } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
 import { PhotoList, type StepProps, Text } from "../fields";
 
 /** Step 6: gallery photos. */
 export function GalleryStep({ data, set }: StepProps) {
+  const pics = data.picOfDay ?? [];
   return (
     <>
       <p className={styles.panelTitle}>Photo gallery</p>
       <p className={styles.hint}>Photos are resized in your browser before they&apos;re added, so your site stays fast.</p>
       <PhotoList label="Gallery photos" max={18} value={data.gallery} onChange={(gallery) => set({ gallery })} />
+
+      <p className={styles.panelTitle} style={{ marginTop: 28 }}>Pic of the day</p>
+      <p className={styles.hint}>
+        Add up to {MAX_DAILY_PICS} photos. Your site shows a different one each day, counting down to the wedding, and the
+        section disappears after the big day.
+      </p>
+      <PhotoList
+        label="Daily photos"
+        max={MAX_DAILY_PICS}
+        value={pics.map((p) => p.photo)}
+        onChange={(photos) => set({ picOfDay: photos.map((photo) => ({ photo, caption: pics.find((p) => p.photo === photo)?.caption ?? "" })) })}
+      />
+      {pics.map((p, i) => (
+        <Text
+          key={i}
+          label={`Caption for photo ${i + 1} (optional)`}
+          value={p.caption}
+          onChange={(caption) => set({ picOfDay: pics.map((x, j) => (j === i ? { ...x, caption } : x)) })}
+        />
+      ))}
     </>
   );
 }

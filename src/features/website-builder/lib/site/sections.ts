@@ -1,4 +1,4 @@
-import type { SectionKey, SiteData, SiteTheme } from "../types";
+import type { CustomPage, SectionKey, SiteData, SiteTheme } from "../types";
 import {
   calendarLink,
   directionsLink,
@@ -15,7 +15,7 @@ import {
 export type Ctx = { s: SiteData; t: SiteTheme; couple: string; img: (u: string) => string };
 
 /** A rendered section, or null when the couple hasn't filled it in. */
-export type Section = { key: SectionKey; nav: string; html: string } | null;
+export type Section = { key: SectionKey | `page-${string}`; nav: string; html: string } | null;
 
 const head = (eyebrow: string, title: string, lead = "") =>
   `<div class="rv"><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}</div>`;
@@ -104,6 +104,24 @@ const countdown = ({ s, couple }: Ctx): Section => {
 <p style="margin-top:22px"><a class="link" target="_blank" rel="noopener" href="${calendarLink(`${couple}'s wedding`, s.date, main?.time ?? "18:00", main?.venue ?? s.city)}">Add the wedding to your calendar</a></p>`,
   };
 };
+
+// ---------- 5b. Pic of the day ----------
+// All photos are in the page; the site script shows today's one, counting down to the
+// wedding, so the same file works whenever it's opened. Without JavaScript the first shows.
+function picofday({ s, img }: Ctx): Section {
+  const pics = (s.picOfDay ?? []).map((p) => ({ src: img(p.photo), caption: p.caption.trim() })).filter((p) => p.src);
+  if (!pics.length || !s.date) return null;
+  return {
+    key: "picofday",
+    nav: "Pic of the day",
+    html: `${head("A new photo every day", "Pic of the <em>day</em>")}
+<div class="potd rv" data-potd="${e(s.date)}">
+  <p class="potd-when" aria-live="polite"></p>
+  ${pics.map((p, i) => `<figure class="potd-pic"${i ? " hidden" : ""}><img src="${e(p.src)}" alt="${e(p.caption || `Photo ${i + 1}`)}" loading="lazy">${p.caption ? `<figcaption>${e(p.caption)}</figcaption>` : ""}</figure>`).join("")}
+  <div class="potd-dots" aria-hidden="true">${pics.map(() => "<i></i>").join("")}</div>
+</div>`,
+  };
+}
 
 // ---------- 6. Events & schedule (grouped by day) ----------
 function events({ s, couple }: Ctx): Section {
@@ -285,6 +303,7 @@ export const SECTIONS: Record<SectionKey, (c: Ctx) => Section> = {
   story,
   prewedding,
   countdown,
+  picofday,
   events,
   family,
   gallery,
@@ -295,3 +314,20 @@ export const SECTIONS: Record<SectionKey, (c: Ctx) => Section> = {
   gifts,
 };
 
+
+// ---------- The couple's own pages ----------
+export function customPage({ img }: Ctx, p: CustomPage): Section {
+  const title = p.title.trim();
+  if (!title) return null;
+  const paras = p.text.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const photos = p.photos.map(img).filter(Boolean);
+  const href = safeUrl(p.linkUrl);
+  return {
+    key: `page-${p.id.replace(/[^a-z0-9-]/gi, "")}`,
+    nav: e(title),
+    html: `${head(e(p.subtitle.trim() || "Just for you"), e(title))}
+${paras.map((x) => `<p class="lead rv">${e(x).replace(/\n/g, "<br>")}</p>`).join("")}
+${photos.length ? `<div class="grid rv" data-gallery>${photos.map((src, i) => photo(src, `${title} photo ${i + 1}`)).join("")}</div>` : ""}
+${href !== "#" ? `<p class="rv" style="text-align:center;margin-top:1.5rem"><a class="btn btn-gold" href="${e(href)}" target="_blank" rel="noopener">${e(p.linkLabel.trim() || "Open link")} →</a></p>` : ""}`,
+  };
+}

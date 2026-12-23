@@ -114,6 +114,14 @@ h2 em{color:${a}}
 .lb-close{top:18px;right:18px}.lb-prev{left:14px}.lb-next{right:14px}
 
 /* countdown */
+.potd{max-width:460px;margin:26px auto 0}
+.potd-when{margin:0 0 14px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${a}}
+.potd-pic{margin:0}
+.potd-pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;box-shadow:0 24px 50px -30px rgba(0,0,0,.5)}
+.potd-pic figcaption{margin-top:14px;font:italic 500 20px/1.4 'Cormorant Garamond',serif}
+.potd-dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.potd-dots i{width:8px;height:8px;border-radius:50%;background:${a}33}
+.potd-dots i.on{background:${a}}
 .cd{display:flex;justify-content:center;gap:10px;margin-top:26px;flex-wrap:wrap}
 .cd div{min-width:76px;padding:16px 8px;border-radius:16px;background:${t.card};border:1px solid ${a}44}
 .cd b{display:block;font:600 40px/1 'Cormorant Garamond',serif;color:${a}}
