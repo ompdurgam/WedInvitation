@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 import { db, schema } from "@/db";
 import { findEditableSite } from "@/features/studio/lib/access";
 import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
-import { isLimited, recordFailure } from "@/lib/auth/rate-limit";
+import { overLimit } from "@/lib/auth/rate-limit";
 import { isUuid } from "@/lib/ids";
 import { paymentGate, recordPayment } from "./lib/gate";
 import { planCharge, planOptions, type Plan } from "./lib/plans";
@@ -38,9 +38,7 @@ export async function startPayment(siteId: string, plan: Plan): Promise<StartRes
   const cfg = razorpayConfig();
   if (!cfg) return { ok: false, error: "Online payments aren't set up yet. Please contact us to publish." };
 
-  const limitKey = `pay:${me.id}`;
-  if (isLimited(limitKey, 20)) return { ok: false, error: "Too many payment attempts. Please wait 15 minutes and try again." };
-  recordFailure(limitKey);
+  if (await overLimit(`pay:${me.id}`, 20)) return { ok: false, error: "Too many payment attempts. Please wait 15 minutes and try again." };
 
   const { product, amountPaise } = planCharge(site.kind, plan);
   const [order] = await db

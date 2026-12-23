@@ -54,7 +54,7 @@
 
 /* touch screens have no hover: keep the call to action visible */
 @media (hover: none) {
-  .thumb::after { opacity: 1; transform: translate(-50%, 0); bottom: 10px; padding: 7px 12px; font-size: .62rem }
+  .thumb::after { opacity: 1; transform: translate(-50%, 0); bottom: 10px; padding: 8px 14px; font-size: .72rem }
 }
 @media (max-width: 520px) {
   .tplInfo { flex-direction: column; gap: 4px }

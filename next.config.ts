@@ -3,16 +3,35 @@ import type { NextConfig } from "next";
 const isProd = process.env.NODE_ENV === "production";
 
 /**
- * Security headers for every response. Wedding-website routes add their own stricter
- * sandbox CSP on top (see features/website-builder/lib/site/headers.ts).
- * script-src is not locked down here: Next.js needs inline bootstrap scripts, and a nonce
- * CSP would make every page dynamic. All user content is escaped by React or by the site
- * renderer, and user HTML is only ever served sandboxed.
+ * Content Security Policy for the portal (every page except served wedding sites, /w and
+ * /website, which send their own sandbox CSP; see features/website-builder/lib/site/headers.ts).
+ *
+ * Scripts may only come from this site and Razorpay Checkout. That is the script allow-list
+ * PCI DSS 4.0 (req. 6.4.3) expects on pages that open a payment form. 'unsafe-inline' stays
+ * because Next.js writes inline bootstrap scripts and a nonce CSP would make every page
+ * dynamic; all user content is escaped by React or the site renderer, and couple-written
+ * HTML is only ever served sandboxed. Fonts, embeds and images are what the studio's
+ * live previews and the invitations load.
  */
-/** Portal pages only: wedding sites (/w, /website) send their own sandbox CSP, which this would replace. */
+const razorpay = ["https://checkout.razorpay.com", "https://api.razorpay.com"];
 const portalCsp = {
   key: "Content-Security-Policy",
-  value: ["frame-ancestors 'self'", "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join("; "),
+  value: [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline' ${isProd ? "" : "'unsafe-eval' "}https://checkout.razorpay.com`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob:",
+    `connect-src 'self' ${razorpay.join(" ")} https://lumberjack.razorpay.com${isProd ? "" : " ws: wss:"}`,
+    `frame-src 'self' ${razorpay.join(" ")} https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com`,
+    "worker-src 'self' blob:",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    ...(isProd ? ["upgrade-insecure-requests"] : []),
+  ].join("; "),
 };
 
 const securityHeaders = [

@@ -11,7 +11,17 @@ if (!url) {
 
 // Reuse one connection pool across hot reloads in development.
 const globalForDb = globalThis as unknown as { pgClient?: ReturnType<typeof postgres> };
-const client = globalForDb.pgClient ?? postgres(url, { max: 10 });
+// Pool per server instance. With many instances (serverless), keep this small and put a pooler
+// (PgBouncer / Supabase / Neon pooled URL) in DATABASE_URL; set DATABASE_POOLER=transaction then,
+// because transaction-mode poolers can't keep prepared statements.
+const client =
+  globalForDb.pgClient ??
+  postgres(url, {
+    max: Number(process.env.DATABASE_POOL_MAX) || 10,
+    idle_timeout: 20, // seconds before an idle connection is closed
+    connect_timeout: 10,
+    prepare: process.env.DATABASE_POOLER !== "transaction",
+  });
 if (process.env.NODE_ENV !== "production") globalForDb.pgClient = client;
 
 export const db = drizzle(client, { schema, casing: "snake_case" });

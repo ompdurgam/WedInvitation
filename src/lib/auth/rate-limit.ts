@@ -1,42 +1,44 @@
-// Simple in-memory limiter for login attempts (per User ID and per IP).
-// Fine for one server; with several servers, move this to the database or Redis.
+// Rate limits for sign-in, sign-up, password changes and payments.
+// Counters live in the database, so every server instance shares them and restarts don't reset them.
 import "server-only";
+import { eq, lt, sql } from "drizzle-orm";
+import { db, schema } from "@/db";
 
 const WINDOW_MS = 15 * 60 * 1000;
+const WINDOW_SQL = sql.raw(`interval '${WINDOW_MS / 1000} seconds'`);
 const MAX_FAILURES = 5;
+const t = schema.rateLimits;
+const norm = (key: string) => key.slice(0, 200);
 
-const failures = new Map<string, { count: number; first: number }>();
-
-export function isLimited(key: string, max = MAX_FAILURES): boolean {
-  const entry = failures.get(key);
-  if (!entry) return false;
-  if (Date.now() - entry.first > WINDOW_MS) {
-    failures.delete(key);
-    return false;
-  }
-  return entry.count >= max;
+/** True when `key` has reached `max` attempts in the current 15-minute window. */
+export async function isLimited(key: string, max = MAX_FAILURES): Promise<boolean> {
+  const [row] = await db.select({ count: t.count, windowStart: t.windowStart }).from(t).where(eq(t.key, norm(key))).limit(1);
+  return !!row && Date.now() - row.windowStart.getTime() < WINDOW_MS && row.count >= max;
 }
 
-/** Upper bound on tracked keys, so a flood of made-up User IDs or IPs can't grow memory forever. */
-const MAX_KEYS = 50_000;
-
-function prune(now: number) {
-  for (const [k, v] of failures) if (now - v.first > WINDOW_MS) failures.delete(k);
-  // still full: drop the oldest entries (Map keeps insertion order)
-  for (const k of failures.keys()) {
-    if (failures.size < MAX_KEYS) break;
-    failures.delete(k);
-  }
+/** Count one attempt (atomic, so parallel requests can't slip past the limit). */
+export async function recordFailure(key: string): Promise<number> {
+  const [row] = await db
+    .insert(t)
+    .values({ key: norm(key), count: 1 })
+    .onConflictDoUpdate({
+      target: t.key,
+      set: {
+        count: sql`case when ${t.windowStart} < now() - ${WINDOW_SQL} then 1 else ${t.count} + 1 end`,
+        windowStart: sql`case when ${t.windowStart} < now() - ${WINDOW_SQL} then now() else ${t.windowStart} end`,
+      },
+    })
+    .returning({ count: t.count });
+  // housekeeping, now and then: drop expired windows
+  if (Math.random() < 0.02) await db.delete(t).where(lt(t.windowStart, new Date(Date.now() - WINDOW_MS)));
+  return row?.count ?? 1;
 }
 
-export function recordFailure(key: string) {
-  const now = Date.now();
-  if (failures.size >= MAX_KEYS) prune(now);
-  const entry = failures.get(key);
-  if (!entry || now - entry.first > WINDOW_MS) failures.set(key, { count: 1, first: now });
-  else entry.count++;
+/** Count an attempt and say whether it went over `max` (for actions limited per use, like payments). */
+export async function overLimit(key: string, max: number): Promise<boolean> {
+  return (await recordFailure(key)) > max;
 }
 
-export function clearFailures(key: string) {
-  failures.delete(key);
+export async function clearFailures(key: string): Promise<void> {
+  await db.delete(t).where(eq(t.key, norm(key)));
 }

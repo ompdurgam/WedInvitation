@@ -1,0 +1,1 @@
+CREATE INDEX "sites_slug_idx" ON "sites" USING btree ("slug");

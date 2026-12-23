@@ -2,11 +2,11 @@
 
 // Public sign-up: anyone can create a customer account and go straight to their studio.
 // Server actions are reachable like public endpoints, so everything is checked here.
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { getCurrentUser, homeFor } from "@/lib/auth/dal";
 import { hashPassword, passwordProblem, suggestUsername, USERNAME_PATTERN } from "@/lib/auth/password";
+import { clientIp } from "@/lib/auth/client-ip";
 import { isLimited, recordFailure } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
 import { isUniqueViolation } from "./lib/db-errors";
@@ -38,9 +38,9 @@ export async function signup(_prev: SignupState, form: FormData): Promise<Signup
   // Hidden field that people never see; bots that fill every field get a polite error.
   if (String(form.get("website") ?? "") !== "") return { error: "Something went wrong. Please try again.", fields };
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = await clientIp();
   const key = `signup:${ip}`;
-  if (isLimited(key)) return { error: "Too many new accounts from this network. Please try again in 15 minutes.", fields };
+  if (await isLimited(key)) return { error: "Too many new accounts from this network. Please try again in 15 minutes.", fields };
 
   if (!fields.name) return { error: "Enter your name.", fields };
   if (fields.name.length > MAX_NAME) return { error: `Keep your name under ${MAX_NAME} characters.`, fields };
@@ -78,7 +78,7 @@ export async function signup(_prev: SignupState, form: FormData): Promise<Signup
   }
   if (!id) return { error: "Something went wrong. Please try again.", fields };
 
-  recordFailure(key); // counts accounts made from this network, at most 5 per 15 minutes
+  await recordFailure(key); // counts accounts made from this network, at most 5 per 15 minutes
   await createSession(id);
   redirect("/studio?welcome=1");
 }

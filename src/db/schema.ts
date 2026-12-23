@@ -116,6 +116,8 @@ export const sites = pgTable(
     index("sites_owner_idx").on(t.ownerId),
     index("sites_paid_order_idx").on(t.paidOrderId),
     uniqueIndex("sites_kind_slug_unique").on(t.kind, t.slug),
+    // free-address lookups search by slug across both kinds
+    index("sites_slug_idx").on(t.slug),
     check("sites_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
   ],
 );
@@ -242,4 +244,19 @@ export const payments = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("payments_order_idx").on(t.orderId)],
+);
+
+// ---------- security ----------
+/**
+ * Attempt counters for rate limits (sign-in, sign-up, payments), shared by every server
+ * instance. One row per key and window; old rows are cleaned up as new ones are written.
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text().primaryKey(),
+    count: integer().notNull().default(0),
+    windowStart: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("rate_limits_window_idx").on(t.windowStart)],
 );
