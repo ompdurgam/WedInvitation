@@ -10,6 +10,20 @@ export const SITE_SCRIPT = `
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.documentElement.classList.add("js");
 
+  /* In-page links (menu, RSVP button) scroll here instead of navigating.
+     Inside the studio preview a "#events" link would otherwise load the studio's own
+     address in the frame, which isn't signed in and shows the login page. */
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    ev.preventDefault();
+    var el = id ? document.getElementById(id) : null;
+    if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    else window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    try { if (id && !cfg.preview) history.replaceState(null, "", "#" + id); } catch (e) { /* sandboxed */ }
+  });
+
   /* opening invitation: skipped in previews and after the first visit */
   var invite = $("#invite");
   var embed = cfg.preview || /[?&]embed\\b/.test(location.search);
