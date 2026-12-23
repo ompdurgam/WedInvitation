@@ -24,7 +24,7 @@ export default function ContactPage() {
           )}
           <tr>
             <th scope="row">Email</th>
-            <td><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></td>
+            <td><a href={`mailto:${siteConfig.email}`} style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>{siteConfig.email}</a></td>
           </tr>
           {siteConfig.address && (
             <tr>

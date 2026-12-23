@@ -99,5 +99,15 @@
 .dangerBtn { border-color: #d9a3a3; color: #9b1c1c }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; font-size: .95rem; cursor: pointer }
 .check input { width: 20px; height: 20px; accent-color: var(--accent) }
-.nameLink { color: inherit; text-decoration: none }
+.nameLink { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none }
 .nameLink:hover b { text-decoration: underline }
+
+/* small phones, admin header (three links + sign out): links move to a second row under the logo */
+@media (max-width: 480px) {
+  .header[data-admin] .headerInner { flex-wrap: wrap; row-gap: 0 }
+  .header[data-admin] .who { display: contents }
+  .header[data-admin] .who form { margin-left: auto }
+  .header[data-admin] .who .badge { display: none }
+  .header[data-admin] .nav { order: 3; width: 100%; justify-content: center; border-top: 1px solid var(--hairline) }
+}
+.headerInner > a:first-child { min-width: 44px; min-height: 44px }

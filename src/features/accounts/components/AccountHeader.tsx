@@ -7,7 +7,7 @@ import styles from "./accounts.module.css";
 /** Slim header for signed-in pages: logo, who's signed in, sign out. */
 export function AccountHeader({ user }: { user: CurrentUser }) {
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-admin={user.role === "admin" ? "" : undefined}>
       <div className={styles.headerInner}>
         <Logo />
         <div className={styles.who}>

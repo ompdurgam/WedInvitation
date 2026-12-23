@@ -22,7 +22,7 @@
 .badge {
   position: absolute; top: -11px; right: 16px; padding: 3px 12px; border-radius: 999px;
   background: var(--gold-gradient); background-color: #d3af37; color: var(--ink);
-  font-size: .66rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+  font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
 }
 
 .text { display: grid; gap: 3px; flex: 1; min-width: 0 }

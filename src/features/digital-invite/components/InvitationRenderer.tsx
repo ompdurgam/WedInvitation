@@ -271,7 +271,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
             scroll={false}
           />
         ))}
-        <Link className="back" href="/digital-invitations">All designs</Link>
+        <Link className="back" href="/invitations">All designs</Link>
       </nav>}
     </div>
   );

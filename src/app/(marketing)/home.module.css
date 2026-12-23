@@ -24,7 +24,7 @@
   .tile { padding: .9rem .35rem .85rem }
   .tileIco { width: 38px; height: 38px }
   .tileText b { font-size: .9rem }
-  .tileText small { font-size: .72rem }
+  .tileText small { font-size: .75rem }
 }
 /* centred under the tiles */
 .seeDesigns { display: flex; justify-content: center; max-width: 34rem; margin-top: 1.25rem }
