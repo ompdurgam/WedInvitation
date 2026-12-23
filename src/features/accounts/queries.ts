@@ -1,7 +1,7 @@
 import "server-only";
-import { asc, count, desc, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { requireAdmin, requireUser } from "@/lib/auth/dal";
+import { requireAdmin } from "@/lib/auth/dal";
 
 /** All customer accounts with how many websites each has (admin only). */
 export async function listCustomers() {
@@ -26,19 +26,32 @@ export async function listCustomers() {
     .orderBy(desc(u.createdAt));
 }
 
-/** The signed-in customer's own websites. */
-export async function listMySites() {
-  const me = await requireUser();
-  return db
+/** One customer with their websites and invitations (admin only). */
+export async function getCustomer(id: string) {
+  await requireAdmin();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const u = schema.users;
+  const [user] = await db
     .select({
-      id: schema.sites.id,
-      slug: schema.sites.slug,
-      kind: schema.sites.kind,
-      status: schema.sites.status,
-      weddingDate: schema.sites.weddingDate,
-      updatedAt: schema.sites.updatedAt,
+      id: u.id,
+      name: u.name,
+      username: u.username,
+      phone: u.phone,
+      email: u.email,
+      role: u.role,
+      isActive: u.isActive,
+      mustChangePassword: u.mustChangePassword,
+      lastLoginAt: u.lastLoginAt,
+      createdAt: u.createdAt,
     })
+    .from(u)
+    .where(eq(u.id, id))
+    .limit(1);
+  if (!user || user.role !== "customer") return null;
+  const sites = await db
+    .select({ id: schema.sites.id, kind: schema.sites.kind, slug: schema.sites.slug, status: schema.sites.status, updatedAt: schema.sites.updatedAt })
     .from(schema.sites)
-    .where(eq(schema.sites.ownerId, me.id))
-    .orderBy(asc(schema.sites.createdAt));
+    .where(eq(schema.sites.ownerId, id))
+    .orderBy(desc(schema.sites.updatedAt));
+  return { ...user, sites };
 }

@@ -1,6 +1,6 @@
 import { renderSiteHtml, sampleSiteData, SAMPLE_SLUGS } from "@/features/website-builder";
 
-/** Public sample wedding websites, e.g. /w/sample-royal-palace. */
+/** Sample wedding websites, e.g. /w/sample-royal. Couples' own sites live at /<names><date>. */
 export function generateStaticParams() {
   return SAMPLE_SLUGS.map((slug) => ({ slug }));
 }

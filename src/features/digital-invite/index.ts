@@ -1,6 +1,7 @@
 // Public API of the digital-invite feature. Import from "@/features/digital-invite" only.
 export { InvitationRenderer } from "./components/InvitationRenderer";
 export { DesignCatalog } from "./components/DesignCatalog";
-export { DESIGNS, ALL_SLUGS, designSlug, resolveSlug } from "./designs/registry";
+export { DESIGNS, ALL_SLUGS, designSlug, resolveSlug, resolveDesign } from "./designs/registry";
 export type { DesignSpec, ColorVariant } from "./designs/types";
-export { invite } from "./lib/invite";
+export { invite, defaultInviteData } from "./lib/invite";
+export type { InviteData, InviteSection } from "./lib/types";

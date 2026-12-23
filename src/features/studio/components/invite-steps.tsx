@@ -1,0 +1,240 @@
+"use client";
+
+import Link from "next/link";
+import { DESIGNS, designSlug, type InviteData, type InviteSection } from "@/features/digital-invite";
+import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
+import { editorStyles as f, ItemTools, move, PhotoField, Text } from "@/features/website-builder";
+import styles from "./studio.module.css";
+
+export type InviteStepProps = { data: InviteData; set: (patch: Partial<InviteData>) => void };
+
+const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+/** Update one item of a list field by id. */
+function listOps<K extends "places" | "shuttle" | "hotels" | "itinerary" | "memories">(data: InviteData, set: InviteStepProps["set"], key: K) {
+  type Item = InviteData[K][number];
+  const list = data[key] as Item[];
+  const put = (next: Item[]) => set({ [key]: next } as Partial<InviteData>);
+  return {
+    list,
+    update: (id: string, patch: Partial<Item>) => put(list.map((x) => (x.id === id ? { ...x, ...patch } : x))),
+    remove: (id: string) => put(list.filter((x) => x.id !== id)),
+    up: (i: number) => put(move(list, i, -1)),
+    down: (i: number) => put(move(list, i, 1)),
+    add: (item: Omit<Item, "id">) => put([...list, { ...item, id: uid(key[0]) } as Item]),
+  };
+}
+
+// ---------- 1. design ----------
+export function DesignStep({ data, set }: InviteStepProps) {
+  return (
+    <>
+      <p className={f.panelTitle}>Design &amp; colour</p>
+      <p className={f.hint}>Tap a colour to try it. <Link href="/digital-invitations" target="_blank">See every design full size ↗</Link></p>
+      <div className={styles.designs}>
+        {DESIGNS.map((d) => {
+          const on = d.id === data.design;
+          return (
+            <div key={d.id} className={`${styles.designOpt} ${on ? styles.designOn : ""}`}>
+              <button type="button" className={styles.designName} onClick={() => set({ design: d.id, color: d.colors[0].id })} aria-pressed={on}>
+                <b>{d.name}</b>
+                <span>{d.tagline}</span>
+              </button>
+              <div className={styles.dots}>
+                {d.colors.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={styles.dot}
+                    style={{ background: c.swatch }}
+                    aria-label={`${d.name}, ${c.label}`}
+                    aria-pressed={on && (data.color || d.colors[0].id) === c.id}
+                    title={c.label}
+                    onClick={() => set({ design: d.id, color: c.id })}
+                  />
+                ))}
+              </div>
+              {on && <a className={styles.demoLink} href={`/demo/${designSlug(d.id, data.color)}`} target="_blank" rel="noopener noreferrer">Demo ↗</a>}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+// ---------- 2. couple ----------
+export function CoupleStep({ data, set }: InviteStepProps) {
+  return (
+    <>
+      <p className={f.panelTitle}>Couple &amp; date</p>
+      <div className="row">
+        <Text label="First name" value={data.one} onChange={(one) => set({ one })} />
+        <Text label="Second name" value={data.two} onChange={(two) => set({ two })} />
+      </div>
+      <Text label="Wedding date and time" type="datetime-local" value={data.date} onChange={(date) => set({ date })} hint="The countdown runs to this moment (India time)." />
+      <PhotoField label="Cover photo" value={data.cover} onChange={(cover) => set({ cover })} />
+      <p className={f.hint}>Leave empty to use the design&apos;s own photo.</p>
+      <Text label="Opening quote" rows={2} value={data.quote1} onChange={(quote1) => set({ quote1 })} />
+      <Text label="Second quote" rows={2} value={data.quote2} onChange={(quote2) => set({ quote2 })} />
+    </>
+  );
+}
+
+// ---------- 3. venues ----------
+export function VenuesStep({ data, set }: InviteStepProps) {
+  const p = listOps(data, set, "places");
+  return (
+    <>
+      <p className={f.panelTitle}>Ceremony &amp; reception</p>
+      {p.list.map((x, i) => (
+        <div className={f.item} key={x.id}>
+          <ItemTools label={x.title || "venue"} onUp={i ? () => p.up(i) : undefined} onDown={i < p.list.length - 1 ? () => p.down(i) : undefined} onRemove={() => p.remove(x.id)} />
+          <div className="row">
+            <Text label="Heading" value={x.title} onChange={(title) => p.update(x.id, { title })} placeholder="Ceremony" />
+            <Text label="Time" value={x.time} onChange={(time) => p.update(x.id, { time })} placeholder="4:30 PM" />
+          </div>
+          <Text label="Venue name" value={x.name} onChange={(name) => p.update(x.id, { name })} />
+          <Text label="Address" rows={2} value={x.address} onChange={(address) => p.update(x.id, { address })} />
+          <Text label="Google Maps search" value={x.maps} onChange={(maps) => p.update(x.id, { maps })} hint="What guests' Maps app should search for, e.g. “Jagdish Temple Udaipur”." />
+        </div>
+      ))}
+      <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => p.add({ title: "", name: "", address: "", time: "", maps: "" })}>+ Add a venue</button>
+    </>
+  );
+}
+
+// ---------- 4. travel ----------
+export function TravelStep({ data, set }: InviteStepProps) {
+  const s = listOps(data, set, "shuttle");
+  const h = listOps(data, set, "hotels");
+  return (
+    <>
+      <p className={f.panelTitle}>Dress code</p>
+      <Text label="Style" value={data.dressTitle} onChange={(dressTitle) => set({ dressTitle })} placeholder="Festive" />
+      <Text label="Details" rows={2} value={data.dressText} onChange={(dressText) => set({ dressText })} />
+
+      <p className={f.panelTitle} style={{ marginTop: 24 }}>Shuttle</p>
+      <Text label="Intro" rows={2} value={data.shuttleIntro} onChange={(shuttleIntro) => set({ shuttleIntro })} />
+      {s.list.map((x) => (
+        <div className={f.item} key={x.id}>
+          <ItemTools label={x.label || "stop"} onRemove={() => s.remove(x.id)} />
+          <div className="row">
+            <Text label="Label" value={x.label} onChange={(label) => s.update(x.id, { label })} placeholder="Going" />
+            <Text label="Time" value={x.time} onChange={(time) => s.update(x.id, { time })} />
+          </div>
+          <Text label="Route" value={x.route} onChange={(route) => s.update(x.id, { route })} />
+          <Text label="Pick-up point (Maps search)" value={x.maps} onChange={(maps) => s.update(x.id, { maps })} />
+        </div>
+      ))}
+      <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => s.add({ label: "", route: "", time: "", maps: "" })}>+ Add a shuttle</button>
+
+      <p className={f.panelTitle} style={{ marginTop: 24 }}>Where to stay</p>
+      <Text label="Intro" rows={2} value={data.staysIntro} onChange={(staysIntro) => set({ staysIntro })} />
+      {h.list.map((x) => (
+        <div className={f.item} key={x.id}>
+          <ItemTools label={x.name || "hotel"} onRemove={() => h.remove(x.id)} />
+          <div className="row">
+            <Text label="Hotel" value={x.name} onChange={(name) => h.update(x.id, { name })} />
+            <Text label="Phone" type="tel" value={x.phone} onChange={(phone) => h.update(x.id, { phone })} />
+          </div>
+          <Text label="Maps search" value={x.maps} onChange={(maps) => h.update(x.id, { maps })} />
+        </div>
+      ))}
+      <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => h.add({ name: "", phone: "", maps: "" })}>+ Add a hotel</button>
+    </>
+  );
+}
+
+// ---------- 5. day plan & photos ----------
+const ICONS: { id: IconName; label: string }[] = [
+  { id: "ceremony", label: "Ceremony" },
+  { id: "cocktail", label: "Drinks" },
+  { id: "dinner", label: "Dinner" },
+  { id: "party", label: "Party" },
+];
+
+export function PlanStep({ data, set }: InviteStepProps) {
+  const it = listOps(data, set, "itinerary");
+  const m = listOps(data, set, "memories");
+  return (
+    <>
+      <p className={f.panelTitle}>Itinerary</p>
+      {it.list.map((x, i) => (
+        <div className={f.item} key={x.id}>
+          <ItemTools label={x.label || "item"} onUp={i ? () => it.up(i) : undefined} onDown={i < it.list.length - 1 ? () => it.down(i) : undefined} onRemove={() => it.remove(x.id)} />
+          <div className="row">
+            <Text label="Time" value={x.time} onChange={(time) => it.update(x.id, { time })} placeholder="19:00h" />
+            <Text label="What happens" value={x.label} onChange={(label) => it.update(x.id, { label })} />
+          </div>
+          <div className={f.field}>
+            <span className="field-label">Icon</span>
+            <div className={styles.chips}>
+              {ICONS.map((ic) => (
+                <button key={ic.id} type="button" className={`pill ${x.icon === ic.id ? "on" : ""}`} onClick={() => it.update(x.id, { icon: ic.id })}>{ic.label}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+      <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => it.add({ time: "", label: "", icon: "party" })}>+ Add to the day</button>
+
+      <p className={f.panelTitle} style={{ marginTop: 24 }}>Our memories</p>
+      <p className={f.hint}>Three photos look best. Empty photos use the design&apos;s pictures.</p>
+      {m.list.map((x) => (
+        <div className={f.item} key={x.id}>
+          <ItemTools label={x.caption || "photo"} onRemove={() => m.remove(x.id)} />
+          <PhotoField label="Photo" value={x.src} onChange={(src) => m.update(x.id, { src })} />
+          <Text label="Caption" value={x.caption} onChange={(caption) => m.update(x.id, { caption })} placeholder="2019" />
+        </div>
+      ))}
+      {m.list.length < 6 && (
+        <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => m.add({ src: "", caption: "" })}>+ Add a memory</button>
+      )}
+    </>
+  );
+}
+
+// ---------- 6. gift & album ----------
+export function GiftStep({ data, set }: InviteStepProps) {
+  return (
+    <>
+      <p className={f.panelTitle}>RSVP</p>
+      <Text label="WhatsApp number for replies" type="tel" value={data.whatsapp} onChange={(whatsapp) => set({ whatsapp: whatsapp.replace(/[^\d]/g, "") })} placeholder="919876543210" hint="With country code, digits only. Guests' replies open a WhatsApp chat with this number." />
+
+      <p className={f.panelTitle} style={{ marginTop: 24 }}>Gift (shagun)</p>
+      <Text label="Message" rows={2} value={data.giftText} onChange={(giftText) => set({ giftText })} />
+      <Text label="UPI ID" value={data.upi} onChange={(upi) => set({ upi: upi.trim() })} placeholder="name@upi" />
+      <div className="row">
+        <Text label="Account holder" value={data.holder} onChange={(holder) => set({ holder })} />
+        <Text label="Account number" value={data.account} onChange={(account) => set({ account })} />
+      </div>
+
+      <p className={f.panelTitle} style={{ marginTop: 24 }}>Shared photo album</p>
+      <Text label="Album link" type="url" value={data.albumUrl} onChange={(albumUrl) => set({ albumUrl: albumUrl.trim() })} placeholder="https://photos.app.goo.gl/…" />
+      <Text label="Album code (optional)" value={data.albumCode} onChange={(albumCode) => set({ albumCode })} />
+    </>
+  );
+}
+
+// ---------- 7. sections & publish ----------
+export function FinishStep({ data, set, onPublish, live }: InviteStepProps & { onPublish: () => void; live: boolean }) {
+  const toggle = (k: InviteSection) => set({ hidden: data.hidden.includes(k) ? data.hidden.filter((x) => x !== k) : [...data.hidden, k] });
+  return (
+    <>
+      <p className={f.panelTitle}>Sections</p>
+      <p className={f.hint}>Switch off anything you don&apos;t need. Empty lists are hidden automatically.</p>
+      <div className={styles.chips} style={{ marginTop: 12 }}>
+        {INVITE_SECTIONS.map((k) => (
+          <label key={k} className={`pill ${data.hidden.includes(k) ? "" : "on"}`}>
+            <input type="checkbox" className="sr-only" checked={!data.hidden.includes(k)} onChange={() => toggle(k)} />
+            {data.hidden.includes(k) ? "○" : "●"} {INVITE_SECTION_LABELS[k]}
+          </label>
+        ))}
+      </div>
+      <button type="button" className="btn btn-primary" style={{ marginTop: 24, width: "100%" }} onClick={onPublish}>
+        {live ? "Share your invitation →" : "Publish your invitation →"}
+      </button>
+    </>
+  );
+}

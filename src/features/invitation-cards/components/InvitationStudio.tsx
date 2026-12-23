@@ -52,14 +52,29 @@ export function InvitationStudio() {
           </div>
         </div>
 
+        <div className={styles.quick} aria-label="Your details">
+          <p>See every design with <b>your</b> names</p>
+          <div className={styles.quickFields}>
+            <input className="input" aria-label="Bride's name" placeholder="Bride" value={details.bride} onChange={(e) => setDetails({ ...details, bride: e.target.value })} />
+            <span aria-hidden>&amp;</span>
+            <input className="input" aria-label="Groom's name" placeholder="Groom" value={details.groom} onChange={(e) => setDetails({ ...details, groom: e.target.value })} />
+            <input className="input" type="date" aria-label="Wedding date" value={details.date} onChange={(e) => setDetails({ ...details, date: e.target.value })} />
+          </div>
+        </div>
+
         <div className={styles.gallery}>
           {shown.map((t) => (
             <button key={t.id} type="button" className={styles.tpl} data-reveal onClick={() => setEditing(t)} aria-label={`Customise ${t.name}`}>
               <div className={styles.thumb}>
                 <CardCanvas template={t} details={details} lazy />
               </div>
-              <b>{t.name}</b>
-              <small>{CATEGORIES[t.category]}</small>
+              <span className={styles.tplInfo}>
+                <span>
+                  <b>{t.name}</b>
+                  <small>{CATEGORIES[t.category]}</small>
+                </span>
+                <span className={styles.price}>₹{siteConfig.prices.invitation}</span>
+              </span>
             </button>
           ))}
         </div>

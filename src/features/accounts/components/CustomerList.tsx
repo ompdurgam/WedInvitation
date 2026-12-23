@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import styles from "./accounts.module.css";
 import { CustomerActions } from "./CustomerActions";
@@ -43,7 +44,7 @@ export function CustomerList({ customers }: { customers: CustomerRow[] }) {
           {shown.map((c) => (
             <li key={c.id} className={styles.row}>
               <div className={styles.rowTop}>
-                <b>{c.name ?? c.username}</b>
+                <Link href={`/admin/customers/${c.id}`} className={styles.nameLink}><b>{c.name ?? c.username}</b></Link>
                 <span className={`${styles.status} ${c.isActive ? styles.on : styles.off}`}>{c.isActive ? "Active" : "Off"}</span>
               </div>
               <div className={styles.meta}>
@@ -52,6 +53,9 @@ export function CustomerList({ customers }: { customers: CustomerRow[] }) {
                 <span>{c.sites} {c.sites === 1 ? "site" : "sites"}</span>
                 <span>Last sign-in: {when(c.lastLoginAt)}</span>
                 {c.mustChangePassword && <span>Hasn&apos;t changed password yet</span>}
+              </div>
+              <div className={styles.rowActions}>
+                <Link className="btn btn-primary btn-sm" href={`/admin/customers/${c.id}`}>Edit details &amp; pages</Link>
               </div>
               <CustomerActions id={c.id} isActive={c.isActive} name={c.name ?? c.username} />
             </li>

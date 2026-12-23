@@ -7,7 +7,8 @@ import { Petals } from "@/components/motion";
 import { mediaFor } from "../designs/media";
 import { designSlug } from "../designs/registry";
 import type { ColorVariant, DesignSpec } from "../designs/types";
-import { invite, mapsUrl, qrUrl } from "../lib/invite";
+import { dateLabel, dateWithOffset, defaultInviteData, initials, mapsUrl, qrUrl } from "../lib/invite";
+import type { InviteData, InviteSection } from "../lib/types";
 import { ArtCorner, ArtDivider } from "../illustrations/motifs";
 import { Icon, Sprig } from "./icons";
 import { BlurText, Carousel, Countdown, Envelope, Reveal, useChime } from "./parts";
@@ -22,23 +23,30 @@ type Props = {
   startOpen?: boolean;
   /** render inside a preview frame: no envelope, no floating controls, no animations */
   embed?: boolean;
+  /** the couple's content; the sample couple when omitted (demos) */
+  data?: InviteData;
+  /** show the colour switcher that links between demo pages */
+  demo?: boolean;
 };
+
+const SAMPLE = defaultInviteData();
 
 function Title({ children }: { children: string }) {
   return <Reveal><h2 className="title">{children}</h2></Reveal>;
 }
 
 /** One invitation, rendered in any design + colour. Looks come from CSS scoped by data-design. */
-export function InvitationRenderer({ design, color, startOpen = false, embed = false }: Props) {
+export function InvitationRenderer({ design, color, startOpen = false, embed = false, data = SAMPLE, demo = false }: Props) {
   const [copied, setCopied] = useState(false);
   // Entrance animations wait until the envelope has been opened.
   const [opened, setOpened] = useState(startOpen || embed);
   const chime = useChime();
-  const { couple, gift } = invite;
+  const couple = { one: data.one || "Partner", two: data.two || "Partner" };
   const media = mediaFor(design.id);
+  const show = (k: InviteSection) => !data.hidden.includes(k);
 
   const copyUpi = async () => {
-    await navigator.clipboard.writeText(gift.upi);
+    await navigator.clipboard.writeText(data.upi);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -66,7 +74,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
       </svg>
 
       {!startOpen && !embed && (
-        <Envelope names={[couple.one, couple.two]} initials={couple.initials} onOpen={() => { setOpened(true); chime.start(); }} />
+        <Envelope names={[couple.one, couple.two]} initials={initials(couple.one, couple.two)} onOpen={() => { setOpened(true); chime.start(); }} />
       )}
 
       <button type="button" className="music" aria-label={chime.playing ? "Pause music" : "Play music"} onClick={chime.toggle}>
@@ -76,13 +84,13 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
       <main className="inv-col">
         <div className="cover">
           <Image
-            src={invite.cover || media.cover.src}
+            src={data.cover || media.cover.src}
             alt={`${couple.one} and ${couple.two}`}
             fill
             preload={!embed}
             loading={embed ? "lazy" : "eager"}
             sizes="(max-width: 448px) 100vw, 448px"
-            style={{ objectFit: "cover", objectPosition: invite.cover ? "center" : media.cover.focus }}
+            style={{ objectFit: "cover", objectPosition: data.cover ? "center" : media.cover.focus }}
           />
           <div className="cover-fade" />
           {!embed && <Petals count={10} />}
@@ -95,17 +103,17 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
         <Reveal>
           <div className="rings"><Icon.rings /></div>
           <p className="marry">We are getting married!</p>
-          <p className="date">{invite.dateLabel}</p>
+          <p className="date">{dateLabel(data.date)}</p>
         </Reveal>
 
-        <div className="quote-wrap"><ArtDivider motif={media.motif} /><Reveal><p className="quote">{invite.quotes[0]}</p></Reveal></div>
+        <div className="quote-wrap"><ArtDivider motif={media.motif} /><Reveal><p className="quote">{data.quote1}</p></Reveal></div>
 
-        {invite.places.map((p, idx) => (
-          <section className="block" key={p.title}>
+        {data.places.map((p, idx) => (
+          <section className="block" key={p.id}>
             <Title>{p.title}</Title>
             <div className={`panel ${idx ? "panel--alt" : ""}`}>
               <BlurText className="accent" text={p.name} />
-              <Reveal className="lines">{p.lines.map((l) => <p key={l}>{l}</p>)}</Reveal>
+              <Reveal className="lines">{p.address.split("\n").map((l, i) => <p key={i}>{l}</p>)}</Reveal>
               <BlurText className="accent" text={p.time} />
               <a className="map-btn" href={mapsUrl(p.maps)} target="_blank" rel="noopener noreferrer">
                 <Icon.pin />
@@ -116,23 +124,23 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
           </section>
         ))}
 
-        <section className="block">
+        {show("dress") && <section className="block">
           <Title>Dress code</Title>
           <Reveal className="panel">
             <div className="icon-sm"><Icon.dress /></div>
-            <p className="accent" style={{ marginTop: 8 }}>{invite.dressCode.title}</p>
-            <p className="lines">{invite.dressCode.text}</p>
+            <p className="accent" style={{ marginTop: 8 }}>{data.dressTitle}</p>
+            <p className="lines">{data.dressText}</p>
           </Reveal>
           <Sprig className="sprig left" />
-        </section>
+        </section>}
 
-        <section className="block">
+        {show("shuttle") && data.shuttle.length > 0 && <section className="block">
           <Title>Shuttle</Title>
           <Reveal>
-            <p className="lines">{invite.shuttle.intro}</p>
+            <p className="lines">{data.shuttleIntro}</p>
             <Carousel>
-              {invite.shuttle.stops.map((s) => (
-                <div key={s.label}>
+              {data.shuttle.map((s) => (
+                <div key={s.id}>
                   <Icon.bus />
                   <h4>{s.label}</h4>
                   <p>{s.route}</p>
@@ -142,15 +150,15 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
               ))}
             </Carousel>
           </Reveal>
-        </section>
+        </section>}
 
-        <section className="block">
+        {show("stays") && data.hotels.length > 0 && <section className="block">
           <Title>Stay</Title>
           <Reveal>
-            <p className="lines">{invite.stays.intro}</p>
+            <p className="lines">{data.staysIntro}</p>
             <Carousel>
-              {invite.stays.hotels.map((h) => (
-                <div key={h.name}>
+              {data.hotels.map((h) => (
+                <div key={h.id}>
                   <Icon.hotel />
                   <h4>{h.name}</h4>
                   <p>{h.phone}</p>
@@ -159,24 +167,24 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
               ))}
             </Carousel>
           </Reveal>
-        </section>
+        </section>}
 
-        <div className="quote-wrap"><ArtDivider motif={media.motif} /><Reveal><p className="quote">{invite.quotes[1]}</p></Reveal></div>
+        <div className="quote-wrap"><ArtDivider motif={media.motif} /><Reveal><p className="quote">{data.quote2}</p></Reveal></div>
 
-        <section className="block">
+        {show("rsvp") && <section className="block">
           <Title>Attendance</Title>
           <Reveal className="panel">
-            <RsvpForm couple={`${couple.one} & ${couple.two}`} whatsapp={invite.whatsapp} />
+            <RsvpForm couple={`${couple.one} & ${couple.two}`} whatsapp={data.whatsapp} />
           </Reveal>
-        </section>
+        </section>}
 
-        <section className="block">
+        {show("itinerary") && data.itinerary.length > 0 && <section className="block">
           <Title>Itinerary</Title>
           <Reveal className="itinerary">
-            {invite.itinerary.map((it) => {
+            {data.itinerary.map((it) => {
               const I = Icon[it.icon];
               return (
-                <div className="it" key={it.time}>
+                <div className="it" key={it.id}>
                   <I />
                   <b>{it.time}</b>
                   <span>{it.label}</span>
@@ -184,57 +192,57 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
               );
             })}
           </Reveal>
-        </section>
+        </section>}
 
-        <section className="block">
+        {show("memories") && data.memories.length > 0 && <section className="block">
           <Title>Our memories</Title>
           <Reveal className="memories">
-            {invite.memories.map((m, i) => {
+            {data.memories.map((m, i) => {
               const src = m.src || media.memories[i];
               return (
-                <figure key={m.caption}>
+                <figure key={m.id}>
                   {src && <Image src={src} alt={`Memory from ${m.caption}`} fill sizes="(max-width: 448px) 100vw, 448px" style={{ objectFit: "cover" }} />}
                   <figcaption className={src ? "on-photo" : undefined}>{m.caption}</figcaption>
                 </figure>
               );
             })}
           </Reveal>
-        </section>
+        </section>}
 
-        <section className="block">
+        {show("gift") && <section className="block">
           <Title>Gift</Title>
           <Reveal className="panel panel--alt">
             <div className="icon-sm"><Icon.gift /></div>
-            <p className="lines">{gift.text}</p>
+            <p className="lines">{data.giftText}</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- external QR image */}
-            <img className="qr" alt="UPI QR code" src={qrUrl(`upi://pay?pa=${gift.upi}&pn=${couple.one} ${couple.two}`)} />
-            <button type="button" className="copy" onClick={copyUpi}>{copied ? "Copied ✓" : `UPI: ${gift.upi}`}</button>
+            <img className="qr" alt="UPI QR code" src={qrUrl(`upi://pay?pa=${data.upi}&pn=${couple.one} ${couple.two}`)} />
+            <button type="button" className="copy" onClick={copyUpi}>{copied ? "Copied ✓" : `UPI: ${data.upi}`}</button>
             <div className="account">
-              <span>Account holder: <b>{gift.holder}</b></span>
-              <span>A/C: {gift.account}</span>
+              <span>Account holder: <b>{data.holder}</b></span>
+              <span>A/C: {data.account}</span>
             </div>
           </Reveal>
-        </section>
+        </section>}
 
-        <section className="block">
+        {show("album") && data.albumUrl && <section className="block">
           <Title>Photo album</Title>
           <Reveal>
             <p className="accent">Help us capture every moment!</p>
             <div className="icon-sm" style={{ marginTop: 12 }}><Icon.camera /></div>
             <p className="lines">Scan the QR code or tap it to upload your photos to our shared album.</p>
-            <a href={invite.album.url} target="_blank" rel="noopener noreferrer" aria-label="Open the shared album">
+            <a href={data.albumUrl} target="_blank" rel="noopener noreferrer" aria-label="Open the shared album">
               {/* eslint-disable-next-line @next/next/no-img-element -- external QR image */}
-              <img className="qr" alt="Album QR code" src={qrUrl(invite.album.url)} />
+              <img className="qr" alt="Album QR code" src={qrUrl(data.albumUrl)} />
             </a>
-            <p className="code">Album code: <b>{invite.album.code}</b></p>
+            {data.albumCode && <p className="code">Album code: <b>{data.albumCode}</b></p>}
           </Reveal>
-        </section>
+        </section>}
 
         <section className="see-you">
           <ArtCorner motif={media.motif} className="tl" />
           <ArtCorner motif={media.motif} className="tr" />
           <Title>See you in…</Title>
-          <Countdown target={invite.date} />
+          <Countdown target={dateWithOffset(data.date)} />
           <p className="heart">♥</p>
           {!embed && (
             <button type="button" className="inv-btn share-btn" onClick={share}>Share this invitation ↗</button>
@@ -242,7 +250,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
         </section>
       </main>
 
-      <nav className="color-pick" aria-label="Colours">
+      {demo && <nav className="color-pick" aria-label="Colours">
         {design.colors.map((c) => (
           <Link
             key={c.id}
@@ -256,7 +264,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
           />
         ))}
         <Link className="back" href="/digital-invitations">All designs</Link>
-      </nav>
+      </nav>}
     </div>
   );
 }

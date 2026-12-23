@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
-import { homeFor, requireUser } from "./dal";
+import { getCurrentUser, homeFor, requireUser } from "./dal";
 import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from "./password";
 import { clearFailures, isLimited, recordFailure } from "./rate-limit";
 import { createSession, destroyAllSessions, destroySession } from "./session";
@@ -41,6 +41,10 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     return { error: WRONG, username };
   }
   if (!user.isActive) return { error: "This account is turned off. Please contact us.", username };
+  // the admin sign-in page only lets admins in
+  if (form.get("scope") === "admin" && user.role !== "admin") {
+    return { error: "This sign-in is for admins. Customers sign in at /login.", username };
+  }
 
   keys.forEach(clearFailures);
   await createSession(user.id);
@@ -49,8 +53,9 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 }
 
 export async function logout() {
+  const me = await getCurrentUser();
   await destroySession();
-  redirect("/login");
+  redirect(me?.role === "admin" ? "/admin/login" : "/login");
 }
 
 export type PasswordState = { error?: string; ok?: boolean } | undefined;
@@ -75,5 +80,8 @@ export async function changePassword(_prev: PasswordState, form: FormData): Prom
   // sign out other devices, keep this one signed in
   await destroyAllSessions(me.id);
   await createSession(me.id);
+  // the verify step sends the user on to where they were going
+  const to = safeNext(form.get("redirectTo"));
+  if (to) redirect(to);
   return { ok: true };
 }

@@ -7,7 +7,7 @@ Wedding tools built with **Next.js 16 (App Router)**, **React 19** and **TypeScr
 | `/` | Home page linking to the studios |
 | `/websites/create` | Wedding website builder: 5-step wizard, live phone/desktop preview, 3 themes |
 | `/w/[slug]` | Public sample wedding sites (`sample-classic`, `sample-royal`, `sample-botanical`) |
-| `/invitations` | Invitation card maker: 30 designs, 5 filters, 8 languages, 1080×1920 PNG and printable PDF |
+| `/invitations` | Invitation card maker: 51 designs (21 by faith: Hindu, Muslim, Sikh, Christian, Jain, Buddhist, Parsi; 30 by style), 6 layouts, 8 languages, 1080×1920 PNG and printable PDF |
 | `/digital-invitations` | Catalogue of 15 digital-invitation designs with live phone previews and colour switching |
 | `/demo/[design]-[colour]` | A full digital invitation, e.g. `/demo/aquarelle`, `/demo/royal-emerald`. `?open` skips the envelope, `?embed` hides controls |
 
@@ -84,7 +84,7 @@ All artwork is drawn in code (canvas and SVG). For real photos, put them in `pub
 
 - **Brand, prices and contact details:** `src/config/site.ts`
 - **Watercolour invitation content** (names, date, venues, photos, UPI): `src/features/digital-invite/lib/invite.ts`. Put photos in `public/photos/` and reference them as `/photos/name.jpg`.
-- **Invitation designs:** add entries to `src/features/invitation-cards/lib/templates.ts`. Motifs are drawn in `drawCard.ts`.
+- **Invitation designs:** add a row to `src/features/invitation-cards/lib/templates.ts` (layout, illustration, name style, palette). Layouts are in `lib/card/layouts.ts`, illustrations and faith emblems in `lib/card/motifs.ts`, wording in `lib/card/text.ts`, and each faith's blessing and ceremony line in `lib/faiths.ts`.
 - **Website themes:** `src/features/website-builder/lib/themes.ts`
 
 ## Not yet implemented
@@ -178,10 +178,11 @@ For production, create a hosted PostgreSQL (Supabase or Neon, Mumbai region), se
 
 There is no self sign-up and no OTP. The admin creates each customer's login and sends it on WhatsApp.
 
-1. **Admin:** sign in at `/login` → **/admin** → *New customer*. Leave User ID or password empty to have them suggested/generated.
+1. **Admin:** sign in at **`/admin/login`** (team sign-in; customers are turned away there) → **/admin** → *New customer*. Leave User ID or password empty to have them suggested/generated.
 2. The login details are shown **once**, with *Copy message* and *Send on WhatsApp*.
-3. **Customer:** signs in at `/login` → **/dashboard**, is asked to set their own password, and sees their websites.
-4. **Forgot password:** the admin presses *Reset password* on the customer; a new one is shown once and all their devices are signed out. *Turn off* blocks an account without deleting it.
+3. **Customer:** signs in at `/login` → **verify** (`/studio/verify`: replaces the password you sent with their own) → **/studio**.
+4. **Edit a customer:** *Edit details & pages* opens `/admin/customers/<id>`: change name, User ID, WhatsApp number and email; open and edit their website or invitation in the same editors they use (the back arrow returns to the customer); create a website or invitation for them; reset the password, turn the account off, or delete it (type the User ID to confirm; this also deletes their pages and RSVPs).
+5. **Forgot password:** the admin presses *Reset password* on the customer; a new one is shown once and all their devices are signed out. *Turn off* blocks an account without deleting it.
 
 Lost the admin password? `npm run admin:create -- --username admin --reset`.
 
@@ -189,6 +190,25 @@ Lost the admin password? `npm run admin:create -- --username admin --reset`.
 
 - Passwords are hashed with scrypt (Node's built-in crypto); plain passwords are never stored.
 - A sign-in creates a random session token in an `httpOnly` cookie; the database keeps only its SHA-256 hash, so a leaked database can't be used to sign in.
-- `src/proxy.ts` sends signed-out visitors of `/admin` and `/dashboard` to `/login`. The real check is in every page and server action (`requireAdmin()` / `requireUser()` in `dal.ts`), so a customer can never call an admin action.
+- `src/proxy.ts` sends signed-out visitors of `/admin` and `/studio` to `/login`. The real check is in every page and server action (`requireAdmin()` / `requireVerifiedUser()` in `dal.ts`; both send anyone who hasn't verified yet to `/studio/verify`), so a customer can never call an admin action.
 - 5 wrong passwords lock that User ID (and that network) out for 15 minutes. The counter lives in memory, so it resets on restart and isn't shared between servers; move it to Redis or the database before running several servers.
 - Changing or resetting a password signs out every other device.
+
+## Studio (editing and publishing)
+
+**Studio → sign in → verify → edit.** The *Sign in* button in the site header opens `/studio`.
+
+| Page | What it does |
+|---|---|
+| `/studio` | The couple's wedding websites and digital invitations, with *Create* buttons. New ones start from sample content with the couple's names from their account ("Meera & Arjun"). |
+| `/studio/website/<id>` | The website builder. Every change saves about a second after typing stops ("Editing… → Saved"); leaving with unsaved changes asks first. |
+| `/studio/invitation/<id>` | Digital-invitation editor: design and colour, couple and date, venues, dress code and travel, day plan and photos, RSVP and gift, sections. The phone preview is the real invitation running in an iframe. |
+| `/studio/account` | Change password. |
+| `/website/meerawedsarjun14022027` | The couple's published **website**. The name part is always first name + "weds" + first name + wedding date (DDMMYYYY). |
+| `/invitation/meerawedsarjun14022027` | The couple's published **digital invitation** (same name part). |
+
+*Publish* shows the address (made from the names and date; another couple with the same names and date gets `-2`), and then offers Copy link and Share (WhatsApp or the phone's share sheet). *Take offline* hides it again and keeps the content. A live page keeps its address when names or the date are edited; the publish dialog offers to move it (old link stops working). Sample sites stay at `/w/sample-…`. Addresses are unique per kind (migration `0002`), so a couple's website and invitation share one. Published pages stay online for 12 months (`sites.expires_at`). Payment is not checked: anyone with a login can publish.
+
+Code: `src/features/studio/` (actions: create, autosave, publish; `lib/access.ts`: owner, member or admin may edit, everyone else gets a 404). Both editors use `StepEditor` from the website-builder feature, so they share the step bar, sticky phone buttons and preview sheet. The invitation's editable fields are `InviteData` in `src/features/digital-invite/lib/types.ts`, stored in `sites.content` (no migration needed for new fields; missing ones are filled from the defaults when loading).
+
+**Photos** are saved inside the page content for now (resized on the phone first). Each save may be up to 8 MB (`experimental.serverActions.bodySizeLimit`). Move photos to object storage (the `photos` table is ready) before real traffic.

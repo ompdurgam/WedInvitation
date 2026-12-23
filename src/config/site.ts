@@ -15,7 +15,6 @@ export const siteConfig = {
 export type NavLink = { label: string; href: string };
 
 export const navGroups: { title: string; links: NavLink[] }[] = [
-  { title: "Plan", links: [{ label: "Shop", href: "#" }, { label: "Planner Kit", href: "#" }] },
   {
     title: "Studios",
     links: [

@@ -13,7 +13,7 @@ type TextProps = {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
-  type?: "text" | "date" | "time" | "tel" | "url";
+  type?: "text" | "date" | "time" | "datetime-local" | "tel" | "url" | "email";
   rows?: number;
   hint?: string;
 };

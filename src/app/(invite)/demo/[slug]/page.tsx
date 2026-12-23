@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const found = resolveSlug(slug);
   return {
-    title: { absolute: `${invite.couple.one} & ${invite.couple.two} · ${found?.design.name ?? "Invitation"} demo` },
+    title: { absolute: `${invite.one} & ${invite.two} · ${found?.design.name ?? "Invitation"} demo` },
     robots: { index: false, follow: false },
   };
 }
@@ -30,6 +30,7 @@ export default async function DemoPage({ params, searchParams }: { params: Promi
       color={found.color}
       startOpen={sp.open !== undefined}
       embed={sp.embed !== undefined}
+      demo
     />
   );
 }

@@ -38,7 +38,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 });
 
 /** Where each role lands after logging in. */
-export const homeFor = (role: CurrentUser["role"]) => (role === "admin" ? "/admin" : "/dashboard");
+export const homeFor = (role: CurrentUser["role"]) => (role === "admin" ? "/admin" : "/studio");
 
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
@@ -47,7 +47,16 @@ export async function requireUser(): Promise<CurrentUser> {
 }
 
 export async function requireAdmin(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/admin/login");
+  if (user.role !== "admin") redirect("/studio");
+  if (user.mustChangePassword) redirect("/studio/verify");
+  return user;
+}
+
+/** Signed in AND has set their own password (the verify step). Use for every studio page. */
+export async function requireVerifiedUser(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (user.role !== "admin") redirect("/dashboard");
+  if (user.mustChangePassword) redirect("/studio/verify");
   return user;
 }

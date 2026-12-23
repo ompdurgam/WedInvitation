@@ -1,0 +1,63 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { WebsiteBuilder, type SiteData } from "@/features/website-builder";
+import { coupleSlug, publicPath } from "../lib/slug";
+import { EditorBar } from "./EditorBar";
+import { PublishDialog } from "./PublishDialog";
+import { useAutosave } from "./useAutosave";
+import styles from "./studio.module.css";
+
+export type EditorSite<T> = {
+  id: string;
+  slug: string;
+  live: boolean;
+  content: T;
+  /** where the back arrow goes (an admin editing a customer's page returns to that customer) */
+  back?: { href: string; label: string };
+};
+
+/** The website builder, saving to the couple's account as they type. */
+export function WebsiteEditor({ site }: { site: EditorSite<SiteData> }) {
+  const [data, setData] = useState(site.content);
+  const [pub, setPub] = useState({ slug: site.slug, live: site.live });
+  const [open, setOpen] = useState(false);
+  const save = useAutosave(site.id, data);
+  const openPublish = async () => { await save.flush(); setOpen(true); };
+  const onChange = useCallback((n: { slug: string; live: boolean }) => setPub(n), []);
+
+  return (
+    <div className={styles.editorPage}>
+      <EditorBar
+        title={`${data.p1} & ${data.p2}`}
+        status={save.status}
+        error={save.error}
+        onRetry={save.retry}
+        live={pub.live ? publicPath("website", pub.slug) : null}
+        onPublish={openPublish}
+        back={site.back}
+      />
+      <div className={styles.editorWrap}>
+        <WebsiteBuilder
+          data={data}
+          onChange={setData}
+          onPublish={openPublish}
+          publishLabel={pub.live ? "Share your website →" : "Publish your website →"}
+          publishNote={null}
+        />
+      </div>
+      {open && (
+        <PublishDialog
+          siteId={site.id}
+          kind="website"
+          slug={pub.slug}
+          live={pub.live}
+          suggested={coupleSlug(data.p1, data.p2, data.date)}
+          shareText={`${data.p1} & ${data.p2} are getting married! Our wedding website:`}
+          onClose={() => setOpen(false)}
+          onChange={onChange}
+        />
+      )}
+    </div>
+  );
+}

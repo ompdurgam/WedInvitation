@@ -3,7 +3,7 @@
  *
  * Design:
  *  - What the couple edits in the builder is flexible, so it lives in one JSONB column
- *    (`sites.content`), typed as the builder's `SiteData`. New builder fields need no migration.
+ *    (`sites.content`), typed as the builder's `SiteData` or the invitation's `InviteData`. New builder fields need no migration.
  *  - What guests and payments create is structured and queried (headcounts, meal totals, money),
  *    so it gets real tables with foreign keys and checks.
  *  - Photos are files in object storage; the database only stores where they are.
@@ -15,6 +15,7 @@ import {
   boolean,
   check,
   index,
+  uniqueIndex,
   integer,
   jsonb,
   pgEnum,
@@ -24,6 +25,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { InviteData } from "@/features/digital-invite";
 import type { SiteData } from "@/features/website-builder";
 
 const createdAt = () => timestamp({ withTimezone: true }).defaultNow().notNull();
@@ -89,12 +91,13 @@ export const sites = pgTable(
   "sites",
   {
     id: uuid().primaryKey().defaultRandom(),
-    /** public address: /w/<slug> */
-    slug: text().notNull().unique(),
+    /** public address: /<slug> for the website, /<slug>/invite for the invitation,
+     *  e.g. "meerawedsarjun14022027". A couple's website and invitation share it. */
+    slug: text().notNull(),
     kind: siteKind().notNull().default("website"),
     status: siteStatus().notNull().default("draft"),
     /** everything the couple edits in the builder */
-    content: jsonb().$type<SiteData>().notNull(),
+    content: jsonb().$type<SiteData | InviteData>().notNull(), // SiteData for websites, InviteData for digital invites
     ownerId: uuid()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -107,6 +110,7 @@ export const sites = pgTable(
   },
   (t) => [
     index("sites_owner_idx").on(t.ownerId),
+    uniqueIndex("sites_kind_slug_unique").on(t.kind, t.slug),
     check("sites_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
   ],
 );

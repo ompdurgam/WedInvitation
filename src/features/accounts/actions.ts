@@ -4,6 +4,7 @@
 // because server actions are reachable like public endpoints.
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { generatePassword, hashPassword, passwordProblem, suggestUsername, USERNAME_PATTERN } from "@/lib/auth/password";
@@ -67,7 +68,7 @@ export async function createCustomer(_prev: CreateState, form: FormData): Promis
     throw e;
   }
 
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return { credentials: { name: fields.name, username, password, phone } };
 }
 
@@ -81,7 +82,7 @@ export async function resetPassword(userId: string, _prev: ResetState, _form: Fo
     .where(eq(schema.users.id, userId))
     .limit(1);
   if (!user) return { error: "Account not found." };
-  if (user.role === "admin") return { error: "Admin passwords are changed from the admin's own dashboard." };
+  if (user.role === "admin") return { error: "Admins change their own password under Account (/studio/account)." };
 
   const password = generatePassword();
   await db
@@ -89,7 +90,7 @@ export async function resetPassword(userId: string, _prev: ResetState, _form: Fo
     .set({ passwordHash: await hashPassword(password), mustChangePassword: true })
     .where(eq(schema.users.id, userId));
   await destroyAllSessions(userId); // old password's sessions end now
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return { credentials: { name: user.name, username: user.username, password, phone: user.phone } };
 }
 
@@ -98,5 +99,52 @@ export async function setActive(userId: string, active: boolean) {
   if (userId === me.id) return; // never lock yourself out
   await db.update(schema.users).set({ isActive: active }).where(eq(schema.users.id, userId));
   if (!active) await destroyAllSessions(userId);
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
+}
+
+export type UpdateState = { error?: string; ok?: boolean } | undefined;
+
+/** Edit a customer's name, User ID, WhatsApp number and email. */
+export async function updateCustomer(userId: string, _prev: UpdateState, form: FormData): Promise<UpdateState> {
+  await requireAdmin();
+  const name = String(form.get("name") ?? "").trim();
+  const username = String(form.get("username") ?? "").trim().toLowerCase();
+  const phoneRaw = String(form.get("phone") ?? "").trim();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+
+  if (!name) return { error: "Enter the customer's name." };
+  if (!USERNAME_PATTERN.test(username)) return { error: "User ID: 3–32 characters, lowercase letters, numbers, dot, dash or underscore." };
+  let phone: string | null = null;
+  if (phoneRaw) {
+    phone = normalisePhone(phoneRaw);
+    if (!phone) return { error: "That phone number doesn't look right. Use a 10-digit mobile number." };
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "That email address doesn't look right." };
+
+  const [user] = await db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+  if (!user || user.role !== "customer") return { error: "Customer not found." };
+
+  try {
+    await db
+      .update(schema.users)
+      .set({ name, username, phone, email: email || null, updatedAt: new Date() })
+      .where(eq(schema.users.id, userId));
+  } catch (e) {
+    if (isUniqueViolation(e, "username")) return { error: `The User ID "${username}" is taken.` };
+    if (isUniqueViolation(e, "phone")) return { error: "Another account already uses this phone number." };
+    if (isUniqueViolation(e, "email")) return { error: "Another account already uses this email." };
+    throw e;
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+/** Delete a customer and everything they made (websites, invitations, RSVPs). */
+export async function deleteCustomer(userId: string) {
+  await requireAdmin();
+  const [user] = await db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+  if (!user || user.role !== "customer") return;
+  await db.delete(schema.users).where(eq(schema.users.id, userId));
+  revalidatePath("/admin", "layout");
+  redirect("/admin");
 }

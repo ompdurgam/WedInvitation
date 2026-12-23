@@ -1,0 +1,78 @@
+/* Studio: home, editors, publish dialog. Phones first. */
+
+/* ---------- home ---------- */
+.kinds { display: grid; gap: 1.25rem }
+@media (min-width: 860px) { .kinds { grid-template-columns: 1fr 1fr; align-items: start } }
+.kind { padding: 1.25rem; border-radius: 1.25rem; border: 1px solid var(--hairline); background: linear-gradient(180deg, #fffdf9, #fbf8f2); box-shadow: var(--shadow) }
+.kind h2 { margin: 0; font-size: 1.6rem }
+.muted { margin: .3rem 0 0; color: var(--muted); font-size: .92rem }
+.sites { display: grid; gap: .75rem; margin: 1rem 0 0; padding: 0; list-style: none }
+.site { padding: 1rem; border-radius: 1rem; border: 1px solid var(--hairline); background: #fff }
+.siteTop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px }
+.siteTop b { font-family: var(--serif); font-size: 1.3rem }
+.siteMeta { margin: 4px 0 0; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere }
+.siteActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .75rem }
+.badge { flex: none; padding: 2px 10px; border-radius: 999px; background: #f1f1f1; color: #666; font-size: .75rem; font-weight: 600 }
+.live { background: #eaf6ec; color: #1f6a35 }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink) }
+.create { width: 100%; margin-top: 1rem }
+
+/* ---------- editor page ---------- */
+.editorPage { min-height: 100svh; background: var(--bg) }
+.editorWrap { max-width: 80rem; margin: 0 auto; padding: 1rem 1rem 5rem }
+.bar {
+  position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) 1rem 8px; background: rgba(253, 251, 247, .95);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline);
+}
+.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap }
+.back span { display: none }
+@media (min-width: 640px) { .back span { display: inline } }
+.barTitle { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25 }
+.barTitle b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-size: 1.15rem }
+.save { font-size: .75rem; color: var(--muted) }
+.save.saved::before { content: "✓ "; color: #1f6a35 }
+.save.saving, .save.unsaved { color: var(--accent-text) }
+.save.error { color: #9b1c1c; font-weight: 600 }
+.liveBtn { display: none }
+@media (min-width: 520px) { .liveBtn { display: inline-flex } }
+.saveError { position: sticky; top: 61px; z-index: 39; padding: 10px 1rem; background: #fdecec; color: #9b1c1c; font-size: .875rem; text-align: center }
+.saveError button { min-height: 32px; margin-left: 6px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer }
+
+/* ---------- invitation steps ---------- */
+.designs { display: grid; gap: 10px; margin-top: 12px }
+@media (min-width: 520px) { .designs { grid-template-columns: 1fr 1fr } }
+.designOpt { position: relative; padding: 12px; border-radius: 14px; border: 1px solid var(--hairline); background: #fff }
+.designOn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(197, 160, 89, .35) }
+.designName { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--ink) }
+.designName b { display: block; font-family: var(--serif); font-size: 1.2rem }
+.designName span { display: block; font-size: .8rem; color: var(--muted) }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+.dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); cursor: pointer; padding: 0 }
+.dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink) }
+.demoLink { position: absolute; top: 12px; right: 12px; font-size: .8rem; color: var(--accent-text) }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
+.add { width: 100%; margin-top: 12px }
+
+/* ---------- publish dialog ---------- */
+.dialog {
+  width: min(28rem, calc(100% - 2rem)); padding: 1.5rem 1.25rem 1.25rem; border: 0; border-radius: 1.25rem;
+  background: #fffdf9; color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .4);
+}
+.dialog::backdrop { background: rgba(27, 25, 24, .45); backdrop-filter: blur(2px) }
+.dialog h2 { margin: 0; font-size: 1.8rem }
+.close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; font-size: 1.1rem; cursor: pointer; color: var(--muted) }
+.slugRow { display: flex; align-items: center; gap: 6px }
+.slugRow span { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+.slugRow input { flex: 1; min-width: 0 }
+.error { margin: .75rem 0 0; padding: .6rem .9rem; border-radius: .75rem; background: #fdecec; color: #9b1c1c; font-size: .9rem }
+.shareBox { margin-top: 1.25rem; padding: 1rem; border-radius: 1rem; border: 1.5px dashed var(--accent); background: #fffaf0; text-align: center }
+.url { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; overflow-wrap: anywhere; color: var(--ink) }
+.shareBtns { display: flex; gap: 8px; margin-top: .75rem }
+.shareBtns > * { flex: 1 }
+.wa { background: #25d366; color: #fff; box-shadow: none }
+.textBtn { min-height: 44px; margin-top: .5rem; border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer }
+.address { margin: .35rem 0 0; padding: .8rem 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--hairline); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95rem; overflow-wrap: anywhere }
+.hint { margin: .5rem 0 0; font-size: .8rem; color: var(--muted) }
+.moveBox { margin-top: 1rem; padding: 1rem; border-radius: 1rem; background: rgba(197, 160, 89, .12); font-size: .9rem }
+.moveBox p { margin: 0 }

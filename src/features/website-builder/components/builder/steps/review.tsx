@@ -8,7 +8,9 @@ import styles from "../../WebsiteBuilder.module.css";
 import type { StepProps } from "../fields";
 
 /** Last step: summary, section switches and publish. */
-export function ReviewStep({ data, set, onPublish }: StepProps & { onPublish: () => void }) {
+type PublishProps = { onPublish: () => void; publishLabel?: string; publishNote?: string | null };
+
+export function ReviewStep({ data, set, onPublish, publishLabel, publishNote }: StepProps & PublishProps) {
   const toggle = (k: SectionKey) =>
     set({ hidden: data.hidden.includes(k) ? data.hidden.filter((x) => x !== k) : [...data.hidden, k] });
 
@@ -36,9 +38,11 @@ export function ReviewStep({ data, set, onPublish }: StepProps & { onPublish: ()
       </div>
 
       <button type="button" className="btn btn-primary" style={{ marginTop: 24, width: "100%" }} onClick={onPublish}>
-        Publish for ₹{siteConfig.prices.website} →
+        {publishLabel ?? `Publish for ₹${siteConfig.prices.website} →`}
       </button>
-      <p className="small center">Demo mode: payment isn&apos;t connected, so this downloads your site as an HTML file.</p>
+      {publishNote !== null && (
+        <p className="small center">{publishNote ?? "Demo mode: payment isn't connected, so this downloads your site as an HTML file."}</p>
+      )}
     </>
   );
 }

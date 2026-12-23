@@ -224,3 +224,9 @@ export function resolveSlug(slug: string): { design: DesignSpec; color: ColorVar
   }
   return null;
 }
+
+/** Design + colour by id, falling back to the first design/colour for unknown ids. */
+export function resolveDesign(designId: string, colorId?: string): { design: DesignSpec; color: ColorVariant } {
+  const design = DESIGNS.find((d) => d.id === designId) ?? DEFAULT_DESIGN;
+  return { design, color: design.colors.find((c) => c.id === colorId) ?? design.colors[0] };
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
 import { logout } from "@/lib/auth/actions";
 import type { CurrentUser } from "@/lib/auth/dal";
@@ -10,6 +11,11 @@ export function AccountHeader({ user }: { user: CurrentUser }) {
       <div className={styles.headerInner}>
         <Logo />
         <div className={styles.who}>
+          <nav className={styles.nav} aria-label="Account">
+            <Link href="/studio">Studio</Link>
+            {user.role === "admin" && <Link href="/admin">Customers</Link>}
+            <Link href="/studio/account">Account</Link>
+          </nav>
           <span className={styles.name}>{user.name ?? user.username}</span>
           {user.role === "admin" && <span className={styles.badge}>Admin</span>}
           <form action={logout}>

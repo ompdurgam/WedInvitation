@@ -27,6 +27,7 @@ export function SiteHeader() {
                 ))}
               </div>
             ))}
+            <Link className="btn btn-ghost btn-sm" href="/studio">Sign in</Link>
             <Link className="btn btn-primary btn-sm" href="/invitations#designs">Start designing</Link>
           </nav>
           <button

@@ -5,11 +5,12 @@ import { login } from "@/lib/auth/actions";
 import styles from "./accounts.module.css";
 import { PasswordInput } from "./PasswordInput";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, scope }: { next?: string; scope?: "admin" }) {
   const [state, action, pending] = useActionState(login, undefined);
   return (
     <form action={action} className={styles.stack} noValidate>
       {next && <input type="hidden" name="next" value={next} />}
+      {scope && <input type="hidden" name="scope" value={scope} />}
       <label className="field-label" htmlFor="username">User ID</label>
       <input
         id="username"
