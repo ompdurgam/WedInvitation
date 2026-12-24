@@ -159,7 +159,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                       <b>{device(x.userAgent)}</b>
                       <small>Signed in {ago(x.createdAt)}</small>
                     </div>
-                    <ActionButton action={adminRevokeSession.bind(null, x.id)} label="Sign out" />
+                    <ActionButton action={adminRevokeSession.bind(null, x.id)} label="Sign out" confirm={`Sign ${name} out on ${device(x.userAgent)}? They can sign in again with their password.`} />
                   </li>
                 ))}
               </ul>

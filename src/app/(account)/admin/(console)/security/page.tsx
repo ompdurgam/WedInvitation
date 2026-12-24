@@ -48,7 +48,7 @@ export default async function SecurityPage() {
                     {x.role === "customer" ? <Link href={`/admin/customers/${x.userId}`}>{x.name ?? x.username}</Link> : <b>{x.name ?? x.username} <Pill tone="info">Admin</Pill></b>}
                     <small>{device(x.userAgent)} · signed in {ago(x.createdAt)}</small>
                   </div>
-                  {x.userId !== me.id && <ActionButton action={adminRevokeSession.bind(null, x.id)} label="Sign out" />}
+                  {x.userId !== me.id && <ActionButton action={adminRevokeSession.bind(null, x.id)} label="Sign out" confirm={`Sign ${x.name ?? x.username} out on this device? They can sign in again with their password.`} />}
                 </li>
               ))}
             </ul>

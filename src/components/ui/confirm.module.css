@@ -1,0 +1,54 @@
+/* "Are you sure?" pop-up: a sheet from the bottom on phones, a centred card from 600px. */
+.dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.dialog::backdrop { background: rgba(30, 14, 20, .45); backdrop-filter: blur(2px) }
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 40px rgba(30, 14, 20, .18);
+  text-align: center;
+  animation: up .18s ease-out;
+}
+@media (min-width: 600px) {
+  .dialog { width: min(420px, calc(100% - 32px)); margin: auto }
+  .card { padding: 26px 24px 22px; border-radius: 20px; box-shadow: 0 24px 60px rgba(30, 14, 20, .25); animation-name: pop }
+}
+@keyframes up { from { transform: translateY(24px); opacity: 0 } }
+@keyframes pop { from { transform: scale(.96); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none } }
+
+.icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; border-radius: 50%; background: #fdf1dc; color: #8a5a00 }
+.iconDanger { background: #fde8e6; color: #9b1c1c }
+.icon svg { width: 24px; height: 24px }
+.title { margin: 0; font-family: var(--serif); font-size: 1.4rem; line-height: 1.2 }
+.body { max-width: 34ch; color: var(--muted); font-size: .92rem; line-height: 1.5 }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 14px }
+.cancel, .ok {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cancel { border: 1px solid var(--hairline); background: #fff; color: var(--ink) }
+.cancel:hover { border-color: var(--ink) }
+.ok { border: 1px solid var(--primary); background: var(--primary); color: #fff }
+.ok:hover { background: var(--primary-hover) }
+.okDanger { border-color: #b42318; background: #b42318 }
+.okDanger:hover { background: #912018 }
+.cancel:focus-visible, .ok:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
