@@ -9,7 +9,7 @@ import { navLinks, siteConfig } from "@/config/site";
 import { DESIGNS, mediaFor } from "@/features/digital-invite";
 import { discountLine, inr, priceLabel, salePrice, wasPrice, type Pricing, type ProductKey } from "@/features/pricing";
 import { getPricing } from "@/features/pricing/lib/store";
-import { HeroSample } from "@/features/website-builder";
+import { AutoScrollFrame } from "@/components/motion";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -147,7 +147,11 @@ export default async function HomePage() {
           </div>
 
           <div className={styles.heroArt}>
-            <HeroSample />
+            <AutoScrollFrame
+              src="/demo/aquarelle?frame"
+              title="A sample digital invitation, Peony design"
+              caption="A real invitation · it scrolls itself, or scroll it"
+            />
             <span className={`${styles.float} ${styles.f1}`}><b>⌖</b>Venue on the map</span>
             <span className={`${styles.float} ${styles.f2}`}><b>♥</b>Unlimited guests</span>
             <span className={`${styles.float} ${styles.f3}`}><b>◷</b>Save the date</span>
