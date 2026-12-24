@@ -117,7 +117,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
         </section>
       </div>
 
-      <div className={`${styles.cols} ${styles.cols3}`}>
+      <div className={styles.dashRow}>
         <section className={styles.panel} aria-labelledby="follow-h">
           <div className={styles.panelHead}>
             <div>
@@ -143,53 +143,43 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
             </ul>
           )}
         </section>
-
-        <section className={styles.panel} aria-labelledby="exp-h">
-          <div className={styles.panelHead}>
-            <div>
-              <h2 id="exp-h">Going offline soon</h2>
-              <p className={styles.sub}>Live pages ending in the next 30 days</p>
+        <div className={styles.stack}>
+          <section className={styles.panel} aria-labelledby="exp-h">
+            <div className={styles.panelHead}>
+              <div>
+                <h2 id="exp-h">Going offline soon</h2>
+                <p className={styles.sub}>Live pages ending in the next 30 days</p>
+              </div>
+              <Link href="/admin/sites?state=expiring&sort=expiry">See all</Link>
             </div>
-            <Link href="/admin/sites?state=expiring&sort=expiry">See all</Link>
-          </div>
-          {d.expiring.length === 0 ? (
-            <p className={styles.empty}>No live page runs out in the next 30 days.</p>
-          ) : (
-            <ul className={styles.list}>
-              {d.expiring.map((x) => (
-                <li key={x.id} className={`${styles.item} ${styles.clickRow}`}>
-                  <Avatar name={x.owner ?? x.username} />
-                  <div className={styles.itemMain}>
-                    <Link href={`/admin/customers/${x.ownerId}`} className={styles.rowLink}>{x.owner ?? x.username}</Link>
-                    <small>{KIND_LABEL[x.kind]} · ends in {daysUntil(x.expiresAt!)} days</small>
-                  </div>
-                  {waNumber(x.phone) ? <RemindButton siteId={x.id} remindedAt={x.remindedAt} /> : <span className={styles.noPhone}>No phone</span>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className={styles.panel} aria-labelledby="prod-h">
-          <div className={styles.panelHead}>
-            <div>
-              <h2 id="prod-h">Revenue by product</h2>
-              <p className={styles.sub}>{range.label}</p>
+            {d.expiring.length === 0 ? (
+              <p className={styles.empty}>No live page runs out in the next 30 days.</p>
+            ) : (
+              <ul className={styles.list}>
+                {d.expiring.map((x) => (
+                  <li key={x.id} className={`${styles.item} ${styles.clickRow}`}>
+                    <Avatar name={x.owner ?? x.username} />
+                    <div className={styles.itemMain}>
+                      <Link href={`/admin/customers/${x.ownerId}`} className={styles.rowLink}>{x.owner ?? x.username}</Link>
+                      <small>{KIND_LABEL[x.kind]} · ends in {daysUntil(x.expiresAt!)} days</small>
+                    </div>
+                    {waNumber(x.phone) ? <RemindButton siteId={x.id} remindedAt={x.remindedAt} /> : <span className={styles.noPhone}>No phone</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className={styles.panel} aria-labelledby="prod-h">
+            <div className={styles.panelHead}>
+              <div>
+                <h2 id="prod-h">Revenue by product</h2>
+                <p className={styles.sub}>{range.label}</p>
+              </div>
             </div>
-          </div>
-          <Breakdown rows={d.byProduct.map((r) => ({ label: PRODUCT_LABEL[r.product] ?? r.product, value: r.amount, text: `${rupees(r.amount)} · ${r.orders} ${r.orders === 1 ? "order" : "orders"}` }))} />
-          {d.money.manual > 0 && <p className={styles.note}>{d.money.manual} of these {d.money.manual === 1 ? "was" : "were"} cash or direct UPI that you recorded by hand.</p>}
-        </section>
-      </div>
-
-      <div className={`${styles.cols} ${styles.colsWide}`}>
-        <section className={styles.panel} aria-labelledby="act-h">
-          <div className={styles.panelHead}>
-            <h2 id="act-h">Latest activity</h2>
-            <Link href="/admin/activity">Full log</Link>
-          </div>
-          <Feed events={d.recent} />
-        </section>
+            <Breakdown rows={d.byProduct.map((r) => ({ label: PRODUCT_LABEL[r.product] ?? r.product, value: r.amount, text: `${rupees(r.amount)} · ${r.orders} ${r.orders === 1 ? "order" : "orders"}` }))} />
+            {d.money.manual > 0 && <p className={styles.note}>{d.money.manual} of these {d.money.manual === 1 ? "was" : "were"} cash or direct UPI that you recorded by hand.</p>}
+          </section>
+        </div>
         <section className={styles.panel} aria-labelledby="wed-h">
           <div className={styles.panelHead}>
             <div>
@@ -214,6 +204,16 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
               ))}
             </ul>
           )}
+        </section>
+      </div>
+
+      <div className={styles.feedWide}>
+        <section className={styles.panel} aria-labelledby="act-h">
+          <div className={styles.panelHead}>
+            <h2 id="act-h">Latest activity</h2>
+            <Link href="/admin/activity">Full log</Link>
+          </div>
+          <Feed events={d.recent} />
         </section>
       </div>
     </>

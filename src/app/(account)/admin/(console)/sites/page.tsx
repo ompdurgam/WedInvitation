@@ -5,6 +5,7 @@ import {
   ExportLink,
   Filters,
   KIND_LABEL,
+  MoreMenu,
   PageHead,
   Pager,
   Pill,
@@ -101,8 +102,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                 <th>Page</th>
                 <th>Customer</th>
                 <th>Status</th>
-                <th>Wedding</th>
-                <th>Online until</th>
+                <th>Dates</th>
                 <th className={styles.num}>Visitors</th>
                 <th>Edited</th>
                 <th><span className={styles.visuallyHidden}>Actions</span></th>
@@ -114,14 +114,16 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                   <td data-head>
                     <b>{KIND_LABEL[s.kind]}</b>
                     {s.design && <span className={styles.muted}> · {s.design}</span>}
-                    <div className={styles.mono}>{s.state === "draft" ? s.slug : publicPath(s.kind, s.slug)}</div>
+                    <div className={`${styles.mono} ${styles.addr}`} title={s.state === "draft" ? s.slug : publicPath(s.kind, s.slug)}>{s.state === "draft" ? s.slug : publicPath(s.kind, s.slug)}</div>
                   </td>
                   <td data-label="Customer"><Link href={`/admin/customers/${s.ownerId}`} className={styles.strong}>{s.owner ?? s.username}</Link></td>
-                  <td data-label="Status"><span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap", justifyContent: "flex-end" }}>{STATE_PILL[s.state]}{s.paidOrderId ? <Pill tone="good">Paid</Pill> : <Pill tone="warn">Not paid</Pill>}</span></td>
-                  <td data-label="Wedding">{day(s.weddingDate)}</td>
-                  <td data-label="Online until">{s.state === "draft" ? "—" : date(s.expiresAt)}</td>
+                  <td data-label="Status"><span className={styles.pills}>{STATE_PILL[s.state]}{s.paidOrderId ? <Pill tone="good">Paid</Pill> : <Pill tone="warn">Not paid</Pill>}</span></td>
+                  <td data-label="Wedding">
+                    {day(s.weddingDate)}
+                    {s.state !== "draft" && <div className={styles.muted}>online until {date(s.expiresAt)}</div>}
+                  </td>
                   <td data-label="Visitors" className={styles.num}>
-                    {s.state === "draft" ? "—" : (() => { const v = visits.get(s.id); return v?.visitors ? <>{num(v.visitors)}<span className={styles.muted}> · {num(v.visitors7)} this week</span></> : "0"; })()}
+                    {s.state === "draft" ? "—" : (() => { const v = visits.get(s.id); return v?.visitors ? <>{num(v.visitors)}<div className={styles.muted}>{num(v.visitors7)} this week</div></> : "0"; })()}
                   </td>
                   <td data-label="Edited">{ago(s.updatedAt)}</td>
                   <td data-actions>
@@ -129,10 +131,12 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                       {waNumber(s.phone) && remindLabel(s.state, s.expiresAt) && <RemindButton siteId={s.id} label={remindLabel(s.state, s.expiresAt)!} remindedAt={reminded.get(s.id)} />}
                       <Link className={`${styles.btnPlain} ${styles.btnSmall}`} href={`/studio/${s.kind === "website" ? "website" : "invitation"}/${s.id}`}>Edit</Link>
                       {s.state === "live" && <a className={`${styles.btnPlain} ${styles.btnSmall}`} href={publicPath(s.kind, s.slug)} target="_blank" rel="noopener noreferrer">View ↗</a>}
-                      {!s.paidOrderId && <ActionButton action={markSitePaid.bind(null, s.id)} label="Mark paid" confirm="Record that they paid you directly (cash or UPI)? This unlocks publishing." />}
-                      {s.state !== "draft" && <ActionButton action={adminExtend.bind(null, s.id)} label="+12 months" busy="Extending…" />}
-                      {s.state === "live" && <ActionButton action={adminUnpublish.bind(null, s.id)} label="Take offline" confirm="Take this page offline? Guests will no longer see it. The content is kept." />}
-                      <ActionButton action={adminDeleteSite.bind(null, s.id)} label="Delete" tone="danger" confirm="Delete this page for good? This can't be undone. Payment records are kept." />
+                      <MoreMenu>
+                        {!s.paidOrderId && <ActionButton menu action={markSitePaid.bind(null, s.id)} label="Mark paid (cash / UPI)" confirm="Record that they paid you directly (cash or UPI)? This unlocks publishing." />}
+                        {s.state !== "draft" && <ActionButton menu action={adminExtend.bind(null, s.id)} label="Add 12 months online" busy="Extending…" />}
+                        {s.state === "live" && <ActionButton menu action={adminUnpublish.bind(null, s.id)} label="Take offline" confirm="Take this page offline? Guests will no longer see it. The content is kept." />}
+                        <ActionButton menu action={adminDeleteSite.bind(null, s.id)} label="Delete page" tone="danger" confirm="Delete this page for good? This can't be undone. Payment records are kept." />
+                      </MoreMenu>
                     </div>
                   </td>
                 </tr>

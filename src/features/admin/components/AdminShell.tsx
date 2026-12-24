@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { logout } from "@/lib/auth/actions";
+import { SignOutButton } from "@/features/accounts/components/SignOutButton";
 import type { CurrentUser } from "@/lib/auth/dal";
 import styles from "./admin.module.css";
 import { AdminNav } from "./AdminNav";
@@ -26,9 +26,7 @@ export function AdminShell({ user, counts, children }: { user: CurrentUser; coun
                 <path d="M4 21a8 8 0 0 1 16 0" />
               </svg>
             </Link>
-            <form action={logout}>
-              <button type="submit" className={styles.signout}>Sign out</button>
-            </form>
+            <SignOutButton className={styles.signout} />
           </div>
         </div>
         <nav className={styles.tabs} aria-label="Admin sections">
@@ -45,9 +43,7 @@ export function AdminShell({ user, counts, children }: { user: CurrentUser; coun
           Signed in as
           <b>{user.name ?? user.username}</b>
           <Link href="/studio/account" className={styles.navItem} style={{ padding: 0 }}>Your account &amp; password</Link>
-          <form action={logout}>
-            <button type="submit" className={styles.signout}>Sign out</button>
-          </form>
+          <SignOutButton className={styles.signout} />
         </div>
       </aside>
 

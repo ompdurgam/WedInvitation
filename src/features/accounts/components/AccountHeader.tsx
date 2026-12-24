@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
-import { logout } from "@/lib/auth/actions";
 import type { CurrentUser } from "@/lib/auth/dal";
 import styles from "./accounts.module.css";
+import { SignOutButton } from "./SignOutButton";
 
 /** Slim header for signed-in pages: logo, who's signed in, sign out. */
 export function AccountHeader({ user }: { user: CurrentUser }) {
@@ -19,9 +19,7 @@ export function AccountHeader({ user }: { user: CurrentUser }) {
           </nav>
           <span className={styles.name}>{user.name ?? user.username}</span>
           {user.role === "admin" && <span className={styles.badge}>Admin</span>}
-          <form action={logout}>
-            <button type="submit" className="btn btn-ghost btn-sm">Sign out</button>
-          </form>
+          <SignOutButton className="btn btn-ghost btn-sm" />
         </div>
       </div>
     </header>

@@ -46,6 +46,8 @@
 @media (min-width: 600px) { .main { padding: 0 20px 48px } }
 @media (min-width: 1024px) { .main { padding: 0 32px 56px } }
 .inner { max-width: 1240px; margin: 0 auto }
+/* big monitors: use the room instead of wide empty margins */
+@media (min-width: 1600px) { .inner { max-width: 1520px } .main { padding: 0 40px 64px } }
 
 .pageHead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 20px 0 16px }
 .pageHead h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.1 }
@@ -55,6 +57,10 @@
 .crumb:hover { color: var(--ink) }
 
 /* ---------- cards & grids ---------- */
+/* opened beside a list on desktop, first on phones */
+.sidePanel { order: -1 }
+@media (min-width: 1024px) { .sidePanel { order: 0; position: sticky; top: 20px } }
+.stack { display: grid; gap: 14px; align-content: start; min-width: 0 }
 .panel { min-width: 0; padding: 16px; border-radius: 16px; border: 1px solid var(--hairline); background: #fff; box-shadow: 0 1px 2px rgba(60, 20, 30, .04) }
 @media (min-width: 600px) { .panel { padding: 20px } }
 .panel h2 { margin: 0; font-family: var(--sans); font-size: 1rem; font-weight: 700 }
@@ -66,6 +72,11 @@
 
 .cols { display: grid; gap: 14px; margin-bottom: 14px; align-items: start }
 @media (min-width: 800px) { .cols2 { grid-template-columns: 1fr 1fr } .cols3 { grid-template-columns: repeat(3, 1fr) } .colsWide { grid-template-columns: 1.6fr 1fr } }
+/* overview: one column on phones, two on tablets, three side by side on laptops */
+.dashRow { display: grid; gap: 14px; margin-bottom: 14px; align-items: start }
+@media (min-width: 800px) { .dashRow { grid-template-columns: 1fr 1fr } }
+@media (min-width: 1280px) { .dashRow { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (min-width: 1280px) { .feedWide .feed { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px } .feedWide .feed .item:nth-child(2) { border-top: 0 } }
 @media (min-width: 1024px) { .colsSide { grid-template-columns: minmax(0, 1fr) 360px; align-items: start } }
 
 /* ---------- stat tiles ---------- */
@@ -227,7 +238,10 @@ a.glanceItem:hover { background: #fdfaf9 }
 .resultLine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 0 2px 8px; font-size: .85rem; color: var(--muted) }
 
 /* ---------- data table: cards on phones, a table from 800px ---------- */
-.tableWrap { border-radius: 16px; border: 1px solid var(--hairline); background: #fff; overflow: hidden }
+/* not overflow: hidden, so a row's "More" menu can open past the table's edge */
+.tableWrap { border-radius: 16px; border: 1px solid var(--hairline); background: #fff }
+.table thead th:first-child { border-top-left-radius: 15px }
+.table thead th:last-child { border-top-right-radius: 15px }
 .table { width: 100%; border-collapse: collapse; font-size: .88rem }
 .table th { padding: 10px 12px; background: #fbf7f5; border-bottom: 1px solid var(--hairline); text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap }
 .table td { padding: 10px 12px; border-bottom: 1px solid #f3ecea; vertical-align: middle }
@@ -240,6 +254,32 @@ a.strong:hover { text-decoration: underline }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; overflow-wrap: anywhere }
 .rowActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px }
 .rowActions form { display: contents }
+.addr { display: block }
+.pills { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end }
+@media (min-width: 800px) { .pills { justify-content: flex-start } }
+@media (min-width: 800px) { .addr { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } }
+@media (min-width: 1440px) { .rowActions { flex-wrap: nowrap } }
+/* small laptops (1024–1279): a slimmer sidebar and address so wide tables fit */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .shell { grid-template-columns: 216px 1fr }
+  .main { padding: 0 20px 56px }
+  .addr { max-width: 150px }
+}
+
+/* "More" menu */
+.more { position: relative }
+.more > summary { gap: 6px; list-style: none }
+.more > summary::-webkit-details-marker { display: none }
+.more > summary svg { width: 16px; height: 16px; fill: currentColor }
+.more[open] > summary { border-color: var(--primary); background: #fbf7f5 }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; display: grid; min-width: 220px; padding: 6px; border-radius: 12px; border: 1px solid var(--hairline); background: #fff; box-shadow: 0 12px 32px rgba(60, 20, 30, .14) }
+@media (max-width: 799px) { .menu { right: auto; left: 0 } }
+.menu form { display: contents }
+.menuItem { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: .86rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap }
+.menuItem:hover, .menuItem:focus-visible { background: #f6f1ef; outline: none }
+.menuDanger { color: #9b1c1c }
+.menuDanger:hover, .menuDanger:focus-visible { background: #fdf3f2 }
+.menu .menuDanger { margin-top: 4px; border-top: 1px solid #f3ecea; border-radius: 0 0 8px 8px }
 
 @media (max-width: 799px) {
   .table thead { display: none }
