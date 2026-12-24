@@ -71,7 +71,6 @@
 .url { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; overflow-wrap: anywhere; color: var(--ink) }
 .shareBtns { display: flex; gap: 8px; margin-top: .75rem }
 .shareBtns > * { flex: 1 }
-.wa { background: #25d366; color: #fff; box-shadow: none }
 .textBtn { min-height: 44px; margin-top: .5rem; border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer }
 .address { margin: .5rem 0 0; padding: .75rem 1rem; border-radius: 14px; background: var(--paper-grain), var(--secondary); border: 1px solid var(--hairline); font-family: var(--serif); font-size: 1.08rem; font-weight: 600; line-height: 1.35; color: var(--primary); text-align: center; overflow-wrap: anywhere }
 .hint { margin: .5rem 0 0; font-size: .8rem; color: var(--muted) }
@@ -98,3 +97,11 @@
   .checkList > div { grid-template-columns: 1fr; gap: .15rem }
   .checkBtns { flex-direction: column-reverse }
 }
+
+/* live link: share to apps */
+.socials { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 1rem }
+.social { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .75rem; font-weight: 600; text-decoration: none; cursor: pointer }
+.social > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: #fff; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .35); transition: transform .15s }
+.social:hover > span, .social:focus-visible > span { transform: translateY(-2px) }
+.shareNote { min-height: 1.2em; margin: .5rem 0 0; font-size: .8rem; color: var(--muted) }
+.moveBox b { overflow-wrap: anywhere }

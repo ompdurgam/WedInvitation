@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { PayPanel } from "@/features/payments";
+import { ShareButtons } from "./ShareButtons";
 import type { PaymentGate } from "@/features/payments/lib/gate";
 import { publishSite, unpublishSite } from "../actions";
 import type { Detail } from "../lib/details";
@@ -27,7 +28,6 @@ type Props = {
 /** Go live at the couple's address, then copy / share the link. */
 export function PublishDialog({ siteId, kind, payment, slug, live, suggested, shareText, details, onClose, onChange }: Props) {
   const [state, action, pending] = useActionState(publishSite.bind(null, siteId), undefined);
-  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -50,11 +50,6 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
   useEffect(() => { ref.current?.showModal(); }, []);
   useEffect(() => { if (state?.ok && state.slug) onChange({ slug: state.slug, live: true }); }, [state, onChange]);
 
-  const copy = async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1600); };
-  const share = async () => {
-    if (navigator.share) await navigator.share({ title: shareText, text: shareText, url }).catch(() => {});
-    else window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`, "_blank", "noopener");
-  };
   const takeDown = async () => {
     if (!confirm("Take it offline? Guests with the link will see “not found” until you publish again.")) return;
     setBusy(true);
@@ -118,10 +113,7 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
           <p className={styles.muted}>Send it to your guests. Changes you make are live as soon as they&apos;re saved.</p>
           <div className={styles.shareBox}>
             <a className={styles.url} href={url} target="_blank" rel="noopener noreferrer">{url.replace(/^https?:\/\//, "")}</a>
-            <div className={styles.shareBtns}>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</button>
-              <button type="button" className={`btn btn-sm ${styles.wa}`} onClick={share}>Share</button>
-            </div>
+            <ShareButtons url={url} text={shareText} />
             <button type="button" className={styles.textBtn} onClick={takeDown} disabled={busy}>Take offline</button>
           </div>
 
