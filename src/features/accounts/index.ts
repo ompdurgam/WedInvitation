@@ -6,7 +6,6 @@ export { CreateCustomerForm } from "./components/CreateCustomerForm";
 export { CustomerActions } from "./components/CustomerActions";
 export { DeleteCustomerButton } from "./components/DeleteCustomerButton";
 export { EditCustomerForm } from "./components/EditCustomerForm";
-export { CustomerList, type CustomerRow } from "./components/CustomerList";
 export { LoginForm } from "./components/LoginForm";
 export { SignupForm } from "./components/SignupForm";
 export { default as accountStyles } from "./components/accounts.module.css";

@@ -1,0 +1,15 @@
+.box { margin-top: .75rem; padding: .75rem; border-radius: .85rem; background: #fbf8f4; border: 1px solid var(--hairline) }
+.nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 }
+.nums div { min-width: 0 }
+.nums dt { font-size: .7rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.nums dd { margin: 0; font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink) }
+.spark { margin: .6rem 0 0 }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 36px; border-bottom: 1px solid #e6dcd8 }
+.slot { flex: 1; display: flex; align-items: flex-end; justify-content: center; height: 100% }
+.bar { width: min(14px, 80%); border-radius: 3px 3px 0 0; background: var(--primary) }
+.slot:hover .bar { background: var(--primary-hover) }
+.spark figcaption { margin-top: 4px; font-size: .7rem; color: var(--muted) }
+.note { margin: .5rem 0 0; font-size: .72rem; color: var(--muted) }
+.empty { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .82rem; color: var(--muted) }
+.eye { flex: none; width: 16px; height: 16px; vertical-align: -3px }
+.line { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; color: var(--muted) }

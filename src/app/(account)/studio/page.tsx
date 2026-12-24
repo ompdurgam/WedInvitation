@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AccountHeader, accountStyles as styles } from "@/features/accounts";
 import { StudioHome } from "@/features/studio";
 import { listMySites } from "@/features/studio/queries";
+import { visitStats } from "@/features/visits/server";
 import { requireVerifiedUser } from "@/lib/auth/dal";
 
 export const metadata: Metadata = { title: "Studio" };
@@ -10,6 +11,8 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
   const user = await requireVerifiedUser();
   const { welcome } = await searchParams;
   const sites = await listMySites();
+  // only the signed-in couple's own pages, from listMySites
+  const visits = Object.fromEntries(await visitStats(sites.filter((s) => s.status !== "draft").map((s) => s.id)));
 
   return (
     <div className={styles.page}>
@@ -25,7 +28,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
             <p className={styles.hint} style={{ marginTop: ".35rem" }}>Use it with your password to sign in. You can also find it under Account.</p>
           </div>
         )}
-        <StudioHome sites={sites} />
+        <StudioHome sites={sites} visits={visits} />
       </main>
     </div>
   );

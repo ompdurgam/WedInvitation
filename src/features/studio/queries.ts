@@ -41,7 +41,7 @@ const titleOf = (kind: StudioSite["kind"], c: SiteData | InviteData) =>
 /** A live (published, not expired) site for its public address. Cached per request. */
 export const getPublishedSite = cache(async (kind: StudioSite["kind"], slug: string) => {
   const [site] = await db
-    .select({ id: schema.sites.id, content: schema.sites.content })
+    .select({ id: schema.sites.id, content: schema.sites.content, ownerId: schema.sites.ownerId })
     .from(schema.sites)
     .where(
       and(

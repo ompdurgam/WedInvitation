@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
+import { logEvent } from "@/lib/audit";
 import { getCurrentUser, homeFor, requireUser } from "./dal";
 import { safeNext } from "./redirect";
 import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from "./password";
@@ -26,7 +27,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   if (byUser || byIp) return { error: "Too many attempts. Please wait 15 minutes and try again.", username };
 
   const [user] = await db
-    .select({ id: schema.users.id, passwordHash: schema.users.passwordHash, role: schema.users.role, isActive: schema.users.isActive })
+    .select({ id: schema.users.id, username: schema.users.username, passwordHash: schema.users.passwordHash, role: schema.users.role, isActive: schema.users.isActive })
     .from(schema.users)
     .where(eq(schema.users.username, username))
     .limit(1);
@@ -35,6 +36,9 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) {
     await Promise.all(keys.map(recordFailure));
+    if (user) {
+      await logEvent({ actor: { id: user.id, username: user.username, role: user.role }, action: "auth.login_failed", summary: `Wrong password for ${user.username}`, target: { type: "user", id: user.id } });
+    }
     return { error: WRONG, username };
   }
   if (!user.isActive) return { error: "This account is turned off. Please contact us.", username };
@@ -46,6 +50,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   await clearFailures(keys[0]);
   await createSession(user.id);
   await db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, user.id));
+  await logEvent({ actor: { id: user.id, username: user.username, role: user.role }, action: "auth.login", summary: `${user.username} signed in`, target: { type: "user", id: user.id } });
   redirect(safeNext(form.get("next")) ?? homeFor(user.role));
 }
 
@@ -83,6 +88,7 @@ export async function changePassword(_prev: PasswordState, form: FormData): Prom
   // sign out other devices, keep this one signed in
   await destroyAllSessions(me.id);
   await createSession(me.id);
+  await logEvent({ actor: me, action: "auth.password_changed", summary: `${me.username} changed their password`, target: { type: "user", id: me.id } });
   // the verify step sends the user on to where they were going
   const to = safeNext(form.get("redirectTo"));
   if (to) redirect(to);

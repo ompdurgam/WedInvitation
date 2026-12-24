@@ -8,9 +8,10 @@ import { db, schema } from "@/db";
 import { defaultInviteData, type InviteData } from "@/features/digital-invite";
 import { defaultSiteData, type SiteData } from "@/features/website-builder";
 import { ensurePaid } from "@/features/payments/lib/gate";
-import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
+import { type CurrentUser, requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
 import { overLimit } from "@/lib/auth/rate-limit";
 import { isUuid } from "@/lib/ids";
+import { logEvent } from "@/lib/audit";
 import { findEditableSite } from "./lib/access";
 import { sanitizeInviteData, sanitizeSiteData } from "./lib/sanitize";
 import { baseOf, coupleSlug, publicPath, slugify } from "./lib/slug";
@@ -34,12 +35,12 @@ const randomSuffix = () => randomBytes(3).toString("hex").slice(0, 4);
 export async function createSite(kind: Kind) {
   const me = await requireVerifiedUser();
   if (!KINDS.includes(kind)) return;
-  await insertSite(kind, { id: me.id, name: me.name, username: me.username });
+  await insertSite(kind, { id: me.id, name: me.name, username: me.username }, undefined, "", me);
 }
 
 /** Admin: create a website or invitation owned by a customer, then open it in the editor. */
 export async function createSiteFor(userId: string, kind: Kind) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   if (!KINDS.includes(kind) || !isUuid(userId)) return;
   const [owner] = await db
     .select({ id: schema.users.id, name: schema.users.name, username: schema.users.username })
@@ -48,7 +49,7 @@ export async function createSiteFor(userId: string, kind: Kind) {
     .limit(1);
   if (!owner) return;
   revalidatePath(`/admin/customers/${userId}`);
-  await insertSite(kind, owner);
+  await insertSite(kind, owner, undefined, "", admin);
 }
 
 /**
@@ -61,10 +62,16 @@ export async function importWebsiteDraft(draft: unknown, welcome: boolean): Prom
   const clean = sanitizeSiteData(draft);
   if (!clean) return { error: "Couldn't read your saved design. Start a new website from your studio." };
   if (JSON.stringify(clean).length > MAX_CONTENT_BYTES) return { error: "Your design has too many large photos to save. Start a new website from your studio." };
-  await insertSite("website", { id: me.id, name: me.name, username: me.username }, clean, welcome ? "?welcome=1" : "");
+  await insertSite("website", { id: me.id, name: me.name, username: me.username }, clean, welcome ? "?welcome=1" : "", me);
 }
 
-async function insertSite(kind: Kind, me: { id: string; name: string | null; username: string }, given?: SiteData, query = "") {
+async function insertSite(
+  kind: Kind,
+  me: { id: string; name: string | null; username: string },
+  given: SiteData | undefined,
+  query: string,
+  by: CurrentUser,
+) {
   const names = given ? [given.p1, given.p2] : partners(me.name);
   let content: SiteData | InviteData;
   if (given) {
@@ -83,7 +90,16 @@ async function insertSite(kind: Kind, me: { id: string; name: string | null; use
     .insert(schema.sites)
     .values({ kind, slug, content, ownerId: me.id, weddingDate: weddingDate(content) })
     .returning({ id: schema.sites.id });
+  const what = kind === "website" ? "website" : "invitation";
+  await logEvent({
+    actor: by,
+    action: "site.created",
+    summary: by.id === me.id ? `Started a ${what}` : `Started a ${what} for ${me.username}`,
+    target: { type: "site", id: site.id },
+    meta: { kind, ownerId: me.id },
+  });
   revalidatePath("/studio");
+  revalidatePath("/admin", "layout");
   redirect(editorPath(kind, site.id) + query);
 }
 
@@ -146,6 +162,15 @@ export async function publishSite(id: string, _prev: PublishState, _form: FormDa
   revalidatePath(publicPath(site.kind, site.slug));
   revalidatePath(publicPath(site.kind, slug));
   revalidatePath("/studio");
+  if (!keep) {
+    await logEvent({
+      actor: me,
+      action: "site.published",
+      summary: `Published ${publicPath(site.kind, slug)}`,
+      target: { type: "site", id: site.id },
+      meta: { kind: site.kind, slug },
+    });
+  }
   return { ok: true, slug, url: publicPath(site.kind, slug) };
 }
 
@@ -171,6 +196,7 @@ export async function unpublishSite(id: string): Promise<SaveResult> {
   const site = await findEditableSite(me, id);
   if (!site) return { ok: false, error: "This site no longer exists or isn't yours." };
   await db.update(schema.sites).set({ status: "draft", updatedAt: new Date() }).where(eq(schema.sites.id, id));
+  await logEvent({ actor: me, action: "site.unpublished", summary: `Took ${publicPath(site.kind, site.slug)} offline`, target: { type: "site", id: site.id } });
   revalidatePath(publicPath(site.kind, site.slug));
   revalidatePath("/studio");
   return { ok: true, savedAt: new Date().toISOString() };

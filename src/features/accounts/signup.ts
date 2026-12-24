@@ -5,6 +5,7 @@
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/auth/redirect";
 import { db, schema } from "@/db";
+import { logEvent } from "@/lib/audit";
 import { getCurrentUser, homeFor } from "@/lib/auth/dal";
 import { hashPassword, passwordProblem, suggestUsername, USERNAME_PATTERN } from "@/lib/auth/password";
 import { clientIp } from "@/lib/auth/client-ip";
@@ -55,6 +56,7 @@ export async function signup(_prev: SignupState, form: FormData): Promise<Signup
 
   const passwordHash = await hashPassword(password);
   let id: string | undefined;
+  let madeId = "";
   for (const username of candidateIds(fields.name)) {
     try {
       const [row] = await db
@@ -70,6 +72,7 @@ export async function signup(_prev: SignupState, form: FormData): Promise<Signup
         })
         .returning({ id: schema.users.id });
       id = row.id;
+      madeId = username;
       break;
     } catch (e) {
       if (isUniqueViolation(e, "phone")) return { error: "This number already has an account. Sign in instead.", fields };
@@ -79,6 +82,7 @@ export async function signup(_prev: SignupState, form: FormData): Promise<Signup
   }
   if (!id) return { error: "Something went wrong. Please try again.", fields };
 
+  await logEvent({ actor: { id, username: madeId, role: "customer" }, action: "customer.signed_up", summary: `${madeId} signed up`, target: { type: "user", id } });
   await recordFailure(key); // counts accounts made from this network, at most 5 per 15 minutes
   await createSession(id);
   redirect(safeNext(form.get("next")) ?? "/studio?welcome=1");
