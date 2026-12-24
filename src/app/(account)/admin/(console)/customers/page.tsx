@@ -8,6 +8,7 @@ import {
   Pager,
   Pill,
   adminStyles as styles,
+  hrefWith,
   ago,
   date,
   num,
@@ -37,9 +38,11 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <>
       <PageHead title="Customers" sub="Everyone with an account: find them, edit details, reset logins, see what they've made and paid.">
         <ExportLink kind="customers" />
+        {!openNew && <Link href={hrefWith("/admin/customers", params, { new: 1 })} className={`${styles.btnPlain} ${styles.btnDark}`}>+ New customer</Link>}
       </PageHead>
 
-      <div className={`${styles.cols} ${styles.colsSide}`}>
+      {/* the list takes the full width; the new-customer form opens beside it (above it on phones) */}
+      <div className={openNew ? `${styles.cols} ${styles.colsSide}` : undefined}>
         <div style={{ minWidth: 0 }}>
           <Filters
             action="/admin/customers"
@@ -119,13 +122,18 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <Pager path="/admin/customers" params={params} page={data.page} pages={data.pages} total={data.total} noun={["customer", "customers"]} />
         </div>
 
-        <details className={styles.panel} open={openNew || undefined} id="new">
-          <summary style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center", fontWeight: 700 }}>+ New customer</summary>
-          <p className={styles.sub}>They sign in at /login and are asked to choose their own password. Send the login on WhatsApp.</p>
-          <div className={accountStyles.stack}>
-            <CreateCustomerForm />
-          </div>
-        </details>
+        {openNew && (
+          <section className={`${styles.panel} ${styles.sidePanel}`} id="new" aria-labelledby="new-h">
+            <div className={styles.panelHead}>
+              <h2 id="new-h">New customer</h2>
+              <Link href={hrefWith("/admin/customers", params, {})} aria-label="Close">Close ✕</Link>
+            </div>
+            <p className={styles.sub}>They sign in at /login and are asked to choose their own password. Send the login on WhatsApp.</p>
+            <div className={accountStyles.stack}>
+              <CreateCustomerForm />
+            </div>
+          </section>
+        )}
       </div>
     </>
   );

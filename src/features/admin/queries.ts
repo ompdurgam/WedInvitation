@@ -19,6 +19,11 @@ const ts = (d: Date) => sql`${d.toISOString()}::timestamptz`;
 /** escape % and _ so a search for "50%" means the text "50%" */
 const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 const n = (v: unknown) => Number(v ?? 0);
+/**
+ * The outer users row inside a subquery. In a single-table select Drizzle writes ${u.id} as a bare
+ * "id", which inside "select … from sites" means the page's own id, so the count was always 0.
+ */
+const outerUserId = sql.raw(`"users"."id"`);
 
 /** A published site whose 12 months are over. */
 const expiredSql = sql<boolean>`(${s.status} = 'expired' or (${s.status} = 'published' and ${s.expiresAt} is not null and ${s.expiresAt} <= now()))`;
@@ -188,9 +193,9 @@ export type CustomerFilter = { q: string; status: "" | "active" | "off" | "new" 
 
 export async function listCustomersPage(f: CustomerFilter) {
   await requireAdmin();
-  const sitesCount = sql<number>`(select count(*) from ${s} where ${s.ownerId} = ${u.id})`;
-  const liveCount = sql<number>`(select count(*) from ${s} where ${s.ownerId} = ${u.id} and ${liveSql})`;
-  const revenue = sql<number>`(select coalesce(sum(${o.amountPaise}), 0) from ${o} where ${o.userId} = ${u.id} and ${o.status} = 'paid')`;
+  const sitesCount = sql<number>`(select count(*) from ${s} where ${s.ownerId} = ${outerUserId})`;
+  const liveCount = sql<number>`(select count(*) from ${s} where ${s.ownerId} = ${outerUserId} and ${liveSql})`;
+  const revenue = sql<number>`(select coalesce(sum(${o.amountPaise}), 0) from ${o} where ${o.userId} = ${outerUserId} and ${o.status} = 'paid')`;
 
   const where: SQL[] = [eq(u.role, "customer")];
   if (f.q) {
@@ -505,8 +510,8 @@ export async function exportCustomers() {
       isActive: u.isActive,
       createdAt: u.createdAt,
       lastLoginAt: u.lastLoginAt,
-      sites: sql<number>`(select count(*) from ${s} where ${s.ownerId} = ${u.id})`,
-      revenuePaise: sql<number>`(select coalesce(sum(${o.amountPaise}), 0) from ${o} where ${o.userId} = ${u.id} and ${o.status} = 'paid')`,
+      sites: sql<number>`(select count(*) from ${s} where ${s.ownerId} = ${outerUserId})`,
+      revenuePaise: sql<number>`(select coalesce(sum(${o.amountPaise}), 0) from ${o} where ${o.userId} = ${outerUserId} and ${o.status} = 'paid')`,
     })
     .from(u)
     .where(eq(u.role, "customer"))
