@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { inr } from "@/features/pricing/lib/model";
 import { confirmPayment, startPayment, type ConfirmInput } from "../actions";
 import type { Plan, PlanOption } from "../lib/plans";
 import styles from "./PayPanel.module.css";
@@ -96,8 +97,8 @@ export function PayPanel({ siteId, plans, onPaid, onCheckoutOpen, onCheckoutClos
               <small>{p.note}</small>
             </span>
             <span className={styles.price}>
-              <s>₹{p.was}</s>
-              <b>₹{p.rupees}</b>
+              {p.was > p.rupees && <s>₹{inr(p.was)}</s>}
+              <b>₹{inr(p.rupees)}</b>
             </span>
           </label>
         ))}
@@ -105,7 +106,7 @@ export function PayPanel({ siteId, plans, onPaid, onCheckoutOpen, onCheckoutClos
       {error && <p className={styles.error} role="alert">{error}</p>}
       <button type="button" className={`btn btn-primary ${styles.payBtn}`} onClick={pay} disabled={busy}>
         <LockIcon />
-        {busy ? "Opening payment…" : `Pay ₹${chosen.rupees} securely`}
+        {busy ? "Opening payment…" : `Pay ₹${inr(chosen.rupees)} securely`}
       </button>
       <p className={styles.small}>UPI · Cards · Netbanking · Wallets<br />Secured by Razorpay. We never see your card or UPI details.</p>
     </div>

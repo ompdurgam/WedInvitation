@@ -5,12 +5,12 @@ import { JsonLd, faqLd, organizationLd, websiteLd } from "@/components/seo/JsonL
 import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { pageMetadata } from "@/config/seo";
 import { ExploreIconSvg } from "@/components/layout/ExploreIcons";
-import { fullPrice, navLinks, priceLabel, siteConfig } from "@/config/site";
+import { navLinks, siteConfig } from "@/config/site";
 import { DESIGNS, mediaFor } from "@/features/digital-invite";
+import { discountLine, inr, priceLabel, salePrice, wasPrice, type Pricing, type ProductKey } from "@/features/pricing";
+import { getPricing } from "@/features/pricing/lib/store";
 import { HeroSample } from "@/features/website-builder";
 import styles from "./home.module.css";
-
-const { prices } = siteConfig;
 
 export const metadata: Metadata = pageMetadata({
   title: `${siteConfig.name}: Wedding Invitation Cards, E-Invites & Wedding Websites`,
@@ -49,17 +49,21 @@ type Plan = {
   tier: string;
   title: string;
   price: number;
+  was: number | null;
   href: string;
   cta: string;
   badge?: string;
   points: string[];
 };
 
-const plans: Plan[] = [
+function buildPlans(p: Pricing): Plan[] {
+  const sale = (k: ProductKey) => salePrice(p[k]);
+  const saving = sale("website") + sale("invitation") - sale("combo");
+  return [
   {
     tier: "Card",
     title: "Invitation card",
-    price: prices.card,
+    price: 0, was: null,
     href: "/cards#designs",
     cta: "Design a card",
     points: ["51 designs, including every faith", "10 languages", "WhatsApp-ready image", "Printable PDF"],
@@ -67,7 +71,7 @@ const plans: Plan[] = [
   {
     tier: "Animated",
     title: "Digital invitation",
-    price: prices.invitation,
+    price: sale("invitation"), was: wasPrice(p.invitation),
     href: "/invitations",
     cta: "See invitations",
     points: [`${DESIGNS.length} designs that open from an envelope`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
@@ -75,7 +79,7 @@ const plans: Plan[] = [
   {
     tier: "Website",
     title: "Wedding website",
-    price: prices.website,
+    price: sale("website"), was: wasPrice(p.website),
     href: "/websites/create",
     cta: "Create website",
     badge: "Most loved",
@@ -84,18 +88,19 @@ const plans: Plan[] = [
   {
     tier: "Combo",
     title: "Website + invitation",
-    price: prices.combo,
+    price: sale("combo"), was: wasPrice(p.combo),
     href: "/websites/create",
     cta: "Get the combo",
     badge: "Best value",
     points: [
       "Wedding website and digital invitation",
       "Both on the same address",
-      `Save ₹${prices.website + prices.invitation - prices.combo} on buying separately`,
+      ...(saving > 0 ? [`Save ₹${inr(saving)} on buying separately`] : []),
       "Invitation card free as always",
     ],
   },
 ];
+}
 
 const faqs: FaqItem[] = [
   { q: "Do my guests need to install anything?", a: "No. Everything opens in the phone's browser." },
@@ -104,7 +109,10 @@ const faqs: FaqItem[] = [
   { q: "How do I start?", a: "Create a free account, pick a design and start editing." },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const pricing = await getPricing();
+  const plans = buildPlans(pricing);
+  const offer = discountLine(pricing);
   const pick = ["shubh", "noor", "anand", "grace", "mandap", "jinendra", "banarasi", "lagan"];
   const featured = pick.map((id) => DESIGNS.find((d) => d.id === id)).filter((d) => d !== undefined);
 
@@ -244,7 +252,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className={styles.head}>
             <h2>Choose what you need</h2>
-            <p>{prices.discountPercent}% off at launch. Pay once per wedding.</p>
+            <p>{offer ? `${offer} at launch. ` : ""}Pay once per wedding.</p>
           </div>
           <div className={styles.plans}>
             {plans.map((p) => (
@@ -253,7 +261,7 @@ export default function HomePage() {
                 <small>{p.tier}</small>
                 <h3>{p.title}</h3>
                 <div className={styles.price}>
-                  {p.price > 0 && <s>₹{fullPrice(p.price)}</s>}
+                  {p.was !== null && <s>₹{p.was.toLocaleString("en-IN")}</s>}
                   <strong>{priceLabel(p.price)}</strong>
                 </div>
                 <ul>

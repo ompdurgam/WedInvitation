@@ -50,6 +50,13 @@
       "when": 1798056785758,
       "tag": "0006_sites_slug_index",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798081108136,
+      "tag": "0007_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,14 @@
+.form { display: grid; gap: 1rem }
+.item { margin: 0; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--hairline); border-radius: 1rem; background: #fff; min-width: 0 }
+.item legend { padding: 0 .4rem; font-family: var(--serif); font-size: 1.2rem; color: var(--ink) }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem }
+.fields label { display: grid; gap: .35rem; min-width: 0 }
+.fields .input { width: 100% }
+.pays { margin: .75rem 0 0; font-size: .9rem; color: var(--muted) }
+.pays b { color: var(--primary); font-size: 1.05rem }
+.pays s { margin-left: .4rem; color: var(--muted) }
+.warn { color: #9b5c00 }
+.error { margin: 0; padding: .75rem 1rem; border-radius: .75rem; background: #fdecec; color: #9b1c1c; font-size: .9rem }
+.success { margin: 0; padding: .75rem 1rem; border-radius: .75rem; background: #eaf6ec; color: #1f6a35; font-size: .9rem }
+.note { margin: 0; font-size: .8rem; color: var(--muted) }
+@media (max-width: 380px) { .fields { grid-template-columns: 1fr } }

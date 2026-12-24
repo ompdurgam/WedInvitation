@@ -8,6 +8,7 @@ import { findEditableSite } from "@/features/studio/lib/access";
 import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
 import { overLimit } from "@/lib/auth/rate-limit";
 import { isUuid } from "@/lib/ids";
+import { getPricingStrict } from "@/features/pricing/lib/store";
 import { paymentGate, recordPayment } from "./lib/gate";
 import { planCharge, planOptions, type Plan } from "./lib/plans";
 import { captureRazorpayPayment, createRazorpayOrder, fetchRazorpayPayment, razorpayConfig, type RazorpayPayment } from "./lib/razorpay";
@@ -40,7 +41,8 @@ export async function startPayment(siteId: string, plan: Plan): Promise<StartRes
 
   if (await overLimit(`pay:${me.id}`, 20)) return { ok: false, error: "Too many payment attempts. Please wait 15 minutes and try again." };
 
-  const { product, amountPaise } = planCharge(site.kind, plan);
+  const pricing = await getPricingStrict();
+  const { product, amountPaise } = planCharge(site.kind, plan, pricing);
   const [order] = await db
     .insert(schema.orders)
     .values({ userId: site.ownerId, siteId: site.id, product, amountPaise })
@@ -49,7 +51,7 @@ export async function startPayment(siteId: string, plan: Plan): Promise<StartRes
     const rz = await createRazorpayOrder(cfg, amountPaise, order.id, { order_id: order.id, site_id: site.id, product });
     await db.update(schema.orders).set({ razorpayOrderId: rz.id }).where(eq(schema.orders.id, order.id));
     const [payer] = await db.select({ name: schema.users.name, phone: schema.users.phone }).from(schema.users).where(eq(schema.users.id, me.id)).limit(1);
-    const label = planOptions(site.kind).find((o) => o.plan === plan)?.label ?? "Wedding page";
+    const label = planOptions(site.kind, pricing).find((o) => o.plan === plan)?.label ?? "Wedding page";
     return {
       ok: true,
       checkout: {
@@ -115,7 +117,7 @@ export async function markSitePaid(siteId: string): Promise<void> {
   if (!isUuid(siteId)) return;
   const [site] = await db.select().from(schema.sites).where(eq(schema.sites.id, siteId)).limit(1);
   if (!site || site.paidOrderId) return;
-  const { product, amountPaise } = planCharge(site.kind, "single");
+  const { product, amountPaise } = planCharge(site.kind, "single", await getPricingStrict());
   await db.transaction(async (tx) => {
     const [order] = await tx
       .insert(schema.orders)

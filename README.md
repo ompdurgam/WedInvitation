@@ -67,7 +67,7 @@ src/
     layout/                     Header, footer, logo, marketing shell
     ui/                         Generic UI (FAQ accordion)
   hooks/                        Shared hooks (useMounted)
-  config/site.ts                Brand, contact details, prices, navigation
+  config/site.ts                Brand, contact details, navigation
 ```
 
 Rules of thumb:
@@ -89,7 +89,8 @@ All artwork is drawn in code (canvas and SVG). For real photos, put them in `pub
 
 ## Customising
 
-- **Brand, prices and contact details:** `src/config/site.ts`
+- **Brand and contact details:** `src/config/site.ts`
+- **Prices:** set by the admin at `/admin/pricing` (actual price + discount per product, saved in the `settings` table). Customers pay the discounted price; the site shows the actual price struck through. Until prices are saved, the launch prices in `src/features/pricing/lib/model.ts` apply. Invitation cards are always free.
 - **Watercolour invitation content** (names, date, venues, photos, UPI): `src/features/digital-invite/lib/invite.ts`. Put photos in `public/photos/` and reference them as `/photos/name.jpg`.
 - **Invitation designs:** add a row to `src/features/invitation-cards/lib/templates.ts` (layout, illustration, name style, palette). Layouts are in `lib/card/layouts.ts`, illustrations and faith emblems in `lib/card/motifs.ts`, wording in `lib/card/text.ts`, and each faith's blessing and ceremony line in `lib/faiths.ts`.
 - **Website themes:** `src/features/website-builder/lib/themes.ts`
@@ -263,11 +264,11 @@ Couples pay once before a website or invitation goes live; it then stays online 
 
 | Plan | Price | Covers |
 |---|---|---|
-| Website | `prices.website` | that website |
-| Invitation | `prices.invitation` | that invitation |
-| Combo | `prices.combo` | one website **and** one invitation of the same customer |
+| Website | Website price in `/admin/pricing` | that website |
+| Invitation | Digital invitation price in `/admin/pricing` | that invitation |
+| Combo | Combo price in `/admin/pricing` | one website **and** one invitation of the same customer |
 
-Prices come from `src/config/site.ts`; the server sets the amount, never the browser.
+Prices come from `/admin/pricing` (the `settings` table); the server sets the amount, never the browser. An order keeps the amount it was created with, so changing prices never affects a payment already started.
 
 **Flow:** Publish → pick a plan → Razorpay Checkout (UPI, cards, netbanking) → the server checks Razorpay's signature, fetches the payment from Razorpay and captures it if needed → the page unlocks → Publish now. A webhook unlocks it too, so a customer who closes the tab right after paying isn't stuck.
 

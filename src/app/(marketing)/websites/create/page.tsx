@@ -5,15 +5,17 @@ import { Marquee, Petals } from "@/components/motion";
 import { JsonLd, faqLd, serviceLd } from "@/components/seo/JsonLd";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { HeroSample, WebsiteStudio } from "@/features/website-builder";
-import { fullPrice, siteConfig } from "@/config/site";
+import { inr, salePrice, wasPrice } from "@/features/pricing";
+import { getPricing } from "@/features/pricing/lib/store";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Wedding Website Maker",
-  description: `Make a wedding website with your story, events, venue maps, WhatsApp RSVP and a shagun UPI QR code. Free to design, ₹${siteConfig.prices.website} to publish.`,
-  path: "/websites/create",
-});
-
-const { website: price, discountPercent } = siteConfig.prices;
+export async function generateMetadata(): Promise<Metadata> {
+  const price = salePrice((await getPricing()).website);
+  return pageMetadata({
+    title: "Wedding Website Maker",
+    description: `Make a wedding website with your story, events, venue maps, WhatsApp RSVP and a shagun UPI QR code. Free to design, ₹${inr(price)} to publish.`,
+    path: "/websites/create",
+  });
+}
 
 const features = [
   { icon: "✦", title: "Your story", text: "How you met, in your own words." },
@@ -24,15 +26,20 @@ const features = [
   { icon: "▤", title: "Your own pages", text: "Add tabs for travel tips, playlists and more." },
 ];
 
-const faqs: FaqItem[] = [
-  { q: "How much does it cost?", a: `₹${price}, paid once. Designing is free.` },
+const faqsFor = (price: number): FaqItem[] => [
+  { q: "How much does it cost?", a: `₹${inr(price)}, paid once. Designing is free.` },
   { q: "How long does it stay online?", a: "12 months from the day you publish." },
   { q: "Can I edit after it goes live?", a: "Yes, from your studio. Changes show straight away." },
   { q: "Will it show up on Google?", a: "No. Only people with the link can find it." },
   { q: "Are there ads?", a: "Never." },
 ];
 
-export default function WebsitesPage() {
+export default async function WebsitesPage() {
+  const pricing = await getPricing();
+  const price = salePrice(pricing.website);
+  const was = wasPrice(pricing.website);
+  const offer = was !== null ? `${pricing.website.discount}% off` : null;
+  const faqs = faqsFor(price);
   return (
     <>
       <JsonLd
@@ -50,7 +57,7 @@ export default function WebsitesPage() {
             <p className="lead">
               Your story, every event with its venue, RSVP and shagun QR, on one website.
             </p>
-            <div className="price"><strong>₹{price}</strong><s>₹{fullPrice(price)}</s><span className="tag">{discountPercent}% off · launch offer</span></div>
+            <div className="price"><strong>₹{inr(price)}</strong>{was !== null && <s>₹{inr(was)}</s>}{offer && <span className="tag">{offer} · launch offer</span>}</div>
             <p className="price-note">Paid once · online for 12 months · free to design</p>
             <div className="cta-row">
               <Link className="btn btn-primary" href="#studio">Start building, free →</Link>
@@ -91,7 +98,7 @@ export default function WebsitesPage() {
           </div>
           <div className="steps">
             <div className="card"><h3>Design it free</h3><p>Pick a look and add your details.</p></div>
-            <div className="card"><h3>Pay ₹{price}</h3><p>Once, by UPI or card.</p></div>
+            <div className="card"><h3>Pay ₹{inr(price)}</h3><p>Once, by UPI or card.</p></div>
             <div className="card"><h3>Share the link</h3><p>On WhatsApp or as a QR code on your cards.</p></div>
           </div>
         </div>
@@ -110,7 +117,7 @@ export default function WebsitesPage() {
       <div className="band-wrap">
         <div className="band">
           <h2>Give your guests <em>one place to look.</em></h2>
-          <p>₹{price} (was ₹{fullPrice(price)}) · free to design</p>
+          <p>₹{inr(price)}{was !== null && <> (was ₹{inr(was)})</>} · free to design</p>
           <Link className="btn btn-primary" href="#studio">Start building, free →</Link>
         </div>
       </div>

@@ -4,16 +4,18 @@ import Link from "next/link";
 import { AutoScrollFrame, Marquee, Petals } from "@/components/motion";
 import { JsonLd, faqLd, serviceLd } from "@/components/seo/JsonLd";
 import { Faq, type FaqItem } from "@/components/ui/Faq";
-import { fullPrice, siteConfig } from "@/config/site";
+import { inr, salePrice, wasPrice } from "@/features/pricing";
+import { getPricing } from "@/features/pricing/lib/store";
 import { DESIGNS, DesignCatalog } from "@/features/digital-invite";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Digital Wedding Invitations & Animated E-Invites",
-  description: `Animated wedding e-invites that open from an envelope, with RSVP, venue maps, music and a countdown. ${DESIGNS.length} designs for every Indian tradition, from ₹${siteConfig.prices.invitation}.`,
-  path: "/invitations",
-});
-
-const { invitation: price, discountPercent } = siteConfig.prices;
+export async function generateMetadata(): Promise<Metadata> {
+  const price = salePrice((await getPricing()).invitation);
+  return pageMetadata({
+    title: "Digital Wedding Invitations & Animated E-Invites",
+    description: `Animated wedding e-invites that open from an envelope, with RSVP, venue maps, music and a countdown. ${DESIGNS.length} designs for every Indian tradition, from ₹${inr(price)}.`,
+    path: "/invitations",
+  });
+}
 
 const included = [
   { icon: "✓", title: "RSVP form", text: "Replies, meal choices and guest count." },
@@ -37,7 +39,11 @@ const faqs: FaqItem[] = [
   { q: "Can I change details after sharing?", a: "Yes. Everyone with the link sees the update." },
 ];
 
-export default function DigitalInvitationsPage() {
+export default async function DigitalInvitationsPage() {
+  const pricing = await getPricing();
+  const price = salePrice(pricing.invitation);
+  const was = wasPrice(pricing.invitation);
+  const offer = was !== null ? `${pricing.invitation.discount}% off` : null;
   return (
     <>
       <JsonLd
@@ -55,7 +61,7 @@ export default function DigitalInvitationsPage() {
             <p className="lead">
               Opens from an envelope, with RSVP, maps, music and a countdown. Try every design free.
             </p>
-            <div className="price"><strong>₹{price}</strong><s>₹{fullPrice(price)}</s><span className="tag">{discountPercent}% off · launch offer</span></div>
+            <div className="price"><strong>₹{inr(price)}</strong>{was !== null && <s>₹{inr(was)}</s>}{offer && <span className="tag">{offer} · launch offer</span>}</div>
             <p className="price-note">{DESIGNS.length} designs · {DESIGNS.reduce((n, d) => n + d.colors.length, 0)} colour options · unlimited guests</p>
             <div className="cta-row">
               <Link className="btn btn-primary" href="#designs">View designs →</Link>
@@ -106,7 +112,7 @@ export default function DigitalInvitationsPage() {
       <div className="band-wrap">
         <div className="band">
           <h2>Pick a design, <em>make it yours.</em></h2>
-          <p>₹{price} (was ₹{fullPrice(price)}) · free to try</p>
+          <p>₹{inr(price)}{was !== null && <> (was ₹{inr(was)})</>} · free to try</p>
           <Link className="btn btn-primary" href="#designs">View designs →</Link>
         </div>
       </div>

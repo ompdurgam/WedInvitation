@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { priceLabel, siteConfig } from "@/config/site";
 import { defaultCardDetails, type CardDetails } from "../lib/drawCard";
 import { LANGUAGE_CODES, LANGUAGES, type LanguageCode } from "../lib/languages";
 import { CATEGORIES, TEMPLATES, type CardTemplate } from "../lib/templates";
@@ -74,7 +73,7 @@ export function InvitationStudio({ initialLang }: { initialLang?: LanguageCode }
                   <b>{t.name}</b>
                   <small>{CATEGORIES[t.category]}</small>
                 </span>
-                <span className={styles.price}>{priceLabel(siteConfig.prices.card)}</span>
+                <span className={styles.price}>Free</span>
               </span>
             </button>
           ))}
@@ -137,7 +136,7 @@ function CardEditor({ template, details, onChange, onClose }: {
           <button type="button" className={styles.close} aria-label="Close" onClick={onClose}>✕</button>
           <p className="eyebrow">{CATEGORIES[template.category]}</p>
           <h2>{template.name}</h2>
-          <div className={styles.priceRow}><strong>{priceLabel(siteConfig.prices.card)}</strong><span className="tag">PNG + PDF download</span></div>
+          <div className={styles.priceRow}><strong>Free</strong><span className="tag">PNG + PDF download</span></div>
 
           <label className="field-label" htmlFor="lang">Language</label>
           <select id="lang" className="input" value={details.lang} onChange={(e) => onChange({ ...details, lang: e.target.value as LanguageCode })}>

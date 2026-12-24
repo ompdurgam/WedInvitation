@@ -1,6 +1,5 @@
 "use client";
 
-import { siteConfig } from "@/config/site";
 import { formatDate } from "../../../lib/siteHtml";
 import { THEMES } from "../../../lib/themes";
 import { SECTION_LABELS, SECTION_ORDER, type SectionKey } from "../../../lib/types";
@@ -38,7 +37,7 @@ export function ReviewStep({ data, set, onPublish, publishLabel, publishNote }: 
       </div>
 
       <button type="button" className="btn btn-primary" style={{ marginTop: 24, width: "100%" }} onClick={onPublish}>
-        {publishLabel ?? `Publish for ₹${siteConfig.prices.website} →`}
+        {publishLabel ?? "Publish →"}
       </button>
       {publishNote !== null && (
         <p className="small center">{publishNote ?? "Demo mode: payment isn't connected, so this downloads your site as an HTML file."}</p>

@@ -260,3 +260,11 @@ export const rateLimits = pgTable(
   },
   (t) => [index("rate_limits_window_idx").on(t.windowStart)],
 );
+
+/** Site-wide settings the admin can change, one JSON value per key (e.g. "pricing"). */
+export const settings = pgTable("settings", {
+  key: text().primaryKey(),
+  value: jsonb().notNull(),
+  updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  updatedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+});

@@ -3,6 +3,8 @@ import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { ProsePage } from "@/components/content/ProsePage";
 import { siteConfig } from "@/config/site";
+import { priceLabel, salePrices } from "@/features/pricing";
+import { getPricing } from "@/features/pricing/lib/store";
 
 export const metadata: Metadata = pageMetadata({
   title: "Refund Policy",
@@ -12,8 +14,9 @@ export const metadata: Metadata = pageMetadata({
 
 const UPDATED = "23 December 2026";
 
-export default function RefundPage() {
-  const { email, prices } = siteConfig;
+export default async function RefundPage() {
+  const { email } = siteConfig;
+  const prices = salePrices(await getPricing());
   return (
     <ProsePage eyebrow="Policies" title="Refund Policy" meta={`Last updated ${UPDATED}`}>
       <p>
@@ -26,9 +29,9 @@ export default function RefundPage() {
         </thead>
         <tbody>
           <tr><td>Invitation card</td><td>Free</td><td>nothing to refund</td></tr>
-          <tr><td>Digital invitation</td><td>₹{prices.invitation}</td><td>you ask within 7 days of paying and have not published it</td></tr>
-          <tr><td>Wedding website</td><td>₹{prices.website}</td><td>you ask within 7 days of paying and have not published it</td></tr>
-          <tr><td>Website + invitation combo</td><td>₹{prices.combo}</td><td>you ask within 7 days of paying and have published neither</td></tr>
+          <tr><td>Digital invitation</td><td>{priceLabel(prices.invitation)}</td><td>you ask within 7 days of paying and have not published it</td></tr>
+          <tr><td>Wedding website</td><td>{priceLabel(prices.website)}</td><td>you ask within 7 days of paying and have not published it</td></tr>
+          <tr><td>Website + invitation combo</td><td>{priceLabel(prices.combo)}</td><td>you ask within 7 days of paying and have published neither</td></tr>
         </tbody>
       </table>
 

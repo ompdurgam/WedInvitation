@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { CurrentUser } from "@/lib/auth/dal";
+import { getPricingStrict } from "@/features/pricing/lib/store";
 import { planOptions, type PlanOption } from "./plans";
 import { razorpayConfig, type RazorpayPayment } from "./razorpay";
 
@@ -42,7 +43,7 @@ async function comboCredit(q: typeof db | Tx, site: GateSite, lock = false): Pro
 export async function paymentGate(user: CurrentUser, site: GateSite): Promise<PaymentGate> {
   if (exempt(user, site) || paymentsOff() || (await comboCredit(db, site))) return { needed: false };
   if (!razorpayConfig()) return { needed: true, ready: false };
-  return { needed: true, ready: true, plans: planOptions(site.kind) };
+  return { needed: true, ready: true, plans: planOptions(site.kind, await getPricingStrict()) };
 }
 
 /**

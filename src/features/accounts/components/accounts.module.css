@@ -111,3 +111,8 @@
   .header[data-admin] .nav { order: 3; width: 100%; justify-content: center; border-top: 1px solid var(--hairline) }
 }
 .headerInner > a:first-child { min-width: 44px; min-height: 44px }
+/* four admin links (Studio, Customers, Pricing, Account) on the smallest phones */
+@media (max-width: 360px) {
+  .header[data-admin] .nav { flex-wrap: wrap }
+  .header[data-admin] .nav a { padding: 0 5px }
+}
