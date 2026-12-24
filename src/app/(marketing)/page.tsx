@@ -6,10 +6,10 @@ import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { pageMetadata } from "@/config/seo";
 import { ExploreIconSvg } from "@/components/layout/ExploreIcons";
 import { navLinks, siteConfig } from "@/config/site";
-import { DESIGNS, mediaFor } from "@/features/digital-invite";
+import { DESIGNS, designSlug, mediaFor } from "@/features/digital-invite";
 import { discountLine, inr, priceLabel, salePrice, wasPrice, type Pricing, type ProductKey } from "@/features/pricing";
 import { getPricing } from "@/features/pricing/lib/store";
-import { AutoScrollFrame } from "@/components/motion";
+import { HeroColours, HeroDemo, HeroPhone } from "./HeroDemo";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -114,6 +114,8 @@ export default async function HomePage() {
   const plans = buildPlans(pricing);
   const offer = discountLine(pricing);
   const pick = ["shubh", "noor", "anand", "grace", "mandap", "jinendra", "banarasi", "lagan"];
+  const heroDesign = DESIGNS.find((d) => d.id === "aquarelle") ?? DESIGNS[0];
+  const heroColours = heroDesign.colors.map((c) => ({ id: c.id, label: c.label, swatch: c.swatch, slug: designSlug(heroDesign.id, c.id) }));
   const featured = pick.map((id) => DESIGNS.find((d) => d.id === id)).filter((d) => d !== undefined);
 
   return (
@@ -121,6 +123,7 @@ export default async function HomePage() {
       <JsonLd data={[organizationLd(), websiteLd(), faqLd(faqs)]} />
       {/* ---------- hero ---------- */}
       <section className={styles.hero}>
+        <HeroDemo colours={heroColours}>
         <div className={`wrap ${styles.heroGrid}`}>
           <div data-rise>
             <span className={styles.pill}><i aria-hidden /> India&apos;s wedding invitation studio</span>
@@ -144,19 +147,17 @@ export default async function HomePage() {
             <div className={styles.seeDesigns}>
               <Link className={`btn ${styles.ctaGhost}`} href="#designs">Explore designs ↓</Link>
             </div>
+            <HeroColours design={heroDesign.name} />
           </div>
 
           <div className={styles.heroArt}>
-            <AutoScrollFrame
-              src="/demo/aquarelle?frame"
-              title="A sample digital invitation, Peony design"
-              caption="A real invitation · it scrolls itself, or scroll it"
-            />
+            <HeroPhone design={heroDesign.name} />
             <span className={`${styles.float} ${styles.f1}`}><b>⌖</b>Venue on the map</span>
             <span className={`${styles.float} ${styles.f2}`}><b>♥</b>Unlimited guests</span>
             <span className={`${styles.float} ${styles.f3}`}><b>◷</b>Save the date</span>
           </div>
         </div>
+        </HeroDemo>
         <ul className={`wrap ${styles.chips}`}>
           {heroChips.map((c) => (
             <li key={c.label}><b aria-hidden>{c.icon}</b>{c.label}</li>
