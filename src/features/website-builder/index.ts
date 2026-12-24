@@ -7,6 +7,7 @@ export { Text, PhotoField, ItemTools, SectionToggles, move } from "./components/
 export { HeroSample } from "./components/HeroSample";
 export { renderSiteHtml } from "./lib/siteHtml";
 export { siteHeaders } from "./lib/site/headers";
-export { sampleSiteData, SAMPLE_SLUGS } from "./lib/samples";
+export { sampleSiteData, sampleUrl, SAMPLE_SLUGS } from "./lib/samples";
+export { THEMES } from "./lib/themes";
 export { defaultSiteData } from "./lib/defaults";
 export type { SiteData, ThemeKey, WeddingEvent, SectionKey, CustomPage } from "./lib/types";

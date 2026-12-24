@@ -9,7 +9,9 @@ import { navLinks, siteConfig } from "@/config/site";
 import { DESIGNS, designSlug, mediaFor } from "@/features/digital-invite";
 import { discountLine, inr, priceLabel, salePrice, wasPrice, type Pricing, type ProductKey } from "@/features/pricing";
 import { getPricing } from "@/features/pricing/lib/store";
+import { sampleUrl, THEMES } from "@/features/website-builder";
 import { HeroColours, HeroDemo, HeroPhone } from "./HeroDemo";
+import { WebsiteDemo } from "./WebsiteDemo";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = pageMetadata({
@@ -116,6 +118,7 @@ export default async function HomePage() {
   const pick = ["shubh", "noor", "anand", "grace", "mandap", "jinendra", "banarasi", "lagan"];
   const heroDesign = DESIGNS.find((d) => d.id === "aquarelle") ?? DESIGNS[0];
   const heroColours = heroDesign.colors.map((c) => ({ id: c.id, label: c.label, swatch: c.swatch, slug: designSlug(heroDesign.id, c.id) }));
+  const siteThemes = (["royal", "blush", "botanical"] as const).map((k) => ({ key: k, name: THEMES[k].name.replace(/^Minimal /, ""), dots: THEMES[k].dots, src: sampleUrl(k, true) }));
   const featured = pick.map((id) => DESIGNS.find((d) => d.id === id)).filter((d) => d !== undefined);
 
   return (
@@ -158,6 +161,9 @@ export default async function HomePage() {
           </div>
         </div>
         </HeroDemo>
+        <div className="wrap">
+          <WebsiteDemo themes={siteThemes} />
+        </div>
         <ul className={`wrap ${styles.chips}`}>
           {heroChips.map((c) => (
             <li key={c.label}><b aria-hidden>{c.icon}</b>{c.label}</li>

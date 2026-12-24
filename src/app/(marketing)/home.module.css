@@ -142,3 +142,9 @@
 .heroColourOn span { text-decoration: underline; text-underline-offset: 3px }
 .heroColour:has(input:focus-visible) i { outline: 2px solid var(--primary); outline-offset: 4px }
 @media (max-width: 359px) { .heroColours { gap: .25rem } .heroColour { min-width: 0; padding-inline: .15rem; font-size: .7rem } }
+
+/* Second hero phone: a sample wedding website with two themes */
+.siteDemo { display: flex; flex-direction: column; align-items: center; padding: 1rem 1rem 0 }
+.siteDemoTitle { margin: 0; font-family: var(--display); font-size: clamp(1.5rem, 4.5vw, 2rem); color: var(--ink); text-align: center }
+.siteDemoTitle em { font-style: italic; color: var(--primary) }
+.siteDemo .heroColours { margin: .5rem auto 1.25rem }
