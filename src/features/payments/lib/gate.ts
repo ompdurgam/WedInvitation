@@ -2,6 +2,7 @@
 import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { logEvent } from "@/lib/audit";
 import type { CurrentUser } from "@/lib/auth/dal";
 import { getPricingStrict } from "@/features/pricing/lib/store";
 import { planOptions, type PlanOption } from "./plans";
@@ -72,7 +73,7 @@ export async function recordPayment(p: RazorpayPayment): Promise<"paid" | "creat
   const [order] = await db.select().from(schema.orders).where(eq(schema.orders.razorpayOrderId, p.order_id)).limit(1);
   if (!order) return "unknown-order";
 
-  return db.transaction(async (tx) => {
+  const status = await db.transaction(async (tx) => {
     await tx
       .insert(schema.payments)
       .values({ orderId: order.id, razorpayPaymentId: p.id, amountPaise: p.amount, status: p.status, method: p.method ?? null, raw: p as unknown as Record<string, unknown> })
@@ -98,4 +99,15 @@ export async function recordPayment(p: RazorpayPayment): Promise<"paid" | "creat
     }
     return order.status;
   });
+  if (status !== order.status) {
+    const rupees = `₹${(order.amountPaise / 100).toLocaleString("en-IN")}`;
+    await logEvent({
+      actor: "system",
+      action: status === "paid" ? "order.paid" : "order.refunded",
+      summary: status === "paid" ? `Razorpay payment of ${rupees} received` : `Razorpay refund of ${rupees}`,
+      target: { type: "order", id: order.id },
+      meta: { razorpayPaymentId: p.id, method: p.method ?? null },
+    });
+  }
+  return status;
 }

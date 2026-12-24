@@ -13,7 +13,7 @@ export function AccountHeader({ user }: { user: CurrentUser }) {
         <div className={styles.who}>
           <nav className={styles.nav} aria-label="Account">
             <Link href="/studio">Studio</Link>
-            {user.role === "admin" && <Link href="/admin">Customers</Link>}
+            {user.role === "admin" && <Link href="/admin">Admin</Link>}
             {user.role === "admin" && <Link href="/admin/pricing">Pricing</Link>}
             <Link href="/studio/account">Account</Link>
           </nav>

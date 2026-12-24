@@ -8,6 +8,7 @@ import { findEditableSite } from "@/features/studio/lib/access";
 import { requireAdmin, requireVerifiedUser } from "@/lib/auth/dal";
 import { overLimit } from "@/lib/auth/rate-limit";
 import { isUuid } from "@/lib/ids";
+import { logEvent } from "@/lib/audit";
 import { getPricingStrict } from "@/features/pricing/lib/store";
 import { paymentGate, recordPayment } from "./lib/gate";
 import { planCharge, planOptions, type Plan } from "./lib/plans";
@@ -118,12 +119,21 @@ export async function markSitePaid(siteId: string): Promise<void> {
   const [site] = await db.select().from(schema.sites).where(eq(schema.sites.id, siteId)).limit(1);
   if (!site || site.paidOrderId) return;
   const { product, amountPaise } = planCharge(site.kind, "single", await getPricingStrict());
-  await db.transaction(async (tx) => {
+  const orderId = await db.transaction(async (tx) => {
     const [order] = await tx
       .insert(schema.orders)
       .values({ userId: site.ownerId, siteId: site.id, product, amountPaise, status: "paid", paidAt: new Date(), markedPaidBy: admin.id, note: "Paid outside Razorpay, marked by admin" })
       .returning({ id: schema.orders.id });
     await tx.update(schema.sites).set({ paidOrderId: order.id }).where(eq(schema.sites.id, site.id));
+    return order.id;
+  });
+  await logEvent({
+    actor: admin,
+    action: "order.marked_paid",
+    summary: `Recorded a payment of ₹${(amountPaise / 100).toLocaleString("en-IN")} made outside Razorpay for /${site.slug}`,
+    target: { type: "order", id: orderId },
+    meta: { siteId: site.id, amountPaise },
   });
   revalidatePath(`/admin/customers/${site.ownerId}`);
+  revalidatePath("/admin", "layout");
 }

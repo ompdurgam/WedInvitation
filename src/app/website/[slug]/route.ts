@@ -2,6 +2,8 @@ import { COUPLE_SLUG } from "@/features/studio";
 import { sanitizeSiteData } from "@/features/studio/lib/sanitize";
 import { getPublishedSite } from "@/features/studio/queries";
 import { renderSiteHtml, siteHeaders } from "@/features/website-builder";
+import { pixelHtml } from "@/features/visits/lib/pure";
+import { countsAsGuest } from "@/features/visits/server";
 
 const notFound = () =>
   new Response(
@@ -18,7 +20,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
   const content = site ? sanitizeSiteData(site.content) : null;
   if (content) {
     const origin = new URL(req.url).origin;
-    return new Response(renderSiteHtml(content, { baseUrl: origin }), { headers: siteHeaders(origin) });
+    let html = renderSiteHtml(content, { baseUrl: origin });
+    // guests carry the visit counter; the couple and admins checking the page don't
+    if (await countsAsGuest(site!.ownerId)) html = html.replace(/<\/body>/i, `${pixelHtml("website", slug)}</body>`);
+    return new Response(html, { headers: { ...siteHeaders(origin), "cache-control": "private, no-store" } });
   }
   return notFound();
 }

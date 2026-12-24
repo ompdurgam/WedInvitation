@@ -4,6 +4,8 @@ import { defaultInviteData, InvitationRenderer, resolveDesign, type InviteData, 
 import { COUPLE_SLUG } from "@/features/studio";
 import { sanitizeInviteData } from "@/features/studio/lib/sanitize";
 import { getPublishedSite } from "@/features/studio/queries";
+import { pixelPath } from "@/features/visits/lib/pure";
+import { countsAsGuest } from "@/features/visits/server";
 
 type Params = { slug: string };
 
@@ -27,9 +29,19 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 /** A couple's digital invitation: /invitation/meerawedsarjun14022027 */
 export default async function InvitationPage({ params }: { params: Promise<Params> }) {
-  const data = await load((await params).slug);
+  const { slug } = await params;
+  const data = await load(slug);
   if (!data) notFound();
+  const site = await getPublishedSite("digital_invite", slug);
+  const guest = site ? await countsAsGuest(site.ownerId) : false;
   const { design, color } = resolveDesign(data.design, data.color);
   // only switched-on sections reach the guest's browser
-  return <InvitationRenderer design={design} color={color} data={publicInviteData(data)} />;
+  return (
+    <>
+      <InvitationRenderer design={design} color={color} data={publicInviteData(data)} />
+      {/* the visit counter: guests only, not the couple or admins checking the page */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {guest && <img src={pixelPath("digital_invite", slug)} alt="" width={1} height={1} aria-hidden="true" style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />}
+    </>
+  );
 }

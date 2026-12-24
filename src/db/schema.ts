@@ -15,6 +15,7 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  date,
   index,
   uniqueIndex,
   integer,
@@ -268,3 +269,70 @@ export const settings = pgTable("settings", {
   updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
   updatedBy: uuid().references(() => users.id, { onDelete: "set null" }),
 });
+
+// ---------- tracking ----------
+/**
+ * Activity log: who did what, when. Written for every admin action and for the key things
+ * customers do (sign-up, sign-in, publishing, payments). Never holds passwords or page content.
+ */
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** null for the system (webhooks) or once the account is deleted */
+    actorId: uuid().references(() => users.id, { onDelete: "set null" }),
+    /** User ID at the time, kept after the account is deleted */
+    actorLabel: text(),
+    actorRole: text(), // "admin" | "customer" | "system"
+    /** e.g. "customer.created", "site.published", "order.paid" */
+    action: text().notNull(),
+    targetType: text(), // "user" | "site" | "order" | "settings" | "session"
+    targetId: text(),
+    /** one readable line, e.g. "Turned off ananya.kabir" */
+    summary: text().notNull(),
+    meta: jsonb().$type<Record<string, unknown>>(),
+    ip: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("audit_events_created_idx").on(t.createdAt),
+    index("audit_events_target_idx").on(t.targetType, t.targetId),
+    index("audit_events_actor_idx").on(t.actorId),
+  ],
+);
+
+/**
+ * Guest visits to a published website or invitation, one row per page per day (Indian time).
+ * views: every open. visitors: different people that day (each counted once a day).
+ * No cookies, no IP addresses: people are told apart only through siteVisitorsSeen below.
+ */
+export const siteVisitDays = pgTable(
+  "site_visit_days",
+  {
+    siteId: uuid()
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    day: date().notNull(),
+    views: integer().notNull().default(0),
+    visitors: integer().notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.day] })],
+);
+
+/**
+ * Who has already been counted today: a salted one-way hash of the visitor's network address
+ * and browser, never the address itself. Rows older than yesterday are deleted.
+ */
+export const siteVisitorsSeen = pgTable(
+  "site_visitors_seen",
+  {
+    siteId: uuid()
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    day: date().notNull(),
+    hash: text().notNull(),
+    /** opens by this visitor today; past 20 a day they stop adding to views */
+    views: integer().notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.day, t.hash] }), index("site_visitors_seen_day_idx").on(t.day)],
+);

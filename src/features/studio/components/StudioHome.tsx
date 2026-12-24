@@ -2,6 +2,8 @@ import Link from "next/link";
 import { createSite } from "../actions";
 import { publicPath } from "../lib/slug";
 import type { StudioSite } from "../queries";
+import { VisitSummary } from "@/features/visits/components/VisitSummary";
+import type { VisitStats } from "@/features/visits/server";
 import styles from "./studio.module.css";
 
 const KINDS = [
@@ -13,7 +15,7 @@ const updated = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** Studio home: one block per product with the couple's projects and a create button. */
-export function StudioHome({ sites }: { sites: StudioSite[] }) {
+export function StudioHome({ sites, visits = {} }: { sites: StudioSite[]; visits?: Record<string, VisitStats> }) {
   return (
     <div className={styles.kinds}>
       {KINDS.map((k) => {
@@ -36,6 +38,7 @@ export function StudioHome({ sites }: { sites: StudioSite[] }) {
                       {s.status === "published" ? <span className={styles.mono}>{publicPath(s.kind, s.slug)}</span> : "Not published yet"}
                       <span> · Edited {updated(s.updatedAt)}</span>
                     </p>
+                    {s.status !== "draft" && <VisitSummary stats={visits[s.id]} live={s.status === "published"} />}
                     <div className={styles.siteActions}>
                       <Link className="btn btn-primary btn-sm" href={`/studio/${k.path}/${s.id}`}>Edit</Link>
                       {s.status === "published" && (

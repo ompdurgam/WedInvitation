@@ -50,7 +50,7 @@ export default function TermsPage() {
       <h2>5. Prices and payment</h2>
       <p>
         Prices are shown in Indian rupees on our <Link href="/#pricing">pricing section</Link> and may change; the price you
-        agreed to at purchase applies. Refunds are covered by our <Link href="/refund-policy">Refund Policy</Link>.
+        agreed to at purchase applies. All sales are final: we don&apos;t offer refunds, as set out in our <Link href="/refund-policy">Refund Policy</Link>.
       </p>
 
       <h2>6. Availability</h2>

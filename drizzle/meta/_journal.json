@@ -57,6 +57,20 @@
       "when": 1798081108136,
       "tag": "0007_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798128756660,
+      "tag": "0008_audit_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798135927467,
+      "tag": "0009_site_visits",
+      "breakpoints": true
     }
   ]
 }
