@@ -1,0 +1,25 @@
+/* Bottom sheet on phones; a small card in the corner on wider screens. */
+.sheet {
+  position: fixed; z-index: 90; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  padding: 1rem 1rem .9rem; border-radius: 1.25rem; background: #fff; color: var(--ink);
+  box-shadow: 0 24px 60px -20px rgba(36, 26, 28, .45), 0 0 0 1px var(--hairline);
+  animation: install-up .45s cubic-bezier(.2, .8, .2, 1);
+}
+@media (min-width: 640px) { .sheet { left: auto; right: 20px; bottom: 20px; width: 24rem } }
+@keyframes install-up { from { opacity: 0; transform: translateY(24px) } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none } }
+
+.row { display: flex; gap: 14px; align-items: center; padding-right: 28px }
+.icon { flex: none; border-radius: 14px; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .4) }
+.title { margin: 0; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; line-height: 1.2 }
+.text { margin: 4px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted) }
+.text b { color: var(--ink); font-weight: 600 }
+.share { vertical-align: -3px; color: #0a84ff }
+
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px }
+.actions :global(.btn) { min-height: 44px }
+
+.close {
+  position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: none; color: var(--muted); font-size: 1rem; cursor: pointer;
+}
