@@ -1,4 +1,4 @@
-export type ThemeKey = "classic" | "royal" | "botanical";
+export type ThemeKey = "classic" | "royal" | "botanical" | "blush" | "coastal" | "lavender";
 
 export type SiteTheme = {
   name: string;

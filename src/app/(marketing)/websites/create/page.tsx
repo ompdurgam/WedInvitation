@@ -61,7 +61,7 @@ export default async function WebsitesPage() {
             <p className="price-note">Paid once · online for 12 months · free to design</p>
             <div className="cta-row">
               <Link className="btn btn-primary" href="#studio">Start building, free →</Link>
-              <Link className="link-cta" href="#looks">See the three looks</Link>
+              <Link className="link-cta" href="#looks">See all six looks</Link>
             </div>
           </div>
           <HeroSample />

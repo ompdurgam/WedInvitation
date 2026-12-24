@@ -13,6 +13,9 @@ const COVERS: Record<ThemeKey, string> = {
   classic: samplePhoto("necklace-moment"),
   royal: samplePhoto("couple-path"),
   botanical: samplePhoto("garden-couple"),
+  blush: samplePhoto("smiling-bride"),
+  coastal: samplePhoto("rings-2"),
+  lavender: samplePhoto("bouquet"),
 };
 
 /** Demo content for the public sample sites, with every section filled in. */

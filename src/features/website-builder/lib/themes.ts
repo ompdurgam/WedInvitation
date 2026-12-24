@@ -34,6 +34,41 @@ export const THEMES: Record<ThemeKey, SiteTheme> = {
       "linear-gradient(180deg,#eef3ea 0%,#dbe6d3 100%)",
     heroFg: "#263023",
   },
+  blush: {
+    name: "Blush Garden",
+    desc: "Soft blush and peach with rose-gold touches: light, warm and romantic.",
+    dots: ["#fff6f3", "#e8b4ae", "#b45f6b"],
+    bg: "#fffaf8", fg: "#3b2a2c", muted: "#7d676a", accent: "#b45f6b", card: "#ffffff",
+    hero:
+      "radial-gradient(55% 35% at 50% 16%,rgba(255,255,255,.95),transparent 70%)," +
+      "radial-gradient(70% 45% at 12% 100%,rgba(244,190,180,.55),transparent 70%)," +
+      "radial-gradient(70% 45% at 90% 95%,rgba(250,214,190,.6),transparent 70%)," +
+      "linear-gradient(180deg,#fff5f1 0%,#fbe3dc 100%)",
+    heroFg: "#4a2f33",
+  },
+  coastal: {
+    name: "Coastal Breeze",
+    desc: "Powder blue, soft sand and sea-glass tones: airy and fresh.",
+    dots: ["#f4f8fb", "#a9cde0", "#3d7491"],
+    bg: "#f8fbfd", fg: "#1f3140", muted: "#5c6e7c", accent: "#3d7491", card: "#ffffff",
+    hero:
+      "radial-gradient(60% 38% at 50% 14%,rgba(255,255,255,.9),transparent 70%)," +
+      "radial-gradient(110% 45% at 50% 115%,rgba(236,222,196,.85),transparent 70%)," +
+      "linear-gradient(180deg,#e6f1f8 0%,#d6e8f2 55%,#f1e9da 100%)",
+    heroFg: "#1f3140",
+  },
+  lavender: {
+    name: "Lavender Mist",
+    desc: "Soft lilac and champagne with a dreamy glow: gentle and graceful.",
+    dots: ["#faf7fd", "#cbb8e3", "#7a5aa6"],
+    bg: "#fbf9fe", fg: "#2f2840", muted: "#6c6480", accent: "#7a5aa6", card: "#ffffff",
+    hero:
+      "radial-gradient(55% 35% at 50% 15%,rgba(255,255,255,.95),transparent 70%)," +
+      "radial-gradient(75% 45% at 10% 100%,rgba(203,184,227,.6),transparent 70%)," +
+      "radial-gradient(70% 40% at 92% 96%,rgba(240,222,190,.6),transparent 70%)," +
+      "linear-gradient(180deg,#f7f2fc 0%,#e9e0f5 100%)",
+    heroFg: "#3a3150",
+  },
 };
 
 export const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
