@@ -27,15 +27,18 @@ export function HeroDemo({ colours, children }: { colours: HeroColour[]; childre
 export function HeroColours({ design }: { design: string }) {
   const { colours, pick, setPick } = useHero();
   return (
-    <div className={styles.heroColours} role="radiogroup" aria-label={`${design} colours: changes the invitation in the phone`}>
-      {colours.map((c) => (
-        <label key={c.id} className={`${styles.heroColour} ${c.id === pick.id ? styles.heroColourOn : ""}`}>
-          <input type="radio" name="hero-colour" className="sr-only" checked={c.id === pick.id} onChange={() => setPick(c)} />
-          <i style={{ background: c.swatch }} aria-hidden />
-          <span>{c.label}</span>
-        </label>
-      ))}
-    </div>
+    <>
+      <p className={`${styles.siteDemoTitle} ${styles.inviteDemoTitle}`}>Your <em>invitation</em></p>
+      <div className={styles.heroColours} role="radiogroup" aria-label={`${design} colours: changes the invitation in the phone`}>
+        {colours.map((c) => (
+          <label key={c.id} className={`${styles.heroColour} ${c.id === pick.id ? styles.heroColourOn : ""}`}>
+            <input type="radio" name="hero-colour" className="sr-only" checked={c.id === pick.id} onChange={() => setPick(c)} />
+            <i style={{ background: c.swatch }} aria-hidden />
+            <span>{c.label}</span>
+          </label>
+        ))}
+      </div>
+    </>
   );
 }
 

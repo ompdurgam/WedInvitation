@@ -148,3 +148,6 @@
 .siteDemoTitle { margin: 0; font-family: var(--display); font-size: clamp(1.5rem, 4.5vw, 2rem); color: var(--ink); text-align: center }
 .siteDemoTitle em { font-style: italic; color: var(--primary) }
 .siteDemo .heroColours { margin: .5rem auto 1.25rem }
+/* "Your invitation" heading above the colour dots, lined up with them */
+.inviteDemoTitle { max-width: 34rem; margin-top: 1.75rem }
+.inviteDemoTitle + .heroColours { margin-top: .5rem }
