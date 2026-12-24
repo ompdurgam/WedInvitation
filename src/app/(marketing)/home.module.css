@@ -95,7 +95,7 @@
 @media (min-width: 768px) { .promises { grid-template-columns: repeat(3, 1fr); gap: 1.25rem } }
 .promise { padding: 1.4rem; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 16px 30px -26px rgba(90, 30, 45, .5); text-align: center }
 .promise b { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto; border-radius: 12px; background: #fbe3e3; color: var(--primary) }
-.promise h4 { margin: .8rem 0 .3rem; font-size: 1rem; color: #5a1a12 }
+.promise h3 { font-family: inherit; line-height: normal; text-wrap: wrap; font-weight: 700; margin: .8rem 0 .3rem; font-size: 1rem; color: #5a1a12 }
 .promise p { margin: 0; font-size: .875rem; line-height: 1.6; color: var(--muted) }
 
 /* ---------- how it works ---------- */
@@ -105,7 +105,7 @@
 @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem } }
 .steps li { padding: 1.6rem; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line) }
 .steps span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff; font-family: var(--display); font-size: 1.2rem }
-.steps h4 { margin: 1rem 0 .35rem; font-size: 1.1rem }
+.steps h3 { font-family: inherit; line-height: normal; text-wrap: wrap; font-weight: 700; color: inherit; margin: 1rem 0 .35rem; font-size: 1.1rem }
 .steps p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere }
 
 /* ---------- pricing ---------- */

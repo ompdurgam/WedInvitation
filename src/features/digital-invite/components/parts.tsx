@@ -35,7 +35,8 @@ export function BlurText({ text, className = "" }: { text: string; className?: s
   const words = text.split(" ");
   const starts = words.map((_, w) => words.slice(0, w).join("").length);
   return (
-    <p ref={ref} className={`blur-text ${inView ? "in" : ""} ${className}`} aria-label={text}>
+    <p ref={ref} className={`blur-text ${inView ? "in" : ""} ${className}`}>
+      <span className="sr-only">{text}</span>
       {words.map((word, w) => (
         <span key={w} aria-hidden className="word">
           {[...word].map((ch, c) => (
@@ -86,7 +87,7 @@ export function Carousel({ children }: { children: React.ReactNode[] }) {
         }}
       >
         <div className="track" style={{ transform: `translateX(-${i * 100}%)` }}>
-          {children.map((c, k) => <div className="slide" key={k} aria-hidden={k !== i}>{c}</div>)}
+          {children.map((c, k) => <div className="slide" key={k} aria-hidden={k !== i} inert={k !== i}>{c}</div>)}
         </div>
         <button type="button" className="arr prev" aria-label="Previous" onClick={() => go(i - 1)}>‹</button>
         <button type="button" className="arr next" aria-label="Next" onClick={() => go(i + 1)}>›</button>
@@ -216,7 +217,6 @@ export function Opener({ kind, names, initials, onOpen }: { kind: Opening; names
       <button
         type="button"
         className={`opener op-${kind}${kind === "envelope" ? " envelope" : ""}${state === "opening" ? " opening" : ""}`}
-        aria-label="Open the invitation"
         onClick={open}
         onPointerDown={(e) => (startY.current = e.clientY)}
         onPointerUp={(e) => { if (startY.current !== null && Math.abs(e.clientY - startY.current) > 30) open(); startY.current = null; }}

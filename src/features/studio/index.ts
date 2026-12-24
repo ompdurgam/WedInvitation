@@ -4,4 +4,4 @@ export { StudioHome } from "./components/StudioHome";
 export { WebsiteEditor, type EditorSite } from "./components/WebsiteEditor";
 export { InviteEditor } from "./components/InviteEditor";
 export { InvitePreviewClient } from "./components/InvitePreviewClient";
-export { COUPLE_SLUG, coupleSlug, publicPath } from "./lib/slug";
+export { COUPLE_SLUG, publicPath } from "./lib/slug";

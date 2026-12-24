@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { DESIGNS, designSlug, FAITH_LABELS, OPENING_LABELS, OPENINGS, type InviteData, type InviteSection } from "@/features/digital-invite";
 import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
-import { editorStyles as f, ItemTools, move, PhotoField, Text } from "@/features/website-builder";
+import { editorStyles as f, ItemTools, move, PhotoField, SectionToggles, Text } from "@/features/website-builder";
 import styles from "./studio.module.css";
 
 export type InviteStepProps = { data: InviteData; set: (patch: Partial<InviteData>) => void };
@@ -248,13 +248,8 @@ export function FinishStep({ data, set, onPublish, live }: InviteStepProps & { o
     <>
       <p className={f.panelTitle}>Sections</p>
       <p className={f.hint}>Switch off anything you don&apos;t need. Empty lists are hidden automatically.</p>
-      <div className={styles.chips} style={{ marginTop: 12 }}>
-        {INVITE_SECTIONS.map((k) => (
-          <label key={k} className={`pill ${data.hidden.includes(k) ? "" : "on"}`}>
-            <input type="checkbox" className="sr-only" checked={!data.hidden.includes(k)} onChange={() => toggle(k)} />
-            {data.hidden.includes(k) ? "○" : "●"} {INVITE_SECTION_LABELS[k]}
-          </label>
-        ))}
+      <div style={{ marginTop: 12 }}>
+        <SectionToggles className={styles.chips} keys={INVITE_SECTIONS} labels={INVITE_SECTION_LABELS} hidden={data.hidden} onToggle={toggle} />
       </div>
       <button type="button" className="btn btn-primary" style={{ marginTop: 24, width: "100%" }} onClick={onPublish}>
         {live ? "Share your invitation →" : "Publish your invitation →"}

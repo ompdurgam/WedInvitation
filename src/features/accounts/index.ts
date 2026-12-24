@@ -1,6 +1,7 @@
 // Accounts: customer logins (User ID + password, no OTP), made by sign-up or by an admin.
 // Server code (queries, actions) is imported from their own files by pages.
 export { AccountHeader } from "./components/AccountHeader";
+export { AuthCard } from "./components/AuthCard";
 export { ChangePasswordForm } from "./components/ChangePasswordForm";
 export { CreateCustomerForm } from "./components/CreateCustomerForm";
 export { CustomerActions } from "./components/CustomerActions";

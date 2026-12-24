@@ -153,7 +153,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
               {data.shuttle.map((s) => (
                 <div key={s.id}>
                   <Icon.bus />
-                  <h4>{s.label}</h4>
+                  <h3>{s.label}</h3>
                   <p>{s.route}</p>
                   <p className="accent">{s.time}</p>
                   <a className="map-btn" href={mapsUrl(s.maps)} target="_blank" rel="noopener noreferrer"><small>(Tap to view the stop)</small></a>
@@ -171,7 +171,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
               {data.hotels.map((h) => (
                 <div key={h.id}>
                   <Icon.hotel />
-                  <h4>{h.name}</h4>
+                  <h3>{h.name}</h3>
                   <p>{h.phone}</p>
                   <a className="map-btn" href={mapsUrl(h.maps)} target="_blank" rel="noopener noreferrer"><small>(Tap to open in Maps)</small></a>
                 </div>

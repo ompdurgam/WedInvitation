@@ -186,7 +186,7 @@ export default async function HomePage() {
                     {d.isNew && <span className={styles.new}>New</span>}
                   </div>
                   <div className={styles.designBody}>
-                    <div className={styles.dots} aria-label={`${d.colors.length} colours`}>
+                    <div className={styles.dots} role="img" aria-label={`${d.colors.length} colours`}>
                       {d.colors.map((c) => <i key={c.id} style={{ background: c.swatch }} />)}
                     </div>
                     <h3>{d.name}</h3>
@@ -224,7 +224,7 @@ export default async function HomePage() {
             {promises.map((p) => (
               <div key={p.title} className={styles.promise} data-reveal>
                 <b aria-hidden>{p.icon}</b>
-                <h4>{p.title}</h4>
+                <h3>{p.title}</h3>
                 <p>{p.text}</p>
               </div>
             ))}
@@ -243,7 +243,7 @@ export default async function HomePage() {
             {steps.map((s) => (
               <li key={s.n} data-reveal>
                 <span>{s.n}</span>
-                <h4>{s.title}</h4>
+                <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </li>
             ))}

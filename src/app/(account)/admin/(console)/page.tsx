@@ -119,55 +119,13 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 
       <div className={styles.dashRow}>
         <section className={styles.panel} aria-labelledby="follow-h">
-          <div className={styles.panelHead}>
-            <div>
-              <h2 id="follow-h">Follow up</h2>
-              <p className={styles.sub}>Working on a page but haven&apos;t paid</p>
-            </div>
-            <Link href="/admin/sites?state=draft&paid=no">See all</Link>
-          </div>
-          {d.unpaid.length === 0 ? (
-            <p className={styles.empty}>Nobody right now.</p>
-          ) : (
-            <ul className={styles.list}>
-              {d.unpaid.map((x) => (
-                <li key={x.id} className={`${styles.item} ${styles.clickRow}`}>
-                  <Avatar name={x.owner ?? x.username} />
-                  <div className={styles.itemMain}>
-                    <Link href={`/admin/customers/${x.ownerId}`} className={styles.rowLink}>{x.owner ?? x.username}</Link>
-                    <small>{KIND_LABEL[x.kind]} · edited {ago(x.updatedAt)}</small>
-                  </div>
-                  {waNumber(x.phone) ? <RemindButton siteId={x.id} label="Nudge" remindedAt={x.remindedAt} /> : <span className={styles.noPhone}>No phone</span>}
-                </li>
-              ))}
-            </ul>
-          )}
+          <PanelHead id="follow-h" title="Follow up" sub="Working on a page but haven't paid" href="/admin/sites?state=draft&paid=no" />
+          <PeopleList rows={d.unpaid} empty="Nobody right now." detail={(x) => `${KIND_LABEL[x.kind]} · edited ${ago(x.updatedAt)}`} end={(x) => <Remind x={x} label="Nudge" />} />
         </section>
         <div className={styles.stack}>
           <section className={styles.panel} aria-labelledby="exp-h">
-            <div className={styles.panelHead}>
-              <div>
-                <h2 id="exp-h">Going offline soon</h2>
-                <p className={styles.sub}>Live pages ending in the next 30 days</p>
-              </div>
-              <Link href="/admin/sites?state=expiring&sort=expiry">See all</Link>
-            </div>
-            {d.expiring.length === 0 ? (
-              <p className={styles.empty}>No live page runs out in the next 30 days.</p>
-            ) : (
-              <ul className={styles.list}>
-                {d.expiring.map((x) => (
-                  <li key={x.id} className={`${styles.item} ${styles.clickRow}`}>
-                    <Avatar name={x.owner ?? x.username} />
-                    <div className={styles.itemMain}>
-                      <Link href={`/admin/customers/${x.ownerId}`} className={styles.rowLink}>{x.owner ?? x.username}</Link>
-                      <small>{KIND_LABEL[x.kind]} · ends in {daysUntil(x.expiresAt!)} days</small>
-                    </div>
-                    {waNumber(x.phone) ? <RemindButton siteId={x.id} remindedAt={x.remindedAt} /> : <span className={styles.noPhone}>No phone</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <PanelHead id="exp-h" title="Going offline soon" sub="Live pages ending in the next 30 days" href="/admin/sites?state=expiring&sort=expiry" />
+            <PeopleList rows={d.expiring} empty="No live page runs out in the next 30 days." detail={(x) => `${KIND_LABEL[x.kind]} · ends in ${daysUntil(x.expiresAt!)} days`} end={(x) => <Remind x={x} />} />
           </section>
           <section className={styles.panel} aria-labelledby="prod-h">
             <div className={styles.panelHead}>
@@ -181,29 +139,8 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           </section>
         </div>
         <section className={styles.panel} aria-labelledby="wed-h">
-          <div className={styles.panelHead}>
-            <div>
-              <h2 id="wed-h">Weddings coming up</h2>
-              <p className={styles.sub}>Next 45 days</p>
-            </div>
-            <Link href="/admin/sites?sort=wedding">See all</Link>
-          </div>
-          {d.upcoming.length === 0 ? (
-            <p className={styles.empty}>No weddings in the next 45 days.</p>
-          ) : (
-            <ul className={styles.list}>
-              {d.upcoming.map((x) => (
-                <li key={x.id} className={`${styles.item} ${styles.clickRow}`}>
-                  <Avatar name={x.owner ?? x.username} />
-                  <div className={styles.itemMain}>
-                    <Link href={`/admin/customers/${x.ownerId}`} className={styles.rowLink}>{x.owner ?? x.username}</Link>
-                    <small>{KIND_LABEL[x.kind]} · {x.slug}</small>
-                  </div>
-                  <div className={styles.itemEnd}>{day(x.weddingDate)}</div>
-                </li>
-              ))}
-            </ul>
-          )}
+          <PanelHead id="wed-h" title="Weddings coming up" sub="Next 45 days" href="/admin/sites?sort=wedding" />
+          <PeopleList rows={d.upcoming} empty="No weddings in the next 45 days." detail={(x) => `${KIND_LABEL[x.kind]} · ${x.slug}`} end={(x) => <div className={styles.itemEnd}>{day(x.weddingDate)}</div>} />
         </section>
       </div>
 
@@ -218,4 +155,43 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
       </div>
     </>
   );
+}
+
+/** The heading row of an overview panel, with its "See all" link. */
+function PanelHead({ id, title, sub, href }: { id: string; title: string; sub: string; href: string }) {
+  return (
+    <div className={styles.panelHead}>
+      <div>
+        <h2 id={id}>{title}</h2>
+        <p className={styles.sub}>{sub}</p>
+      </div>
+      <Link href={href}>See all</Link>
+    </div>
+  );
+}
+
+type Person = { id: string; ownerId: string; owner: string | null; username: string };
+
+/** A list of customers; tapping a row opens that customer. */
+function PeopleList<T extends Person>({ rows, empty, detail, end }: { rows: T[]; empty: string; detail: (x: T) => string; end: (x: T) => React.ReactNode }) {
+  if (rows.length === 0) return <p className={styles.empty}>{empty}</p>;
+  return (
+    <ul className={styles.list}>
+      {rows.map((x) => (
+        <li key={x.id} className={`${styles.item} ${styles.clickRow}`}>
+          <Avatar name={x.owner ?? x.username} />
+          <div className={styles.itemMain}>
+            <Link href={`/admin/customers/${x.ownerId}`} className={styles.rowLink}>{x.owner ?? x.username}</Link>
+            <small>{detail(x)}</small>
+          </div>
+          {end(x)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** WhatsApp reminder button, or a note when the customer has no phone number. */
+function Remind({ x, label }: { x: { id: string; phone: string | null; remindedAt: React.ComponentProps<typeof RemindButton>["remindedAt"] }; label?: string }) {
+  return waNumber(x.phone) ? <RemindButton siteId={x.id} label={label} remindedAt={x.remindedAt} /> : <span className={styles.noPhone}>No phone</span>;
 }

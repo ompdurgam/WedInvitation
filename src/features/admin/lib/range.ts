@@ -40,7 +40,7 @@ const YMD = /^\d{4}-\d{2}-\d{2}$/;
 export const istDay = (d: Date) => new Date(d.getTime() + IST).toISOString().slice(0, 10);
 
 /** Midnight in India at the start of a YYYY-MM-DD day. */
-export function istMidnight(ymd: string): Date {
+function istMidnight(ymd: string): Date {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d) - IST);
 }

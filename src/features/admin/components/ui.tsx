@@ -6,6 +6,8 @@ import type { EventRow } from "../queries";
 import { ago, dateTime } from "../lib/format";
 import { hrefWith } from "../lib/params";
 import { RANGE_PRESETS, type ChartPoint, type Range } from "../lib/range";
+import { remindLabel, waNumber } from "../lib/remind";
+import { publicPath } from "@/features/studio";
 import styles from "./admin.module.css";
 
 export { styles as adminStyles };
@@ -34,7 +36,7 @@ const ICONS = {
 } as const;
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name }: { name: IconName }) {
+function Icon({ name }: { name: IconName }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {ICONS[name]}
@@ -43,7 +45,7 @@ export function Icon({ name }: { name: IconName }) {
 }
 
 /** The change against the previous period, as a small coloured badge. */
-export function DeltaBadge({ delta, period, upIsBad }: { delta: number | null | undefined; period?: string; upIsBad?: boolean }) {
+function DeltaBadge({ delta, period, upIsBad }: { delta: number | null | undefined; period?: string; upIsBad?: boolean }) {
   if (delta === undefined) return null;
   if (delta === null) {
     return (
@@ -230,7 +232,7 @@ export function ColumnChart({ label, points, format, valueName, keyName = "Perio
 }
 
 /** A round axis top: 0 → 4, 7 → 8, 1234 → 1500, 59900 → 60000 */
-export function niceMax(v: number): number {
+function niceMax(v: number): number {
   if (v <= 0) return 4;
   const mag = 10 ** Math.floor(Math.log10(v));
   const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((m) => m * mag >= v) ?? 10;
@@ -329,5 +331,25 @@ export function ExportLink({ kind, label = "Export CSV" }: { kind: "customers" |
       </svg>
       {label}
     </a>
+  );
+}
+
+/**
+ * The quick links on a page row: a WhatsApp reminder when one is due and the customer has a phone,
+ * Edit in the builder, and View once it is live.
+ */
+export function SiteLinks({ site, phone, remindedAt, dark = false }: {
+  site: { id: string; kind: "website" | "digital_invite"; slug: string; state: "live" | "draft" | "expired"; expiresAt: Date | null };
+  phone: string | null;
+  remindedAt?: Date | null;
+  dark?: boolean;
+}) {
+  const remind = waNumber(phone) ? remindLabel(site.state, site.expiresAt) : null;
+  return (
+    <>
+      {remind && <RemindButton siteId={site.id} label={remind} remindedAt={remindedAt} />}
+      <Link className={`${styles.btnPlain} ${styles.btnSmall}${dark ? ` ${styles.btnDark}` : ""}`} href={`/studio/${site.kind === "website" ? "website" : "invitation"}/${site.id}`}>Edit</Link>
+      {site.state === "live" && <a className={`${styles.btnPlain} ${styles.btnSmall}`} href={publicPath(site.kind, site.slug)} target="_blank" rel="noopener noreferrer">View ↗</a>}
+    </>
   );
 }

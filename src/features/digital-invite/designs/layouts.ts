@@ -19,7 +19,7 @@ export type InviteLayout = {
 const L = (hero: InviteLayout["hero"], title: InviteLayout["title"], itinerary: InviteLayout["itinerary"], memories: InviteLayout["memories"], countdown: InviteLayout["countdown"]): InviteLayout =>
   ({ hero, title, itinerary, memories, countdown });
 
-export const DESIGN_LAYOUTS: Record<string, InviteLayout> = {
+const DESIGN_LAYOUTS: Record<string, InviteLayout> = {
   aquarelle: L("fade", "script", "grid", "grid", "boxes"),
   lineart: L("frame", "rule", "timeline", "mosaic", "inline"),
   canvas: L("arch", "script", "list", "polaroid", "circles"),

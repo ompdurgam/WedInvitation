@@ -120,3 +120,26 @@ export function ItemTools({ onUp, onDown, onRemove, label }: { onUp?: () => void
     </div>
   );
 }
+
+/** On/off pills for the optional sections of a page; a section is "on" unless it is in `hidden`. */
+export function SectionToggles<K extends string>({ keys, labels, hidden, onToggle, className }: {
+  keys: readonly K[];
+  labels: Record<K, string>;
+  hidden: readonly K[];
+  onToggle: (k: K) => void;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      {keys.map((k) => {
+        const off = hidden.includes(k);
+        return (
+          <label key={k} className={`pill ${off ? "" : "on"}`}>
+            <input type="checkbox" className="sr-only" checked={!off} onChange={() => onToggle(k)} />
+            {off ? "○" : "●"} {labels[k]}
+          </label>
+        );
+      })}
+    </div>
+  );
+}

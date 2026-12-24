@@ -7,7 +7,6 @@ import { cookies, headers } from "next/headers";
 import { db, schema } from "@/db";
 import { SESSION_COOKIE } from "./cookie";
 
-export { SESSION_COOKIE };
 const SESSION_DAYS = 30;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -17,9 +16,13 @@ export async function createSession(userId: string) {
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
 
-  await db.insert(schema.sessions).values({ id: hashToken(token), userId, expiresAt, userAgent });
-  // housekeeping: drop this user's expired sessions
-  await db.delete(schema.sessions).where(and(eq(schema.sessions.userId, userId), lt(schema.sessions.expiresAt, new Date())));
+  // Housekeeping runs alongside the insert: drop this user's expired sessions, and on about one
+  // sign-in in fifty everyone's, so sessions of people who never come back don't pile up.
+  const expired = lt(schema.sessions.expiresAt, new Date());
+  await Promise.all([
+    db.insert(schema.sessions).values({ id: hashToken(token), userId, expiresAt, userAgent }),
+    db.delete(schema.sessions).where(Math.random() < 0.02 ? expired : and(eq(schema.sessions.userId, userId), expired)),
+  ]);
 
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -30,14 +33,16 @@ export async function createSession(userId: string) {
   });
 }
 
-/** The session row for the current cookie, if it exists and hasn't expired. */
-export async function readSession() {
+/** The active user behind this request's session cookie, in one query (session joined to user). */
+export async function readSessionUser() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
+  const u = schema.users;
   const [row] = await db
-    .select()
+    .select({ id: u.id, username: u.username, name: u.name, role: u.role, mustChangePassword: u.mustChangePassword })
     .from(schema.sessions)
-    .where(and(eq(schema.sessions.id, hashToken(token)), gt(schema.sessions.expiresAt, new Date())))
+    .innerJoin(u, eq(u.id, schema.sessions.userId))
+    .where(and(eq(schema.sessions.id, hashToken(token)), gt(schema.sessions.expiresAt, new Date()), eq(u.isActive, true)))
     .limit(1);
   return row ?? null;
 }

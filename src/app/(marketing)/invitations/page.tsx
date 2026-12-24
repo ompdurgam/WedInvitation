@@ -3,7 +3,8 @@ import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { AutoScrollFrame, Marquee, Petals } from "@/components/motion";
 import { JsonLd, faqLd, serviceLd } from "@/components/seo/JsonLd";
-import { Faq, type FaqItem } from "@/components/ui/Faq";
+import { FaqSection, type FaqItem } from "@/components/ui/Faq";
+import { FeatureGrid } from "@/components/ui/FeatureGrid";
 import { inr, salePrice, wasPrice } from "@/features/pricing";
 import { getPricing } from "@/features/pricing/lib/store";
 import { DESIGNS, DesignCatalog } from "@/features/digital-invite";
@@ -90,24 +91,11 @@ export default async function DigitalInvitationsPage() {
             <p className="eyebrow">Included</p>
             <h2>What&apos;s in your <em>digital invitation?</em></h2>
           </div>
-          <div className="grid-3">
-            {included.map((f) => (
-              <div className="card card-lift" key={f.title}>
-                <div className="icon-badge">{f.icon}</div>
-                <h3 style={{ fontSize: "1.3rem" }}>{f.title}</h3>
-                <p>{f.text}</p>
-              </div>
-            ))}
-          </div>
+          <FeatureGrid items={included} />
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap" style={{ maxWidth: "48rem" }}>
-          <div className="center section-head"><p className="eyebrow">FAQ</p><h2>Good questions</h2></div>
-          <Faq items={faqs} />
-        </div>
-      </section>
+      <FaqSection items={faqs} />
 
       <div className="band-wrap">
         <div className="band">

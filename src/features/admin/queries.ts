@@ -473,7 +473,7 @@ export async function exportEvents(limit = 20000) {
  * Sessions are keyed by the hash of the cookie token. The admin pages only ever see a short
  * reference to it (never the full hash), and actions look the session up by that reference.
  */
-export const sessionRef = (hash: string) => hash.slice(0, 16);
+const sessionRef = (hash: string) => hash.slice(0, 16);
 
 export async function listSessions() {
   await requireAdmin();

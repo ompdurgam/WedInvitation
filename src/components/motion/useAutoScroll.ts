@@ -40,7 +40,6 @@ export function useAutoScroll(
 
     let raf = 0;
     let last = 0;
-    let visible = false;
     let hovering = false;
     let holdUntil = performance.now() + startDelay;
     let pos = -1;
@@ -54,7 +53,11 @@ export function useAutoScroll(
     const onLeave = () => { hovering = false; pause(1200); };
     const onTouch = () => pause(5000);
 
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.25 });
+    // Only animate while the preview is on screen: no frame loop runs for an off-screen phone.
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+      else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }, { threshold: 0.25 });
     io.observe(host);
     host.addEventListener("pointerenter", onEnter);
     host.addEventListener("pointerleave", onLeave);
@@ -78,7 +81,7 @@ export function useAutoScroll(
       raf = requestAnimationFrame(tick);
       const dt = last ? Math.min(t - last, 50) : 16;
       last = t;
-      if (!visible || hovering || t < holdUntil) return;
+      if (hovering || t < holdUntil) return;
       const s = scroller();
       if (!s) return;
       const max = s.scrollHeight - s.clientHeight;
@@ -99,8 +102,6 @@ export function useAutoScroll(
       }
       s.scrollTo({ top: pos, behavior: "instant" });
     };
-    raf = requestAnimationFrame(tick);
-
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);

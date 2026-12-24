@@ -150,14 +150,6 @@ export function wrapLines(ctx: Ctx, text: string, max: number) {
   return lines;
 }
 
-/** Largest font size (≤ max) at which `text` fits in `width`. */
-export function fitSize(ctx: Ctx, text: string, font: (px: number) => string, max: number, width: number) {
-  let px = max;
-  ctx.font = font(px);
-  while (px > 36 && ctx.measureText(text).width > width) ctx.font = font((px -= 4));
-  return px;
-}
-
 export function spaced(ctx: Ctx, text: string, x: number, y: number, spacing: string) {
   ctx.letterSpacing = spacing;
   ctx.fillText(text, x, y);
