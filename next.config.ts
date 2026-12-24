@@ -64,6 +64,8 @@ const nextConfig: NextConfig = {
       { source: "/", headers: [portalCsp] },
       { source: "/:first((?!(?:w|website)(?:/|$))[^/]+)/:rest*", headers: [portalCsp] },
       // signed-in pages must never be cached by shared caches or the back/forward cache
+      // the service worker must update as soon as it changes
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       ...["/studio", "/studio/:path*", "/admin", "/admin/:path*", "/login"].map((source) => ({
         source,
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
