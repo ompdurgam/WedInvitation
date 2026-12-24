@@ -41,6 +41,14 @@ export const DESIGN_MEDIA: Record<string, DesignMedia> = {
   jinendra: { motif: "lotus", cover: { src: p("zinnias"), focus: "50% 40%" }, memories: [p("floral-decor"), p("rings"), p("henna-hand")] },
   padma: { motif: "lotus", cover: { src: p("dahlia-couple"), focus: "50% 30%" }, memories: [p("zinnias"), p("rings-2"), p("couple-path")] },
   lagan: { motif: "florals", cover: { src: p("bouquet"), focus: "50% 35%" }, memories: [p("dahlia-couple"), p("dress-detail"), p("rings")] },
+  celestial: { motif: "stars", cover: { src: p("rings-2"), focus: "50% 55%" }, memories: [p("couple-path"), p("rings"), p("bouquet")] },
+  boho: { motif: "botanical", cover: { src: p("zinnias"), focus: "50% 45%" }, memories: [p("garden-couple"), p("bouquet"), p("dress-detail")] },
+  haveli: { motif: "royal", cover: { src: p("hawa-mahal"), focus: "50% 35%" }, memories: [p("bride-lehenga"), p("laxmi-vilas"), p("henna-bangles")] },
+  velvet: { motif: "deco", cover: { src: p("necklace-moment"), focus: "50% 35%" }, memories: [p("indian-couple"), p("rings"), p("floral-decor")] },
+  manuscript: { motif: "flourish", cover: { src: p("dress-detail"), focus: "50% 40%" }, memories: [p("couple-path"), p("rings-2"), p("bouquet")] },
+  wisteria: { motif: "florals", cover: { src: p("smiling-bride"), focus: "50% 25%" }, memories: [p("bouquet"), p("floral-decor"), p("dahlia-couple")] },
+  kasavu: { motif: "kalash", cover: { src: p("indian-couple"), focus: "50% 30%" }, memories: [p("henna-hand"), p("necklace-moment"), p("mysore-palace")] },
+  qamar: { motif: "crescent", cover: { src: p("bouquet"), focus: "50% 35%" }, memories: [p("rings"), p("floral-decor"), p("henna-bangles")] },
   royal: { motif: "royal", cover: { src: p("hawa-mahal"), focus: "50% 30%" }, memories: [p("indian-couple"), p("necklace-moment"), p("mysore-palace")] },
 };
 

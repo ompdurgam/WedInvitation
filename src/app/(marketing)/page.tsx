@@ -74,7 +74,7 @@ function buildPlans(p: Pricing): Plan[] {
     price: sale("invitation"), was: wasPrice(p.invitation),
     href: "/invitations",
     cta: "See invitations",
-    points: [`${DESIGNS.length} designs that open from an envelope`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
+    points: [`${DESIGNS.length} designs, 6 opening animations`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
   },
   {
     tier: "Website",

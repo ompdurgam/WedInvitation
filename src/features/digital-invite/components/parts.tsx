@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMounted } from "@/hooks/useMounted";
+import type { Opening } from "../designs/types";
 
 /** true once the element has scrolled into view (fires once). */
 function useInView<T extends Element>(threshold = 0.15) {
@@ -95,8 +96,104 @@ export function Carousel({ children }: { children: React.ReactNode[] }) {
   );
 }
 
-/** Full-screen envelope over the invitation. Tap (or swipe) to open it. */
-export function Envelope({ names, initials, onOpen }: { names: [string, string]; initials: string; onOpen: () => void }) {
+/** Names and tap prompt, shared by the openers that show them on a paper plaque. */
+function Plaque({ names, kicker }: { names: [string, string]; kicker?: string }) {
+  return (
+    <div className="op-plaque">
+      {kicker && <small>{kicker}</small>}
+      <b>{names[0]}</b>
+      <i>&amp;</i>
+      <b>{names[1]}</b>
+    </div>
+  );
+}
+
+/** The artwork of each opening; the screen around it is shared (see Opener). */
+function OpenerArt({ kind, names, seal }: { kind: Opening; names: [string, string]; seal: string }) {
+  switch (kind) {
+    case "curtain":
+      return (
+        <>
+          <span className="cur l" />
+          <span className="cur r" />
+          <span className="valance" />
+          <Plaque names={names} kicker="Together with their families" />
+        </>
+      );
+    case "doors":
+      return (
+        <>
+          <span className="door l"><i className="knocker" /></span>
+          <span className="door r"><i className="knocker" /></span>
+          <span className="lintel" />
+          <Plaque names={names} kicker="You are invited" />
+          <div className="seal">{seal}</div>
+        </>
+      );
+    case "scroll":
+      return (
+        <div className="scroll">
+          <span className="rod top" />
+          <div className="sheet">
+            <small>A royal proclamation</small>
+            <b>{names[0]}</b>
+            <i>&amp;</i>
+            <b>{names[1]}</b>
+            <span className="sheet-rule" />
+            <small>request the honour of your presence</small>
+          </div>
+          <span className="rod bot" />
+        </div>
+      );
+    case "gatefold":
+      return (
+        <>
+          <span className="flap t" />
+          <span className="flap b" />
+          <span className="band" />
+          <div className="seal">{seal}</div>
+          <div className="env-names">{names[0]} &amp; {names[1]}</div>
+        </>
+      );
+    case "iris":
+      return (
+        <>
+          <span className="glow" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <i key={k} className="spark" style={{ "--k": k } as React.CSSProperties} />)}
+          <div className="ring"><span>{seal}</span></div>
+          <div className="env-names">{names[0]}<br />&amp;<br />{names[1]}</div>
+        </>
+      );
+    default:
+      return (
+        <>
+          <div className="env-names">{names[0]}<br />&amp;<br />{names[1]}</div>
+          {/* side and bottom folds */}
+          <svg className="env-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <path d="M0 71 L50 55 L100 66" fill="none" stroke="var(--env-line)" strokeWidth=".25" vectorEffect="non-scaling-stroke" />
+            <path d="M0 71 L50 55 L100 66 L100 100 L0 100Z" fill="rgba(255,255,255,.06)" />
+          </svg>
+          {/* top flap */}
+          <svg className="env-top" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <path d="M0 0 H100 V39 L50 55 L0 35Z" fill="var(--env)" stroke="var(--env-line)" strokeWidth=".25" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <div className="seal">{seal}</div>
+        </>
+      );
+  }
+}
+
+const CTA: Record<Opening, string> = {
+  envelope: "Tap here to open!",
+  curtain: "Tap to raise the curtain",
+  doors: "Tap to open the doors",
+  scroll: "Tap to unroll",
+  gatefold: "Tap to untie the ribbon",
+  iris: "Tap to begin",
+};
+
+/** Full-screen opening over the invitation (envelope, curtains, doors…). Tap (or swipe) to open it. */
+export function Opener({ kind, names, initials, onOpen }: { kind: Opening; names: [string, string]; initials: string; onOpen: () => void }) {
   const [state, setState] = useState<"closed" | "opening" | "gone">("closed");
   const startY = useRef<number | null>(null);
 
@@ -118,24 +215,14 @@ export function Envelope({ names, initials, onOpen }: { names: [string, string];
     <div className="env-screen">
       <button
         type="button"
-        className={`envelope ${state === "opening" ? "opening" : ""}`}
+        className={`opener op-${kind}${kind === "envelope" ? " envelope" : ""}${state === "opening" ? " opening" : ""}`}
         aria-label="Open the invitation"
         onClick={open}
         onPointerDown={(e) => (startY.current = e.clientY)}
         onPointerUp={(e) => { if (startY.current !== null && Math.abs(e.clientY - startY.current) > 30) open(); startY.current = null; }}
       >
-        <div className="env-names">{names[0]}<br />&amp;<br />{names[1]}</div>
-        {/* side and bottom folds */}
-        <svg className="env-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <path d="M0 71 L50 55 L100 66" fill="none" stroke="var(--env-line)" strokeWidth=".25" vectorEffect="non-scaling-stroke" />
-          <path d="M0 71 L50 55 L100 66 L100 100 L0 100Z" fill="rgba(255,255,255,.06)" />
-        </svg>
-        {/* top flap */}
-        <svg className="env-top" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <path d="M0 0 H100 V39 L50 55 L0 35Z" fill="var(--env)" stroke="var(--env-line)" strokeWidth=".25" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <div className="seal">{initials.replace("&", " & ").replace(/\s+/g, "")}</div>
-        <div className="env-cta"><small>We have an announcement…</small><span>Tap here to open!</span></div>
+        <OpenerArt kind={kind} names={names} seal={initials.replace("&", " & ").replace(/\s+/g, "")} />
+        <div className="env-cta"><small>We have an announcement…</small><span>{CTA[kind]}</span></div>
       </button>
     </div>
   );

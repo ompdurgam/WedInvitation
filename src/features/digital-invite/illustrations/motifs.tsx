@@ -28,7 +28,8 @@ export type MotifName =
   | "crescent"
   | "ikonkar"
   | "doves"
-  | "lotus";
+  | "lotus"
+  | "stars";
 
 type Motif = { corner: ReactNode; divider: ReactNode };
 
@@ -165,6 +166,10 @@ const Lotus = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
     ))}
     <path d="M-16 2H16" strokeOpacity=".5" />
   </g>
+);
+
+const Star = ({ x, y, s = 1, fill = "currentColor" }: { x: number; y: number; s?: number; fill?: string }) => (
+  <path transform={`translate(${x} ${y}) scale(${s})`} d="M0-10L2.4-2.4L10 0L2.4 2.4L0 10L-2.4 2.4L-10 0L-2.4-2.4Z" fill={fill} />
 );
 
 /** Line + centre ornament + line, the shared divider layout. */
@@ -625,6 +630,30 @@ export const MOTIFS: Record<MotifName, Motif> = {
     divider: (
       <Rule gap={30}>
         <Lotus x={120} y={30} s={0.9} />
+      </Rule>
+    ),
+  },
+
+  stars: {
+    corner: (
+      <>
+        <g fill="none" stroke="currentColor" strokeOpacity=".45" strokeWidth=".7">
+          <path d="M30 4V30M70 4V52M100 4V22" />
+          <path d="M14 70L38 84L60 76L74 98" strokeDasharray="2 3" />
+        </g>
+        <path d="M36 30A12 12 0 1 0 36 54A9.5 9.5 0 1 1 36 30Z" transform="translate(-6 0)" fill={W1} stroke="currentColor" strokeWidth=".9" />
+        <Star x={70} y={58} s={0.75} fill={W3} />
+        <Star x={100} y={27} s={0.55} />
+        {[[14, 70], [38, 84], [60, 76], [74, 98]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2" fill="currentColor" />)}
+        <Star x={10} y={16} s={0.35} />
+        <Star x={52} y={18} s={0.3} />
+      </>
+    ),
+    divider: (
+      <Rule gap={30}>
+        <Star x={120} y={20} s={1.2} fill={W3} />
+        <Star x={98} y={14} s={0.45} />
+        <Star x={142} y={26} s={0.45} />
       </Rule>
     ),
   },

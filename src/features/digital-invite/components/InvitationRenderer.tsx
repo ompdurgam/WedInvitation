@@ -7,16 +7,17 @@ import { Petals } from "@/components/motion";
 import { mediaFor } from "../designs/media";
 import { layoutFor } from "../designs/layouts";
 import { designSlug } from "../designs/registry";
-import type { ColorVariant, DesignSpec } from "../designs/types";
+import { OPENINGS, type ColorVariant, type DesignSpec, type Opening } from "../designs/types";
 import { dateLabel, dateWithOffset, defaultInviteData, initials, mapsUrl, qrUrl } from "../lib/invite";
 import type { InviteData, InviteSection } from "../lib/types";
 import { ArtCorner, ArtDivider } from "../illustrations/motifs";
 import { Icon, Sprig } from "./icons";
-import { BlurText, Carousel, Countdown, Envelope, Reveal, useChime } from "./parts";
+import { BlurText, Carousel, Countdown, Opener, Reveal, useChime } from "./parts";
 import { RsvpForm } from "./RsvpForm";
 import "../styles/base.css";
 import "../styles/designs.css";
 import "../styles/layouts.css";
+import "../styles/openers.css";
 
 type Props = {
   design: DesignSpec;
@@ -47,6 +48,8 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
   const media = mediaFor(design.id);
   const layout = layoutFor(design.id);
   const show = (k: InviteSection) => !data.hidden.includes(k);
+  // the couple's pick wins over the design's own opening
+  const opening: Opening = OPENINGS.find((o) => o === data.opening) ?? design.opening ?? "envelope";
 
   const copyUpi = async () => {
     await navigator.clipboard.writeText(data.upi);
@@ -79,7 +82,7 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
       </svg>
 
       {!startOpen && !embed && (
-        <Envelope names={[couple.one, couple.two]} initials={initials(couple.one, couple.two)} onOpen={() => { setOpened(true); chime.start(); }} />
+        <Opener kind={opening} names={[couple.one, couple.two]} initials={initials(couple.one, couple.two)} onOpen={() => { setOpened(true); chime.start(); }} />
       )}
 
       <button type="button" className="music" aria-label={chime.playing ? "Pause music" : "Play music"} onClick={chime.toggle}>

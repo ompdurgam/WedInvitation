@@ -1,0 +1,76 @@
+/* Winter collection: one design for each opening animation. */
+
+/* Moonflower (celestial): starry night, glowing names */
+.inv[data-design=celestial] .inv-col {
+  background:
+    radial-gradient(1.2px 1.2px at 15% 20%, #fff9 50%, transparent), radial-gradient(1px 1px at 65% 45%, #fff7 50%, transparent),
+    radial-gradient(1.6px 1.6px at 35% 75%, #fff8 50%, transparent), radial-gradient(1px 1px at 85% 85%, #fff6 50%, transparent),
+    var(--paper);
+  background-size: 160px 200px, 230px 250px, 290px 310px, 190px 170px, auto;
+}
+.inv[data-design=celestial][data-color=dawn] .inv-col { background: linear-gradient(180deg, var(--wash2), var(--paper) 40%) }
+.inv[data-design=celestial] .couple, .inv[data-design=celestial] .title { color: var(--accent); text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent) }
+.inv[data-design=celestial] .title { font-size: 1.7rem; letter-spacing: .32em }
+.inv[data-design=celestial] .title::before { content: "✦"; display: block; margin-bottom: .6rem; font-size: .8rem; letter-spacing: 0 }
+.inv[data-design=celestial] .panel { margin: 0 .75rem; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 999px 999px 18px 18px; padding-top: 3.25rem; background: color-mix(in srgb, var(--wash1) 30%, transparent) }
+.inv[data-design=celestial] form { background: color-mix(in srgb, var(--wash1) 55%, transparent) }
+
+/* Bougainvillea (boho): sun arches and a woven border */
+.inv[data-design=boho] .inv-col { background: radial-gradient(120% 40% at 50% 0, color-mix(in srgb, var(--wash1) 55%, transparent), transparent 70%), var(--paper) }
+.inv[data-design=boho] .title { color: var(--accent); font-size: 3.1rem }
+.inv[data-design=boho] .panel { margin: 0 1rem; padding-top: 3.25rem; border-radius: 999px 999px 0 0; background: color-mix(in srgb, var(--wash1) 45%, var(--paper)) }
+.inv[data-design=boho] .panel::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: repeating-linear-gradient(135deg, var(--accent) 0 4px, transparent 4px 9px); opacity: .55 }
+.inv[data-design=boho] .panel.panel--alt { background: color-mix(in srgb, var(--wash3) 30%, var(--paper)) }
+.inv[data-design=boho] .quote { color: var(--accent) }
+
+/* Champa (haveli): jharokha windows, gold scallops */
+.inv[data-design=haveli] .inv-col { border-inline: 8px solid transparent; border-image: repeating-linear-gradient(180deg, var(--line) 0 8px, var(--accent) 8px 12px, var(--paper) 12px 16px) 8 }
+.inv[data-design=haveli] .couple { color: var(--accent) }
+.inv[data-design=haveli] .panel { margin: 0 .5rem; padding-top: 3.75rem; border: 2px solid var(--line); border-radius: 50% 50% 8px 8px / 64px 64px 8px 8px; background: var(--paper);
+  box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px color-mix(in srgb, var(--accent) 45%, transparent) }
+.inv[data-design=haveli] .panel::before { content: ""; position: absolute; top: 14px; left: 50%; width: 46px; height: 46px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, var(--line) 0 3px, transparent 3.5px), conic-gradient(from 0deg, var(--accent) 0 12.5%, transparent 0 25%, var(--accent) 0 37.5%, transparent 0 50%, var(--accent) 0 62.5%, transparent 0 75%, var(--accent) 0 87.5%, transparent 0); opacity: .25 }
+.inv[data-design=haveli] .quote { color: var(--accent); font-style: italic }
+
+/* Carnation (velvet): plush panels with gold fringe */
+.inv[data-design=velvet] .title { font-size: 2rem; letter-spacing: .14em; color: var(--accent) }
+.inv[data-design=velvet] .couple { font-style: italic }
+.inv[data-design=velvet] .panel { margin: 0 .75rem; color: #fff; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, #000), var(--accent) 30% 70%, color-mix(in srgb, var(--accent) 80%, #000)); box-shadow: 0 18px 30px -20px rgba(0, 0, 0, .6) }
+.inv[data-design=velvet] .panel::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 6px) }
+.inv[data-design=velvet] .panel .accent, .inv[data-design=velvet] .panel .lines, .inv[data-design=velvet] .panel svg, .inv[data-design=velvet] .panel .map-btn { color: #fff }
+.inv[data-design=velvet] .panel .copy { color: #fff; border-color: #fff }
+.inv[data-design=velvet] .panel .env-icon, .inv[data-design=velvet] .panel .env-icon svg { color: #fff }
+.inv[data-design=velvet] .panel form { color: var(--ink) }
+.inv[data-design=velvet] .quote { color: var(--accent); font-style: italic }
+
+/* Chrysanthemum (manuscript): aged paper, ink rules, a red wax seal */
+.inv[data-design=manuscript] .inv-col { background: radial-gradient(ellipse at 50% 30%, var(--paper), color-mix(in srgb, var(--paper) 80%, var(--wash3)) 140%); box-shadow: inset 0 0 80px color-mix(in srgb, var(--wash3) 55%, transparent), 0 20px 60px -20px rgba(0, 0, 0, .25) }
+.inv[data-design=manuscript] .title { color: var(--accent) }
+.inv[data-design=manuscript] .panel { margin: 0 1rem; border-block: 1px solid var(--line); background: none }
+.inv[data-design=manuscript] .panel::before, .inv[data-design=manuscript] .panel::after { content: "❦"; position: absolute; left: 50%; transform: translate(-50%, -50%); padding: 0 .6rem; background: var(--paper); color: var(--accent); font-size: 1.1rem; line-height: 1 }
+.inv[data-design=manuscript] .panel::before { top: 0 }
+.inv[data-design=manuscript] .panel::after { top: 100% }
+.inv[data-design=manuscript] .quote { font-style: italic; color: var(--accent) }
+.inv[data-design=manuscript] .heart { width: 46px; height: 46px; margin: 1.5rem auto 0; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--seal) 60%, #fff), var(--seal) 55%, color-mix(in srgb, var(--seal) 70%, #000)); color: rgba(255, 255, 255, .8); font-size: 1rem }
+
+/* Wisteria: hanging blooms over each section */
+.inv[data-design=wisteria] .block::before { content: ""; display: block; height: 34px; margin: 0 -1rem .5rem;
+  background: radial-gradient(ellipse 5px 7px at 50% 4px, var(--wash1) 98%, transparent) 0 0 / 22px 34px, radial-gradient(ellipse 4px 6px at 50% 15px, var(--accent) 98%, transparent) 0 0 / 22px 34px, radial-gradient(ellipse 3px 5px at 50% 25px, var(--line) 98%, transparent) 0 0 / 22px 34px;
+  background-repeat: repeat-x; opacity: .75 }
+.inv[data-design=wisteria] .title { color: var(--accent) }
+.inv[data-design=wisteria] .panel { margin: 0 .75rem; border-radius: 26px; background: color-mix(in srgb, var(--wash1) 35%, var(--paper)) }
+
+/* Crossandra (kasavu): cream with a gold kasavu border */
+.inv[data-design=kasavu] .inv-col { border-inline: 10px solid transparent; border-image: linear-gradient(90deg, var(--line) 0 30%, var(--paper) 30% 45%, var(--accent) 45% 60%, var(--paper) 60% 75%, var(--line) 75%) 10 }
+.inv[data-design=kasavu] .couple { color: var(--accent) }
+.inv[data-design=kasavu] .panel { margin: 0 .75rem; background: var(--paper); border-block: 8px solid transparent; border-image: linear-gradient(180deg, var(--line) 0 40%, transparent 40% 60%, var(--line) 60%) 8 }
+.inv[data-design=kasavu] .block::after { content: "❁"; color: var(--accent); display: block; margin-top: 1rem; font-size: 1.1rem; opacity: .85 }
+.inv[data-design=kasavu] .quote { color: var(--accent) }
+
+/* Narcissus (qamar): arabesque lattice and soft arches */
+.inv[data-design=qamar] .inv-col { background-color: var(--paper);
+  background-image: radial-gradient(circle at 0 0, transparent 13px, color-mix(in srgb, var(--line) 22%, transparent) 14px, transparent 15px), radial-gradient(circle at 100% 100%, transparent 13px, color-mix(in srgb, var(--line) 22%, transparent) 14px, transparent 15px);
+  background-size: 28px 28px }
+.inv[data-design=qamar] .panel { margin: 0 .75rem; padding-top: 3.5rem; border: 1.5px solid var(--line); border-radius: 50% 50% 14px 14px / 90px 90px 14px 14px; background: color-mix(in srgb, var(--wash2) 85%, var(--paper)) }
+.inv[data-design=qamar] .couple, .inv[data-design=qamar] .quote { color: var(--accent) }
+.inv[data-design=qamar] .blessing { font-size: 1.5rem }

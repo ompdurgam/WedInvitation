@@ -10,6 +10,7 @@ export function defaultInviteData(design = "aquarelle", color = ""): InviteData 
   return {
     design,
     color,
+    opening: "",
     one: "Ananya",
     two: "Kabir",
     date: "2027-02-14T16:30",

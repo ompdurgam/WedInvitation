@@ -47,6 +47,15 @@ export const DESIGN_LAYOUTS: Record<string, InviteLayout> = {
   jinendra: L("split", "rule", "list", "mosaic", "circles"),
   padma: L("arch", "caps", "grid", "strip", "inline"),
   lagan: L("fade", "badge", "list", "polaroid", "circles"),
+  // winter collection
+  celestial: L("arch", "caps", "timeline", "strip", "flip"),
+  boho: L("arch", "script", "list", "polaroid", "circles"),
+  haveli: L("frame", "badge", "grid", "mosaic", "boxes"),
+  velvet: L("overlay", "rule", "list", "grid", "flip"),
+  manuscript: L("frame", "numbered", "timeline", "polaroid", "inline"),
+  wisteria: L("fade", "script", "timeline", "mosaic", "circles"),
+  kasavu: L("split", "rule", "list", "strip", "boxes"),
+  qamar: L("frame", "rule", "timeline", "mosaic", "inline"),
 };
 
 export const layoutFor = (designId: string): InviteLayout => DESIGN_LAYOUTS[designId] ?? DESIGN_LAYOUTS.aquarelle;

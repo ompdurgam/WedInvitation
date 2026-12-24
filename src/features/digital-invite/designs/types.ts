@@ -43,6 +43,19 @@ export const FAITH_LABELS: Record<Faith, string> = {
   parsi: "Parsi",
 };
 
+/** How the invitation opens when a guest first taps it. */
+export const OPENINGS = ["envelope", "curtain", "doors", "scroll", "gatefold", "iris"] as const;
+export type Opening = (typeof OPENINGS)[number];
+
+export const OPENING_LABELS: Record<Opening, string> = {
+  envelope: "Envelope with wax seal",
+  curtain: "Velvet curtains part",
+  doors: "Palace doors swing open",
+  scroll: "Scroll rolls up",
+  gatefold: "Ribbon-tied card unfolds",
+  iris: "Glowing light reveal",
+};
+
 export type DesignSpec = {
   /** Stable id used in links and saved invitations. Never rename it; change `name` instead. */
   id: string;
@@ -54,6 +67,8 @@ export type DesignSpec = {
   /** Replaces "We are getting married!" */
   announce?: string;
   isNew?: boolean;
+  /** opening animation; the envelope when omitted. A couple can pick another in the studio. */
+  opening?: Opening;
   fonts: FontVars;
   colors: ColorVariant[];
 };

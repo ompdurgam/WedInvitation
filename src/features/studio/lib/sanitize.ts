@@ -10,6 +10,7 @@
 import type { InviteData, InviteSection } from "@/features/digital-invite/lib/types";
 import { INVITE_SECTIONS } from "@/features/digital-invite/lib/types";
 import { resolveDesign } from "@/features/digital-invite/designs/registry";
+import { OPENINGS } from "@/features/digital-invite/designs/types";
 import { THEME_KEYS } from "@/features/website-builder/lib/themes";
 import {
   MAX_CUSTOM_PAGES,
@@ -158,6 +159,7 @@ export function sanitizeInviteData(v: unknown): InviteData | null {
   return {
     design: design.id,
     color: color.id,
+    opening: OPENINGS.includes(v.opening as never) ? (v.opening as string) : "",
     one: text(v.one, 60),
     two: text(v.two, 60),
     date: dateTime(v.date),

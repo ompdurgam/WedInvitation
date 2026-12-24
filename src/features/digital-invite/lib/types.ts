@@ -11,6 +11,8 @@ export type InviteData = {
   /** design + colour from the catalogue, e.g. "aquarelle" + "blush" */
   design: string;
   color: string;
+  /** opening animation (see designs/types.ts OPENINGS); empty uses the design's own */
+  opening: string;
   one: string;
   two: string;
   /** local date and time of the wedding, "YYYY-MM-DDTHH:mm" (India time) */

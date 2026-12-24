@@ -12,14 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const price = salePrice((await getPricing()).invitation);
   return pageMetadata({
     title: "Digital Wedding Invitations & Animated E-Invites",
-    description: `Animated wedding e-invites that open from an envelope, with RSVP, venue maps, music and a countdown. ${DESIGNS.length} designs for every Indian tradition, from ₹${inr(price)}.`,
+    description: `Animated wedding e-invites that open from an envelope, curtains, palace doors or a scroll, with RSVP, venue maps, music and a countdown. ${DESIGNS.length} designs for every Indian tradition, from ₹${inr(price)}.`,
     path: "/invitations",
   });
 }
 
 const included = [
   { icon: "✓", title: "RSVP form", text: "Replies, meal choices and guest count." },
-  { icon: "♪", title: "Background music", text: "Your song plays as the envelope opens." },
+  { icon: "♪", title: "Background music", text: "Your song plays as the invitation opens." },
   { icon: "⌖", title: "Locations", text: "A map link for every venue." },
   { icon: "☰", title: "Itinerary", text: "The whole day, from pheras to after-party." },
   { icon: "◷", title: "Countdown", text: "Live days, hours and minutes to go." },
@@ -59,7 +59,7 @@ export default async function DigitalInvitationsPage() {
             <p className="eyebrow">Digital Invitation Studio</p>
             <h1><em>Online</em> wedding invitations</h1>
             <p className="lead">
-              Opens from an envelope, with RSVP, maps, music and a countdown. Try every design free.
+              Opens from an envelope, velvet curtains, palace doors or a scroll, with RSVP, maps, music and a countdown. Try every design free.
             </p>
             <div className="price"><strong>₹{inr(price)}</strong>{was !== null && <s>₹{inr(was)}</s>}{offer && <span className="tag">{offer} · launch offer</span>}</div>
             <p className="price-note">{DESIGNS.length} designs · {DESIGNS.reduce((n, d) => n + d.colors.length, 0)} colour options · unlimited guests</p>
@@ -72,7 +72,7 @@ export default async function DigitalInvitationsPage() {
         </div>
       </section>
 
-      <Marquee items={["Opens from an envelope", "RSVP inside the invite", "Background music", "Live countdown", "Venue maps", "Shagun UPI QR", "Shared photo album", "Shuttle & stays"]} />
+      <Marquee items={["6 opening animations", "RSVP inside the invite", "Background music", "Live countdown", "Venue maps", "Shagun UPI QR", "Shared photo album", "Shuttle & stays"]} />
 
       <section id="designs" className="section" style={{ scrollMarginTop: 90 }}>
         <div className="wrap">

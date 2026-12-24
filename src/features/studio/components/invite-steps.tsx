@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { DESIGNS, designSlug, FAITH_LABELS, type InviteData, type InviteSection } from "@/features/digital-invite";
+import { DESIGNS, designSlug, FAITH_LABELS, OPENING_LABELS, OPENINGS, type InviteData, type InviteSection } from "@/features/digital-invite";
 import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
 import { editorStyles as f, ItemTools, move, PhotoField, Text } from "@/features/website-builder";
 import styles from "./studio.module.css";
@@ -56,6 +56,30 @@ export function DesignStep({ data, set }: InviteStepProps) {
               </div>
               {on && <a className={styles.demoLink} href={`/demo/${designSlug(d.id, data.color)}`} target="_blank" rel="noopener noreferrer">Demo ↗</a>}
             </div>
+          );
+        })}
+      </div>
+      <OpeningPicker data={data} set={set} />
+    </>
+  );
+}
+
+/** The opening animation: the design's own, or any other the couple prefers. */
+function OpeningPicker({ data, set }: InviteStepProps) {
+  const design = DESIGNS.find((d) => d.id === data.design) ?? DESIGNS[0];
+  const own = design.opening ?? "envelope";
+  return (
+    <>
+      <p className={f.panelTitle} style={{ marginTop: 20 }}>Opening animation</p>
+      <p className={f.hint}>What guests see first, before they tap. Try it on the demo.</p>
+      <div className={styles.chips} role="radiogroup" aria-label="Opening animation">
+        {OPENINGS.map((o) => {
+          const on = (data.opening || own) === o;
+          return (
+            <button key={o} type="button" role="radio" aria-checked={on} className={`pill ${on ? "on" : ""}`}
+              onClick={() => set({ opening: o === own ? "" : o })}>
+              {OPENING_LABELS[o]}{o === own && <small> · design&apos;s own</small>}
+            </button>
           );
         })}
       </div>

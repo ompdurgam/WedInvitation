@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAutoScroll } from "@/components/motion";
 import { DESIGNS, designSlug } from "../designs/registry";
-import { FAITH_LABELS, type DesignSpec, type Faith } from "../designs/types";
+import { FAITH_LABELS, OPENING_LABELS, type DesignSpec, type Faith } from "../designs/types";
 import { InvitationRenderer } from "./InvitationRenderer";
 import styles from "./DesignCatalog.module.css";
 
@@ -54,6 +54,7 @@ function DesignCard({ design }: { design: DesignSpec }) {
       <span className={styles.faith}>{FAITH_LABELS[design.faith]}</span>
       <h3>{design.name}</h3>
       <p className={styles.tagline}>{design.tagline}</p>
+      <p className={styles.opening}>Opens with: {OPENING_LABELS[design.opening ?? "envelope"]}</p>
       <p className={styles.available}>Available colours:</p>
       <div className={styles.colors} role="radiogroup" aria-label={`${design.name} colours`}>
         {design.colors.map((c) => (

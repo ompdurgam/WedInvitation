@@ -111,6 +111,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "elegant",
+    opening: "iris",
     name: "Orchid",
     faith: "all",
     tagline: "Art-deco lines with a glamorous gold finish.",
@@ -123,6 +124,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "marquee",
+    opening: "curtain",
     name: "Dahlia",
     faith: "all",
     tagline: "Cinema lights and red-carpet glamour.",
@@ -158,6 +160,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "vintage",
+    opening: "scroll",
     name: "Lavender",
     faith: "all",
     tagline: "Lace borders, postage stamps and old-world charm.",
@@ -182,6 +185,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "wanderlust",
+    opening: "gatefold",
     name: "Poppy",
     faith: "all",
     tagline: "Boarding passes and stamps for travel lovers.",
@@ -205,6 +209,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "royal",
+    opening: "doors",
     name: "Magnolia",
     faith: "all",
     tagline: "Palace arches, jaali screens and rich jewel tones.",
@@ -246,6 +251,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "saptapadi",
+    opening: "iris",
     name: "Amaryllis",
     tagline: "Seven vows by diya light on a deep midnight sky.",
     faith: "hindu",
@@ -260,6 +266,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "banarasi",
+    opening: "gatefold",
     name: "Hibiscus",
     tagline: "Silk brocade, paisley buttis and zari borders.",
     faith: "hindu",
@@ -287,6 +294,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "noor",
+    opening: "scroll",
     name: "Tulip",
     tagline: "Emerald and gold with a crescent moon and glowing lanterns.",
     faith: "muslim",
@@ -301,6 +309,7 @@ export const DESIGNS: DesignSpec[] = [
   },
   {
     id: "anand",
+    opening: "doors",
     name: "Saffron",
     tagline: "Royal blue and kesri, with Ik Onkar at its heart.",
     faith: "sikh",
@@ -367,6 +376,120 @@ export const DESIGNS: DesignSpec[] = [
     colors: [
       v("blush", "Dusty Pink", "#c97b84", { paper: "#fffdfc", page: "#f6e4e2", accent: "#b25a66", ink: "#4a2a2e", muted: "#7a5e62", line: "#e6b8bc", env: "#f4d4d6", envLine: "#d9a0a6", seal: "#c9a24a", wash: ["#f4c8cc", "#fff4f4", "#e0b26a"] }),
       v("pearl", "Pearl", "#b8a98a", { paper: "#fffefb", page: "#efe9dc", accent: "#8a7448", ink: "#3b3220", muted: "#6e6450", line: "#d8ccb0", env: "#eee5d2", envLine: "#c8b890", seal: "#c9a24a", wash: ["#e8dcc0", "#fbf8f0", "#d0b878"] }),
+    ],
+  },
+  // ---------- 2026 winter collection: one for each opening ----------
+  {
+    id: "celestial",
+    name: "Moonflower",
+    faith: "all",
+    opening: "iris",
+    tagline: "A night sky of moons and stars that opens with a ring of light.",
+    isNew: true,
+    fonts: fonts(F.cormorant, F.parisienne, F.cormorant, F.parisienne),
+    colors: [
+      v("midnight", "Midnight", "#141c3a", { paper: "#10162e", page: "#070b1c", accent: "#d9c48a", ink: "#ece8f5", muted: "#b6b4cc", line: "#8f8a6a", env: "#1b2550", envLine: "#4a5590", seal: "#e6d29a", wash: ["#2a3566", "#161d3c", "#d9c48a"] }),
+      v("dusk", "Dusk Plum", "#4b2a52", { paper: "#22132a", page: "#140a1a", accent: "#f0b7a4", ink: "#f7ecef", muted: "#cdb8c4", line: "#a27a86", env: "#4b2a52", envLine: "#7a4f82", seal: "#f0b7a4", wash: ["#5b3563", "#2d1a35", "#f0b7a4"] }),
+      v("dawn", "Pale Dawn", "#b9c6e4", { paper: "#fbfbff", page: "#e6eaf6", accent: "#5a6aa8", ink: "#2a3152", muted: "#666e8f", line: "#b8c2e0", env: "#2f3b6e", envLine: "#5a6aa8", seal: "#d9c48a", wash: ["#dfe5f5", "#f3f5fc", "#c9b37a"] }),
+    ],
+  },
+  {
+    id: "boho",
+    name: "Bougainvillea",
+    faith: "all",
+    opening: "gatefold",
+    tagline: "Desert terracotta, pampas grass and sun-baked arches.",
+    isNew: true,
+    fonts: fonts(F.dancing, F.dancing, F.josefin, F.cormorant),
+    colors: [
+      v("terracotta", "Terracotta", "#c2673f", { paper: "#fbf3ea", page: "#efdccb", accent: "#b0532d", ink: "#4a2e22", muted: "#7d5c4c", line: "#ddb08f", env: "#c2673f", envLine: "#e0a07a", seal: "#e9c79a", wash: ["#efc4a6", "#f8eadc", "#9aa37a"] }),
+      v("sage", "Desert Sage", "#8d9a74", { paper: "#f7f6ee", page: "#e2e4d2", accent: "#5f6d45", ink: "#343a28", muted: "#6a7058", line: "#c3c9a8", env: "#7d8a62", envLine: "#a9b48c", seal: "#e2c29a", wash: ["#d3d9bc", "#f0f1e6", "#d29a74"] }),
+      v("clay", "Rose Clay", "#c98f86", { paper: "#fdf5f2", page: "#f1dfda", accent: "#a65d55", ink: "#4a2c29", muted: "#7c5d59", line: "#e2bcb5", env: "#b9786f", envLine: "#dca39a", seal: "#f0d6b4", wash: ["#efcbc4", "#faeeeb", "#c7a77a"] }),
+    ],
+  },
+  {
+    id: "haveli",
+    name: "Champa",
+    faith: "all",
+    opening: "doors",
+    tagline: "Carved haveli doors, jharokha windows and Pink City colours.",
+    isNew: true,
+    fonts: fonts(F.playfair, F.vibes, F.cormorant, F.cormorant),
+    colors: [
+      v("rani", "Pink City", "#c43a6b", { paper: "#fff7f8", page: "#f6d6df", accent: "#b02a5b", ink: "#45162a", muted: "#7c5060", line: "#d9a441", env: "#9c2350", envLine: "#d9a441", seal: "#e8b84a", wash: ["#f8c6d6", "#fff0f4", "#e8b84a"] }),
+      v("indigo", "Jodhpur Blue", "#2e5aa8", { paper: "#f6f9ff", page: "#d6e2f6", accent: "#1f4a94", ink: "#15264a", muted: "#4e5f80", line: "#d9a441", env: "#1f3f7a", envLine: "#d9a441", seal: "#e8b84a", wash: ["#c8d8f4", "#eef4fd", "#e8b84a"] }),
+      v("ochre", "Jaisalmer Gold", "#c8962e", { paper: "#fffaf0", page: "#f1e2bf", accent: "#9a6a12", ink: "#3d2a0a", muted: "#75603a", line: "#b5179e", env: "#8a5a14", envLine: "#e8c170", seal: "#b5179e", wash: ["#f3dc9c", "#fdf6e4", "#b5179e"] }),
+    ],
+  },
+  {
+    id: "velvet",
+    name: "Carnation",
+    faith: "all",
+    opening: "curtain",
+    tagline: "Velvet stage curtains, gold fringe and an opening-night feel.",
+    isNew: true,
+    fonts: fonts(F.playfair, F.vibes, F.josefin, F.playfair),
+    colors: [
+      v("burgundy", "Burgundy Velvet", "#6e1224", { paper: "#fbf5ee", page: "#3a0912", accent: "#7d1528", ink: "#33141a", muted: "#6e5054", line: "#c9a24a", env: "#7d1528", envLine: "#a8283f", seal: "#d9b25a", wash: ["#f2dcc8", "#fbf1e6", "#c9a24a"] }),
+      v("sapphire", "Sapphire", "#1c3a7a", { paper: "#f6f7fc", page: "#0d1d42", accent: "#1c3a7a", ink: "#141f3d", muted: "#55607e", line: "#c9a24a", env: "#1c3a7a", envLine: "#2f56a8", seal: "#d9b25a", wash: ["#d8def0", "#eff2fa", "#c9a24a"] }),
+      v("emerald", "Emerald", "#11533f", { paper: "#f5faf6", page: "#08291f", accent: "#11533f", ink: "#122a22", muted: "#4f6a5f", line: "#c9a24a", env: "#11533f", envLine: "#1f7a5d", seal: "#d9b25a", wash: ["#d2e6dc", "#eef6f1", "#c9a24a"] }),
+    ],
+  },
+  {
+    id: "manuscript",
+    name: "Chrysanthemum",
+    faith: "all",
+    opening: "scroll",
+    tagline: "Sepia ink on aged parchment, like a letter from another century.",
+    isNew: true,
+    fonts: fonts(F.cormorant, F.parisienne, F.cormorant, F.parisienne),
+    colors: [
+      v("sepia", "Sepia", "#9a7449", { paper: "#f6ecd8", page: "#d9c7a4", accent: "#7a4f24", ink: "#3b2a18", muted: "#6e5a40", line: "#b8976a", env: "#e9d9b6", envLine: "#b8976a", seal: "#8e1b2c", wash: ["#e6d2aa", "#f8f0de", "#c9a877"] }),
+      v("indigo", "Indigo Ink", "#2f3f6e", { paper: "#f4efe2", page: "#d6d2c2", accent: "#2f3f6e", ink: "#1f2640", muted: "#5a5f72", line: "#a6a58a", env: "#e8e1cc", envLine: "#a6a58a", seal: "#9a7a3a", wash: ["#dcd8c2", "#f7f3e8", "#b7b190"] }),
+    ],
+  },
+  {
+    id: "wisteria",
+    name: "Wisteria",
+    faith: "all",
+    opening: "curtain",
+    tagline: "Hanging lilac blooms and a curtain of soft silk.",
+    isNew: true,
+    fonts: fonts(F.parisienne, F.parisienne, F.cormorant, F.parisienne),
+    colors: [
+      v("lilac", "Lilac", "#a68cc8", { paper: "#fdfbff", page: "#efe8f7", accent: "#7d5fa8", ink: "#3f3352", muted: "#6e6280", line: "#cdbde4", env: "#9a7cc0", envLine: "#bba6d8", seal: "#e3c98f", wash: ["#dccdf0", "#f6f1fc", "#b9d3a8"] }),
+      v("blush", "Peach Blush", "#e7a99a", { paper: "#fffbf9", page: "#f8e6e0", accent: "#c4705e", ink: "#4f322c", muted: "#80625b", line: "#efc8bd", env: "#dc9584", envLine: "#f0bfb2", seal: "#f3dcae", wash: ["#f7d3c8", "#fdf2ee", "#c8d8b0"] }),
+    ],
+  },
+  {
+    id: "kasavu",
+    name: "Crossandra",
+    faith: "hindu",
+    opening: "doors",
+    tagline: "Kasavu cream and temple gold, with banana leaves and brass lamps.",
+    blessing: "॥ ॐ श्री गणेशाय नमः ॥",
+    announce: "Subha Muhurtham",
+    isNew: true,
+    fonts: fonts(F.playfair, F.vibes, F.cormorant, F.cormorant),
+    colors: [
+      v("kasavu", "Kasavu Cream", "#e9dcbc", { paper: "#fffbf0", page: "#f1e7cc", accent: "#a77a12", ink: "#3a2c10", muted: "#74643f", line: "#d4a72c", env: "#6b4a12", envLine: "#d4a72c", seal: "#e8c04a", wash: ["#f4e3b0", "#fffaea", "#3f7a2a"] }),
+      v("temple", "Temple Green", "#1e5a32", { paper: "#fbfcf4", page: "#dbe6cf", accent: "#1e5a32", ink: "#1c2e1c", muted: "#55684f", line: "#d4a72c", env: "#1e5a32", envLine: "#d4a72c", seal: "#e8c04a", wash: ["#d7e6c4", "#f3f8ea", "#d4a72c"] }),
+      v("kumkum", "Kumkum Red", "#a3161c", { paper: "#fffaf2", page: "#f4d9c4", accent: "#a3161c", ink: "#3d1210", muted: "#77504a", line: "#d4a72c", env: "#8a1218", envLine: "#d4a72c", seal: "#e8c04a", wash: ["#f8d2b8", "#fff4ea", "#d4a72c"] }),
+    ],
+  },
+  {
+    id: "qamar",
+    name: "Narcissus",
+    faith: "muslim",
+    opening: "iris",
+    tagline: "Ivory, dusty rose and arabesque arches under a silver moon.",
+    blessing: "بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    announce: "Nikah",
+    isNew: true,
+    fonts: fonts(F.playfair, F.parisienne, F.cormorant, F.cormorant),
+    colors: [
+      v("rose", "Dusty Rose", "#c4919a", { paper: "#fffbfa", page: "#f3e3e2", accent: "#9a5a66", ink: "#3f262b", muted: "#775c61", line: "#d9b7a0", env: "#5a2a35", envLine: "#9a5a66", seal: "#e6cfa4", wash: ["#f1d3d4", "#fcf3f2", "#d9b7a0"] }),
+      v("teal", "Pearl Teal", "#3c7a78", { paper: "#fafdfc", page: "#dcecea", accent: "#2c6664", ink: "#1a3231", muted: "#506866", line: "#c9b17a", env: "#1f4a48", envLine: "#3c7a78", seal: "#e6cfa4", wash: ["#cfe5e2", "#f0f8f7", "#c9b17a"] }),
     ],
   },
 ];
