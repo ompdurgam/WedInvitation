@@ -21,7 +21,7 @@ const ICONS = {
   pricing: path("M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"),
 };
 
-export const NAV: Item[] = [
+const NAV: Item[] = [
   { href: "/admin", label: "Overview", icon: "overview", group: "Track" },
   { href: "/admin/customers", label: "Customers", icon: "customers" },
   { href: "/admin/sites", label: "Websites & invites", icon: "sites" },

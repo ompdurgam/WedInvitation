@@ -20,7 +20,7 @@ a{color:inherit}
 .btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
 .btn-gold{background:#d3af37;background-image:${GOLD};color:#1b1918;box-shadow:0 14px 28px -14px rgba(135,107,12,.8)}
 .btn-line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
-.link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:${a};text-decoration:underline;text-decoration-color:${a}55;text-underline-offset:4px}
+.link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:color-mix(in srgb,${a} 62%,${t.fg});text-decoration:underline;text-decoration-color:${a}55;text-underline-offset:4px}
 
 /* opening overlay: the digital invitation */
 .invite{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(30px,env(safe-area-inset-top)) 30px max(30px,env(safe-area-inset-bottom));background:${t.hero};color:${t.heroFg};transition:opacity .9s ease,transform .9s cubic-bezier(.7,0,.3,1)}

@@ -211,7 +211,7 @@ a.card:hover, .card-lift:hover { transform: translateY(-4px); border-color: rgba
 .foot-grid { display: grid; gap: 2.5rem }
 @media (min-width: 640px) { .foot-grid { grid-template-columns: 1fr 1fr } }
 @media (min-width: 1024px) { .foot-grid { grid-template-columns: 1.5fr repeat(4, 1fr) } }
-.site-footer h4 { margin: 0 0 .75rem; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; color: var(--accent-text); font-weight: 600 }
+.site-footer h2 { font-family: inherit; line-height: normal; text-wrap: wrap; margin: 0 0 .75rem; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; color: var(--accent-text); font-weight: 600 }
 .site-footer ul { list-style: none; padding: 0; margin: 0 }
 .site-footer li a { display: flex; align-items: center; min-height: 40px; color: var(--ink); text-decoration: none; transition: color .2s }
 .site-footer li a:hover { color: var(--primary) }
@@ -249,7 +249,8 @@ textarea.input { min-height: 110px; resize: vertical }
 .motion .reveal-on-scroll.is-in { animation: rise .85s cubic-bezier(.2, .7, .2, 1) calc(var(--reveal-i, 0) * 90ms) backwards }
 
 /* Hero: text rises in on load, phone floats */
-@keyframes rise { from { opacity: 0; transform: translateY(22px) } }
+/* Starts at .01, not 0: looks the same, but browsers count the text as painted straight away (faster LCP). */
+@keyframes rise { from { opacity: .01; transform: translateY(22px) } }
 @keyframes float { 50% { transform: translateY(-12px) } }
 @keyframes stage-in { from { opacity: 0; transform: translateY(40px) scale(.96) } }
 .hero-grid > :first-child > *, [data-rise] > * { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both }

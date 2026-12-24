@@ -495,7 +495,8 @@ export const DESIGNS: DesignSpec[] = [
 ];
 
 // ---------- lookup ----------
-export const DEFAULT_DESIGN = DESIGNS[0];
+
+const DEFAULT_DESIGN = DESIGNS[0];
 
 export const designSlug = (designId: string, colorId?: string) => {
   const d = DESIGNS.find((x) => x.id === designId) ?? DEFAULT_DESIGN;

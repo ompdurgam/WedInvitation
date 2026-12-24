@@ -9,7 +9,7 @@ import {
   PageHead,
   Pager,
   Pill,
-  RemindButton,
+  SiteLinks,
   STATE_PILL,
   adminStyles as styles,
   ago,
@@ -22,7 +22,6 @@ import {
   type RawParams,
 } from "@/features/admin";
 import { adminDeleteSite, adminExtend, adminUnpublish } from "@/features/admin/actions";
-import { remindLabel, waNumber } from "@/features/admin/lib/remind";
 import { lastReminders, listSitesPage, type SiteFilter } from "@/features/admin/queries";
 import { markSitePaid } from "@/features/payments/actions";
 import { publicPath } from "@/features/studio";
@@ -128,9 +127,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                   <td data-label="Edited">{ago(s.updatedAt)}</td>
                   <td data-actions>
                     <div className={styles.rowActions}>
-                      {waNumber(s.phone) && remindLabel(s.state, s.expiresAt) && <RemindButton siteId={s.id} label={remindLabel(s.state, s.expiresAt)!} remindedAt={reminded.get(s.id)} />}
-                      <Link className={`${styles.btnPlain} ${styles.btnSmall}`} href={`/studio/${s.kind === "website" ? "website" : "invitation"}/${s.id}`}>Edit</Link>
-                      {s.state === "live" && <a className={`${styles.btnPlain} ${styles.btnSmall}`} href={publicPath(s.kind, s.slug)} target="_blank" rel="noopener noreferrer">View ↗</a>}
+                      <SiteLinks site={s} phone={s.phone} remindedAt={reminded.get(s.id)} />
                       <MoreMenu>
                         {!s.paidOrderId && <ActionButton menu action={markSitePaid.bind(null, s.id)} label="Mark paid (cash / UPI)" confirm="Record that they paid you directly (cash or UPI)? This unlocks publishing." />}
                         {s.state !== "draft" && <ActionButton menu action={adminExtend.bind(null, s.id)} label="Add 12 months online" busy="Extending…" />}

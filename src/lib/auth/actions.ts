@@ -47,10 +47,13 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     return { error: "This sign-in is for admins. Customers sign in at /login.", username };
   }
 
-  await clearFailures(keys[0]);
-  await createSession(user.id);
-  await db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, user.id));
-  await logEvent({ actor: { id: user.id, username: user.username, role: user.role }, action: "auth.login", summary: `${user.username} signed in`, target: { type: "user", id: user.id } });
+  // independent writes: run them together instead of one after another
+  await Promise.all([
+    clearFailures(keys[0]),
+    createSession(user.id),
+    db.update(schema.users).set({ lastLoginAt: new Date() }).where(eq(schema.users.id, user.id)),
+    logEvent({ actor: { id: user.id, username: user.username, role: user.role }, action: "auth.login", summary: `${user.username} signed in`, target: { type: "user", id: user.id } }),
+  ]);
   redirect(safeNext(form.get("next")) ?? homeFor(user.role));
 }
 

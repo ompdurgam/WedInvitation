@@ -10,7 +10,7 @@ import {
   PRODUCT_LABEL,
   PageHead,
   Pill,
-  RemindButton,
+  SiteLinks,
   STATE_PILL,
   adminStyles as styles,
   ago,
@@ -21,13 +21,13 @@ import {
   rupees,
 } from "@/features/admin";
 import { adminDeleteSite, adminExtend, adminRevokeSession, adminSignOutUser, adminUnpublish } from "@/features/admin/actions";
-import { remindLabel, waNumber } from "@/features/admin/lib/remind";
 import { getCustomerFull, lastReminders } from "@/features/admin/queries";
 import { markSitePaid } from "@/features/payments/actions";
 import { publicPath } from "@/features/studio";
 import { createSiteFor } from "@/features/studio/actions";
 import { VisitSummary } from "@/features/visits/components/VisitSummary";
 import { visitStats } from "@/features/visits/server";
+import { waNumber } from "@/features/admin/lib/remind";
 import { requireAdmin } from "@/lib/auth/dal";
 
 export const metadata: Metadata = { title: "Admin · Customer" };
@@ -88,9 +88,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                       {s.state !== "draft" && <small><VisitSummary stats={visits.get(s.id)} live={s.state === "live"} compact /></small>}
                     </div>
                     <div className={styles.rowActions}>
-                      {waNumber(c.phone) && remindLabel(s.state, s.expiresAt) && <RemindButton siteId={s.id} label={remindLabel(s.state, s.expiresAt)!} remindedAt={reminded.get(s.id)} />}
-                      <Link className={`${styles.btnPlain} ${styles.btnSmall} ${styles.btnDark}`} href={`/studio/${s.kind === "website" ? "website" : "invitation"}/${s.id}`}>Edit</Link>
-                      {s.state === "live" && <a className={`${styles.btnPlain} ${styles.btnSmall}`} href={publicPath(s.kind, s.slug)} target="_blank" rel="noopener noreferrer">View ↗</a>}
+                      <SiteLinks site={s} phone={c.phone} remindedAt={reminded.get(s.id)} dark />
                       {!s.paidOrderId && (
                         <ActionButton action={markSitePaid.bind(null, s.id)} label="Mark paid" confirm="Record that they paid you directly (cash or UPI)? This unlocks publishing." />
                       )}

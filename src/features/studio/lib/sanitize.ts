@@ -44,7 +44,7 @@ export const dateTime = (v: unknown): string => {
 };
 /** Phone / WhatsApp: digits only, at most 15 (E.164). */
 export const digits = (v: unknown): string => text(v, 40).replace(/\D/g, "").slice(0, 15);
-export const id = (v: unknown, fallback: string): string => {
+const id = (v: unknown, fallback: string): string => {
   const s = text(v, 64);
   return /^[\w-]{1,64}$/.test(s) ? s : fallback;
 };

@@ -15,7 +15,7 @@ export type DesignMedia = {
 
 const p = (name: string) => `/invites/photos/${name}.webp`;
 
-export const DESIGN_MEDIA: Record<string, DesignMedia> = {
+const DESIGN_MEDIA: Record<string, DesignMedia> = {
   aquarelle: { motif: "florals", cover: { src: p("smiling-bride"), focus: "50% 25%" }, memories: [p("dahlia-couple"), p("bouquet"), p("floral-decor")] },
   lineart: { motif: "botanical", cover: { src: p("garden-couple"), focus: "45% 40%" }, memories: [p("couple-path"), p("rings"), p("dress-detail")] },
   canvas: { motif: "florals", cover: { src: p("dahlia-couple"), focus: "50% 30%" }, memories: [p("garden-couple"), p("zinnias"), p("bouquet")] },

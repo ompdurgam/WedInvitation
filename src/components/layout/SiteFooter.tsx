@@ -22,7 +22,7 @@ export function SiteFooter() {
             </div>
             {footerColumns.map((col) => (
               <div key={col.title}>
-                <h4>{col.title}</h4>
+                <h2>{col.title}</h2>
                 <ul>
                   {col.links.map((l) => (
                     <li key={l.label}><Link href={l.href}>{l.label}</Link></li>

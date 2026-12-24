@@ -3,6 +3,6 @@
 .inv[data-design=winter] .cover::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.9) 0 2px, transparent 3px), radial-gradient(circle, rgba(255,255,255,.7) 0 1.5px, transparent 2.5px); background-size: 60px 60px, 37px 37px; background-position: 0 0, 18px 22px }
 .inv[data-design=winter] .block:nth-of-type(even) { padding: 3rem 1rem; background: var(--accent); color: var(--paper);
   clip-path: polygon(0 3%, 6% 0, 14% 2.5%, 22% .5%, 31% 3%, 40% 1%, 50% 3%, 60% .5%, 70% 2.5%, 80% .5%, 90% 3%, 100% 1%, 100% 97%, 92% 100%, 83% 97.5%, 74% 99.5%, 64% 97%, 54% 99%, 44% 97%, 34% 99.5%, 24% 97.5%, 14% 99.5%, 5% 97%, 0 99%) }
-.inv[data-design=winter] .block:nth-of-type(even) :is(.title, .accent, .lines, .map-btn svg, .slide svg, .slide h4, .it svg, h4) { color: var(--paper) }
+.inv[data-design=winter] .block:nth-of-type(even) :is(.title, .accent, .lines, .map-btn svg, .slide svg, .slide h3, .it svg, h3) { color: var(--paper) }
 .inv[data-design=winter] .block:nth-of-type(even) .dots i.on { background: var(--paper) }
 .inv[data-design=winter] .quote { color: var(--accent) }

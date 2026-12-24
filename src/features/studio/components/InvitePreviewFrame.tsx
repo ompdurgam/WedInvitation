@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useRef } from "react";
 import type { InviteData } from "@/features/digital-invite";
 
-export const PREVIEW_PATH = "/studio/invitation/preview";
+const PREVIEW_PATH = "/studio/invitation/preview";
 export type PreviewMessage = { type: "invite-preview"; data: InviteData } | { type: "invite-preview-ready" };
 
 /**

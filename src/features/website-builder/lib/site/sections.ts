@@ -128,7 +128,7 @@ const countdown = ({ s, couple }: Ctx): Section => {
     nav: "Countdown",
     html: `${head("Save the date", `${e(formatDate(s.date))}`, "Counting every moment until we say “I do”.")}
 <div class="cd rv" id="cd" aria-live="off"></div>
-<p style="margin-top:22px"><a class="link" target="_blank" rel="noopener" href="${calendarLink(`${couple}'s wedding`, s.date, main?.time ?? "18:00", main?.venue ?? s.city)}">Add the wedding to your calendar</a></p>`,
+<p style="margin-top:22px"><a class="link" target="_blank" rel="noopener" href="${e(calendarLink(`${couple}'s wedding`, s.date, main?.time ?? "18:00", main?.venue ?? s.city))}">Add the wedding to your calendar</a></p>`,
   };
 };
 
@@ -174,8 +174,8 @@ function events({ s, couple }: Ctx): Section {
   <p>${e(ev.venue)}${s.city ? `, ${e(s.city)}` : ""}</p>
   <div>${ev.dress ? `<span class="chip">👗 ${e(ev.dress)}</span>` : ""}</div>
   <div class="links">
-    <a class="link" href="${mapsLink(`${ev.venue} ${s.city}`)}" target="_blank" rel="noopener">Map ↗</a>
-    <a class="link" href="${calendarLink(`${ev.name} · ${couple}`, ev.date, ev.time, ev.venue)}" target="_blank" rel="noopener">Add to calendar</a>
+    <a class="link" href="${e(mapsLink(`${ev.venue} ${s.city}`))}" target="_blank" rel="noopener">Map ↗</a>
+    <a class="link" href="${e(calendarLink(`${ev.name} · ${couple}`, ev.date, ev.time, ev.venue))}" target="_blank" rel="noopener">Add to calendar</a>
   </div>
 </article>`,
         )
@@ -232,13 +232,13 @@ function venue({ s }: Ctx): Section {
     nav: "Venue",
     html: `${head("Getting there", "Venue &amp; <em>directions</em>")}
 <div class="card venue rv">
-  <iframe src="${mapsEmbed(q)}" title="Map of ${e(s.venueName)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <iframe src="${e(mapsEmbed(q))}" title="Map of ${e(s.venueName)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
   <div class="info">
     <h3>${e(s.venueName)}</h3>
     ${s.venueAddress ? `<p>${e(s.venueAddress)}</p>` : ""}
     <div class="btns">
-      <a class="btn btn-gold" href="${directionsLink(q)}" target="_blank" rel="noopener">Get directions</a>
-      <a class="btn btn-line" href="${mapsLink(q)}" target="_blank" rel="noopener">Open in Maps</a>
+      <a class="btn btn-gold" href="${e(directionsLink(q))}" target="_blank" rel="noopener">Get directions</a>
+      <a class="btn btn-line" href="${e(mapsLink(q))}" target="_blank" rel="noopener">Open in Maps</a>
     </div>
     ${s.travel ? `<div class="travel">✈ ${e(s.travel)}</div>` : ""}
   </div>

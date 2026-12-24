@@ -183,7 +183,7 @@ const Rule = ({ children, gap = 34 }: { children: ReactNode; gap?: number }) => 
 );
 
 // ---------- motifs ----------
-export const MOTIFS: Record<MotifName, Motif> = {
+const MOTIFS: Record<MotifName, Motif> = {
   florals: {
     corner: (
       <>

@@ -17,12 +17,6 @@ export function reminderFor(page: { status: string; expiresAt: Date | null }, no
   return "renew";
 }
 
-export const REMINDER_LABEL: Record<ReminderType, string> = {
-  publish: "Nudge to publish",
-  renew: "Remind to renew",
-  expired: "Offer to bring back",
-};
-
 export function reminderText(type: ReminderType, p: { name: string | null; username: string; product: string; url: string; studioUrl: string; brand: string; until: Date | null }): string {
   const first = (p.name ?? "").trim().split(/\s+/)[0] || p.username;
   const date = p.until?.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
