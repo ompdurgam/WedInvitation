@@ -32,8 +32,21 @@ export type Milestone = {
   when: string; // free text: "June 2019"
   title: string;
   text: string;
-  photo: string; // URL or data URL, optional
+  /** up to MAX_STORY_PHOTOS photos (URL or data URL); several show as a swipeable stack */
+  photos: string[];
 };
+
+export const MAX_STORY_PHOTOS = 4;
+
+export const GALLERY_STYLES = ["stack", "grid"] as const;
+export type GalleryStyle = (typeof GALLERY_STYLES)[number];
+
+/** Older sites stored one `photo` per moment: move it into `photos`. */
+export function upgradeMilestone(m: Milestone & { photo?: unknown }): Milestone {
+  const { photo, ...rest } = m;
+  const photos = Array.isArray(m.photos) ? m.photos : typeof photo === "string" && photo ? [photo] : [];
+  return { ...rest, photos };
+}
 
 export type Partner = {
   name: string;
@@ -136,6 +149,8 @@ export type SiteData = {
   family: FamilyMember[];
   // gallery
   gallery: string[];
+  /** how the gallery shows its photos: a swipeable stack of cards, or a plain grid */
+  galleryStyle: GalleryStyle;
   // venue & directions
   venueName: string;
   venueAddress: string;

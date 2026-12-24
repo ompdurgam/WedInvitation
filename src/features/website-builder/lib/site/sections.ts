@@ -22,6 +22,25 @@ const head = (eyebrow: string, title: string, lead = "") =>
 
 const photo = (src: string, alt: string, cls = "") => (src ? `<img class="${cls}" src="${e(src)}" alt="${e(alt)}" loading="lazy">` : "");
 
+/**
+ * A fanned stack of photo cards: the top one shows a badge, the couple and a counter,
+ * "Next" (or a swipe) sends it to the back, and tapping a photo opens the full-size viewer.
+ * Without JavaScript the cards fall back to a plain grid.
+ */
+function stack({ s, couple }: Ctx, photos: string[], label: string, alt: (i: number) => string, heading = couple, showDate = true) {
+  const n = photos.length;
+  const day = showDate ? formatDay(s.date) : "";
+  const cards = photos.map((src, i) => `<figure class="stack-card" data-pos="${Math.min(i, 4)}">
+  <img src="${e(src)}" alt="${e(alt(i))}" loading="lazy" draggable="false">
+  <figcaption>
+    <span class="stack-badge">♥ ${e(label)}</span>
+    <span class="stack-names">${e(heading)}</span>
+    <span class="stack-meta">${n > 1 ? `Photo ${i + 1} of ${n}` : ""}${n > 1 && day ? " · " : ""}${e(day)}${n > 1 ? `<button type="button" class="stack-next" aria-label="Next photo">Next →</button>` : ""}</span>
+  </figcaption>
+</figure>`);
+  return `<div class="stack rv" data-gallery${n > 1 ? " data-stack" : ""}>${cards.join("")}</div>`;
+}
+
 // ---------- 1. Welcome ----------
 const welcome = ({ s }: Ctx): Section =>
   s.welcome.trim()
@@ -58,7 +77,8 @@ function couple({ s, img }: Ctx): Section {
 }
 
 // ---------- 3. Love story timeline ----------
-function story({ s, img }: Ctx): Section {
+function story(ctx: Ctx): Section {
+  const { s, img } = ctx;
   const items = s.milestones.filter((m) => m.title || m.text);
   if (!items.length) return null;
   return {
@@ -71,15 +91,22 @@ function story({ s, img }: Ctx): Section {
   ${m.when ? `<div class="when">${e(m.when)}</div>` : ""}
   <h3>${e(m.title)}</h3>
   ${m.text ? `<p>${e(m.text)}</p>` : ""}
-  ${photo(img(m.photo), m.title)}
+  ${storyPhotos(ctx, m.photos.map(img).filter(Boolean), m)}
 </div>`,
       )
       .join("")}</div>`,
   };
 }
 
+/** One photo as before; several as a stack labelled with the moment. */
+function storyPhotos(ctx: Ctx, photos: string[], m: { title: string; when: string }) {
+  if (photos.length < 2) return photo(photos[0] ?? "", m.title);
+  return stack(ctx, photos, m.when || "Our story", (i) => `${m.title} photo ${i + 1}`, m.title, false);
+}
+
 // ---------- 4. Pre-wedding photoshoot & video ----------
-function prewedding({ s, img }: Ctx): Section {
+function prewedding(ctx: Ctx): Section {
+  const { s, img } = ctx;
   const photos = s.preweddingPhotos.map(img).filter(Boolean);
   const video = videoEmbed(s.preweddingVideo);
   if (!photos.length && !video) return null;
@@ -87,7 +114,7 @@ function prewedding({ s, img }: Ctx): Section {
     key: "prewedding",
     nav: "Pre-wedding",
     html: `${head("Before the big day", "Our <em>pre-wedding</em>")}
-${photos.length ? `<div class="collage rv" data-gallery>${photos.map((p, i) => photo(p, `Pre-wedding photo ${i + 1}`)).join("")}</div>` : ""}
+${photos.length ? stack(ctx, photos, "Pre-wedding shoot", (i) => `Pre-wedding photo ${i + 1}`) : ""}
 ${video ? `<div class="video rv"><iframe src="${e(video)}" title="Our pre-wedding film" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : ""}`,
   };
 }
@@ -119,6 +146,11 @@ function picofday({ s, img }: Ctx): Section {
   <p class="potd-when" aria-live="polite"></p>
   ${pics.map((p, i) => `<figure class="potd-pic"${i ? " hidden" : ""}><img src="${e(p.src)}" alt="${e(p.caption || `Photo ${i + 1}`)}" loading="lazy">${p.caption ? `<figcaption>${e(p.caption)}</figcaption>` : ""}</figure>`).join("")}
   <div class="potd-dots" aria-hidden="true">${pics.map(() => "<i></i>").join("")}</div>
+  <div class="potd-share">
+    <span class="potd-share-label">Share today's photo</span>
+    <button type="button" class="share-icon share-ig" data-potd-share aria-label="Share on Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" stroke="none"/></svg></button>
+    <button type="button" class="share-icon share-wa" data-potd-wa aria-label="Send on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20Z"/><path d="M16.4 14.1c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3Z"/></svg></button>
+  </div>
 </div>`,
   };
 }
@@ -176,14 +208,18 @@ function family({ s }: Ctx): Section {
 }
 
 // ---------- 8. Photo & video gallery ----------
-function gallery({ s, img }: Ctx): Section {
+function gallery(ctx: Ctx): Section {
+  const { s, img } = ctx;
   const photos = s.gallery.map(img).filter(Boolean);
   if (!photos.length) return null;
   return {
     key: "gallery",
     nav: "Gallery",
-    html: `${head("Moments", "Photo <em>gallery</em>", "Tap any photo to see it full size.")}
-<div class="grid rv" data-gallery>${photos.map((p, i) => photo(p, `Photo ${i + 1}`)).join("")}</div>`,
+    html: s.galleryStyle === "grid"
+      ? `${head("Moments", "Photo <em>gallery</em>", "Tap any photo to see it full size.")}
+<div class="grid rv" data-gallery>${photos.map((p, i) => photo(p, `Photo ${i + 1}`)).join("")}</div>`
+      : `${head("Moments", "Photo <em>gallery</em>", "Swipe through, or tap a photo to see it full size.")}
+${stack(ctx, photos, "Our moments", (i) => `Photo ${i + 1}`)}`,
   };
 }
 
@@ -316,7 +352,8 @@ export const SECTIONS: Record<SectionKey, (c: Ctx) => Section> = {
 
 
 // ---------- The couple's own pages ----------
-export function customPage({ img }: Ctx, p: CustomPage): Section {
+export function customPage(ctx: Ctx, p: CustomPage): Section {
+  const { img } = ctx;
   const title = p.title.trim();
   if (!title) return null;
   const paras = p.text.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
@@ -327,7 +364,7 @@ export function customPage({ img }: Ctx, p: CustomPage): Section {
     nav: e(title),
     html: `${head(e(p.subtitle.trim() || "Just for you"), e(title))}
 ${paras.map((x) => `<p class="lead rv">${e(x).replace(/\n/g, "<br>")}</p>`).join("")}
-${photos.length ? `<div class="grid rv" data-gallery>${photos.map((src, i) => photo(src, `${title} photo ${i + 1}`)).join("")}</div>` : ""}
+${photos.length ? stack(ctx, photos, title, (i) => `${title} photo ${i + 1}`) : ""}
 ${href !== "#" ? `<p class="rv" style="text-align:center;margin-top:1.5rem"><a class="btn btn-gold" href="${e(href)}" target="_blank" rel="noopener">${e(p.linkLabel.trim() || "Open link")} →</a></p>` : ""}`,
   };
 }

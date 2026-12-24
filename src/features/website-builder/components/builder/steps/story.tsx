@@ -1,9 +1,9 @@
 "use client";
 
 import { newId } from "../../../lib/defaults";
-import type { Milestone } from "../../../lib/types";
+import { MAX_STORY_PHOTOS, type Milestone } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
-import { ItemTools, move, PhotoField, PhotoList, type StepProps, Text } from "../fields";
+import { ItemTools, move, PhotoList, type StepProps, Text } from "../fields";
 
 const IDEAS = ["How we met", "First conversation", "First date", "Our journey", "The proposal", "Engagement"];
 
@@ -11,7 +11,7 @@ const IDEAS = ["How we met", "First conversation", "First date", "Our journey", 
 export function StoryStep({ data, set }: StepProps) {
   const list = data.milestones;
   const update = (id: string, patch: Partial<Milestone>) => set({ milestones: list.map((m) => (m.id === id ? { ...m, ...patch } : m)) });
-  const add = (title = "") => set({ milestones: [...list, { id: newId("m"), when: "", title, text: "", photo: "" }] });
+  const add = (title = "") => set({ milestones: [...list, { id: newId("m"), when: "", title, text: "", photos: [] }] });
   const missing = IDEAS.filter((i) => !list.some((m) => m.title.toLowerCase() === i.toLowerCase()));
 
   return (
@@ -31,7 +31,7 @@ export function StoryStep({ data, set }: StepProps) {
             <Text label="When" value={m.when} placeholder="June 2019" onChange={(when) => update(m.id, { when })} />
           </div>
           <Text label="What happened" rows={2} value={m.text} onChange={(text) => update(m.id, { text })} />
-          <PhotoField label="Photo (optional)" value={m.photo} onChange={(photo) => update(m.id, { photo })} />
+          <PhotoList label="Photos (optional)" max={MAX_STORY_PHOTOS} value={m.photos} onChange={(photos) => update(m.id, { photos })} />
         </div>
       ))}
       <div className={styles.addRow}>

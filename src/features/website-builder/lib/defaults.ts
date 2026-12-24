@@ -46,11 +46,11 @@ export function defaultSiteData(now = new Date()): SiteData {
 
     story: "Every love story is beautiful, but ours is our favourite.",
     milestones: [
-      { id: "m1", when: "March 2019", title: "How we met", text: "A friend's terrace party in Pune. Ananya was guarding the last samosa; Kabir asked for half.", photo: "" },
-      { id: "m2", when: "That same night", title: "First conversation", text: "Chai versus coffee. It lasted four hours and neither of us changed sides.", photo: "" },
-      { id: "m3", when: "April 2019", title: "First date", text: "Sunrise at Sinhagad Fort. Kabir forgot the snacks; Ananya never let him forget it.", photo: samplePhoto("garden-couple") },
-      { id: "m4", when: "2019 – 2025", title: "Our journey", text: "Two cities, countless video calls, a rescued cat named Biscuit and one very patient set of parents.", photo: "" },
-      { id: "m5", when: "December 2025", title: "The proposal", text: "On a houseboat in Alleppey, with a ring hidden in a chai cup. She said yes before he finished the question.", photo: samplePhoto("rings") },
+      { id: "m1", when: "March 2019", title: "How we met", text: "A friend's terrace party in Pune. Ananya was guarding the last samosa; Kabir asked for half.", photos: [] },
+      { id: "m2", when: "That same night", title: "First conversation", text: "Chai versus coffee. It lasted four hours and neither of us changed sides.", photos: [] },
+      { id: "m3", when: "April 2019", title: "First date", text: "Sunrise at Sinhagad Fort. Kabir forgot the snacks; Ananya never let him forget it.", photos: [samplePhoto("garden-couple"), samplePhoto("couple-path"), samplePhoto("zinnias")] },
+      { id: "m4", when: "2019 – 2025", title: "Our journey", text: "Two cities, countless video calls, a rescued cat named Biscuit and one very patient set of parents.", photos: [] },
+      { id: "m5", when: "December 2025", title: "The proposal", text: "On a houseboat in Alleppey, with a ring hidden in a chai cup. She said yes before he finished the question.", photos: [samplePhoto("rings"), samplePhoto("rings-2")] },
     ],
 
     preweddingPhotos: [samplePhoto("dahlia-couple"), samplePhoto("indian-couple"), samplePhoto("smiling-bride")],
@@ -83,6 +83,7 @@ export function defaultSiteData(now = new Date()): SiteData {
       { photo: samplePhoto("rings"), caption: "See you at the mandap." },
     ],
 
+    galleryStyle: "stack",
     gallery: [
       samplePhoto("necklace-moment"),
       samplePhoto("henna-bangles"),

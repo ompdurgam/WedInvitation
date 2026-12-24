@@ -15,6 +15,8 @@ import { THEME_KEYS } from "@/features/website-builder/lib/themes";
 import {
   MAX_CUSTOM_PAGES,
   MAX_DAILY_PICS,
+  MAX_STORY_PHOTOS,
+  GALLERY_STYLES,
   SECTION_ORDER,
   type SectionKey,
   type SiteData,
@@ -106,7 +108,9 @@ export function sanitizeSiteData(v: unknown): SiteData | null {
     partner2: partner(v.partner2),
     story: text(v.story, 500),
     milestones: list(v.milestones, 20, (m, i) => ({
-      id: id(m.id, `m${i}`), when: text(m.when, 60), title: text(m.title, 100), text: text(m.text, 1500), photo: image(m.photo),
+      id: id(m.id, `m${i}`), when: text(m.when, 60), title: text(m.title, 100), text: text(m.text, 1500),
+      // older sites kept a single `photo`
+      photos: strings(Array.isArray(m.photos) ? m.photos : [m.photo], MAX_STORY_PHOTOS, (x) => image(x)),
     })),
     preweddingPhotos: strings(v.preweddingPhotos, 6, (x) => image(x)),
     preweddingVideo: httpUrl(v.preweddingVideo),
@@ -117,6 +121,7 @@ export function sanitizeSiteData(v: unknown): SiteData | null {
       id: id(f.id, `f${i}`), side: oneOf(f.side, ["p1", "p2"] as const, "p1"), name: text(f.name, 100), relation: text(f.relation, 60),
     })),
     gallery: strings(v.gallery, 18, (x) => image(x)),
+    galleryStyle: oneOf(v.galleryStyle, GALLERY_STYLES, "stack"),
     venueName: text(v.venueName, 120),
     venueAddress: text(v.venueAddress, 300),
     travel: text(v.travel, 1500),

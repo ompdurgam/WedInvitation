@@ -1,9 +1,14 @@
 "use client";
 
 import { newId } from "../../../lib/defaults";
-import { MAX_DAILY_PICS, type Wish } from "../../../lib/types";
+import { MAX_DAILY_PICS, type GalleryStyle, type Wish } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
 import { PhotoList, type StepProps, Text } from "../fields";
+
+const GALLERY_LOOKS: { id: GalleryStyle; label: string; hint: string }[] = [
+  { id: "stack", label: "▤ Stacked cards", hint: "A pile of photo cards guests swipe through, one at a time." },
+  { id: "grid", label: "▦ Normal grid", hint: "Every photo at once in a neat grid." },
+];
 
 /** Step 6: gallery photos. */
 export function GalleryStep({ data, set }: StepProps) {
@@ -13,6 +18,18 @@ export function GalleryStep({ data, set }: StepProps) {
       <p className={styles.panelTitle}>Photo gallery</p>
       <p className={styles.hint}>Photos are resized in your browser before they&apos;re added, so your site stays fast.</p>
       <PhotoList label="Gallery photos" max={18} value={data.gallery} onChange={(gallery) => set({ gallery })} />
+      <div className={styles.field}>
+        <span className="field-label" id="gallery-style">How guests see them</span>
+        <div className={styles.addRow} role="radiogroup" aria-labelledby="gallery-style">
+          {GALLERY_LOOKS.map((l) => (
+            <button key={l.id} type="button" role="radio" aria-checked={data.galleryStyle === l.id}
+              className={`pill ${data.galleryStyle === l.id ? "on" : ""}`} onClick={() => set({ galleryStyle: l.id })}>
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <p className={styles.hint}>{GALLERY_LOOKS.find((l) => l.id === data.galleryStyle)?.hint}</p>
+      </div>
 
       <p className={styles.panelTitle} style={{ marginTop: 28 }}>Pic of the day</p>
       <p className={styles.hint}>
