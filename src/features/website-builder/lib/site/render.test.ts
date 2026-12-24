@@ -79,4 +79,15 @@ describe("renderSiteHtml", () => {
     assert.doesNotMatch(renderSiteHtml({ ...d, picOfDay: [] }), /id="picofday"/);
     assert.doesNotMatch(renderSiteHtml({ ...d, date: "" }), /id="picofday"/);
   });
+
+  it("shows the gallery as a stack or a grid, as the couple chose", () => {
+    const d = defaultSiteData(new Date("2026-01-01T00:00:00Z"));
+    const gallery = (html: string) => html.slice(html.indexOf('id="gallery"'), html.indexOf("</section>", html.indexOf('id="gallery"')));
+    assert.match(gallery(renderSiteHtml({ ...d, galleryStyle: "stack" })), /class="stack rv" data-gallery data-stack/);
+    const grid = gallery(renderSiteHtml({ ...d, galleryStyle: "grid" }));
+    assert.match(grid, /class="grid rv" data-gallery/);
+    assert.doesNotMatch(grid, /stack-card/);
+    // older sites without the setting get the stack
+    assert.equal(sanitizeSiteData({ p1: "A", p2: "B" })!.galleryStyle, "stack");
+  });
 });

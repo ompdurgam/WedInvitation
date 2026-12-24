@@ -22,11 +22,10 @@ export function LookStep({ data, set }: StepProps) {
         {THEME_KEYS.map((k) => {
           const t = THEMES[k];
           return (
-            <label key={k} className={`${styles.themeOpt} ${data.theme === k ? styles.themeOn : ""}`}>
+            <label key={k} className={`${styles.themeOpt} ${data.theme === k ? styles.themeOn : ""}`} title={t.desc}>
               <input type="radio" name="theme" className="sr-only" checked={data.theme === k} onChange={() => set({ theme: k })} />
               <Dots colors={t.dots} />
               <b>{t.name}</b>
-              <span>{t.desc}</span>
             </label>
           );
         })}

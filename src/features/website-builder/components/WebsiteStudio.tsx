@@ -5,7 +5,7 @@ import { readDraft, saveDraft } from "../lib/draft";
 import { sampleUrl } from "../lib/samples";
 import { defaultSiteData } from "../lib/defaults";
 import { THEME_KEYS, THEMES } from "../lib/themes";
-import type { SiteData, ThemeKey } from "../lib/types";
+import { upgradeMilestone, type SiteData, type ThemeKey } from "../lib/types";
 import { SignInGate } from "./SignInGate";
 import { Dots, WebsiteBuilder } from "./WebsiteBuilder";
 
@@ -18,8 +18,12 @@ export function WebsiteStudio() {
   // pick up where they left off in this browser
   useEffect(() => {
     const d = readDraft();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the browser's saved draft once, after hydration
-    if (d && typeof d === "object") setData({ ...defaultSiteData(), ...(d as Partial<SiteData>) });
+    if (d && typeof d === "object") {
+      const draft = { ...defaultSiteData(), ...(d as Partial<SiteData>) };
+      // drafts saved before story moments took several photos
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the browser's saved draft once, after hydration
+      setData({ ...draft, milestones: Array.isArray(draft.milestones) ? draft.milestones.map(upgradeMilestone) : [] });
+    }
     loaded.current = true;
   }, []);
 
@@ -49,7 +53,7 @@ export function WebsiteStudio() {
       <section id="looks" className="section alt">
         <div className="wrap">
           <div className="center section-head">
-            <p className="eyebrow">Three looks</p>
+            <p className="eyebrow">{THEME_KEYS.length} looks</p>
             <h2>Pick the mood of your wedding</h2>
           </div>
           <div className="grid-3">

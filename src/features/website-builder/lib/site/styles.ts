@@ -87,26 +87,49 @@ h2 em{color:${a}}
 .ms .when{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:${a}}
 .ms h3{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin:2px 0 6px}
 .ms p{margin:0;color:${t.muted}}
-.ms img{margin-top:14px;width:100%;max-height:300px;object-fit:cover;border-radius:16px}
+.ms>img{margin-top:14px;width:100%;max-height:300px;object-fit:cover;border-radius:16px}
+.ms .stack{margin-top:24px;width:min(100%,340px)}
 @media(min-width:760px){
   .timeline:before{left:50%}
   .ms{width:50%;padding:0 44px 44px 0;text-align:right}
   .ms:before{left:auto;right:-12px}
   .ms:nth-child(even){margin-left:50%;padding:0 0 44px 44px;text-align:left}
   .ms:nth-child(even):before{right:auto;left:-12px}
+  .ms .stack{margin-right:0}
+  .ms:nth-child(even) .stack{margin-left:0;margin-right:auto}
 }
 
 /* photos */
-.collage{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px}
-.collage img,.grid img{width:100%;height:100%;object-fit:cover;border-radius:14px;cursor:zoom-in;transition:transform .4s}
-.collage img:hover,.grid img:hover{transform:scale(1.02)}
-.collage img:first-child{grid-column:1/-1;aspect-ratio:16/10}
-.collage img:not(:first-child){aspect-ratio:4/5}
-.video{position:relative;margin-top:22px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}
-.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* gallery as a plain grid (galleryStyle "grid") */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
-.grid img{aspect-ratio:1}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;cursor:zoom-in;transition:transform .4s}
+.grid img:hover{transform:scale(1.02)}
+/* photo stack (sections.ts → stack): a plain grid until the script turns it into a deck */
+.stack{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px}
+.stack-card{position:relative;margin:0;overflow:hidden;border-radius:14px}
+.stack-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;cursor:zoom-in}
+.stack-card figcaption{display:none}
+.js .stack{display:block;position:relative;width:min(100%,400px);margin:34px auto 0;aspect-ratio:4/5;touch-action:pan-y;user-select:none}
+.js .stack-card{position:absolute;inset:0;padding:8px;border-radius:26px;background:${t.card};box-shadow:0 22px 44px -24px rgba(30,20,10,.55),0 0 0 1px ${a}1f;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.js .stack-card img{height:100%;aspect-ratio:auto;border-radius:19px;pointer-events:none}
+.js .stack-card[data-pos="0"]{z-index:5}
+.js .stack-card[data-pos="0"] img{pointer-events:auto}
+.js .stack-card[data-pos="1"]{z-index:4;transform:translate(-14px,10px) rotate(-6deg) scale(.97)}
+.js .stack-card[data-pos="2"]{z-index:3;transform:translate(16px,14px) rotate(5deg) scale(.95)}
+.js .stack-card[data-pos="3"]{z-index:2;transform:translate(-26px,18px) rotate(-10deg) scale(.93)}
+.js .stack-card[data-pos="4"]{z-index:1;opacity:0;transform:translate(0,22px) scale(.9)}
+.js .stack-card.leaving{z-index:6;transform:translate(115%,-4%) rotate(14deg);opacity:0}
+.js .stack-card.drag{transition:none}
+.js .stack-card figcaption{position:absolute;inset:8px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:16px;border-radius:19px;text-align:left;color:#fff;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 22%,transparent 55%,rgba(0,0,0,.72));opacity:0;transition:opacity .35s}
+.js .stack-card[data-pos="0"] figcaption{opacity:1}
+.stack-badge{padding:6px 14px;border-radius:999px;background:#fff;color:${a};font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.stack-names{margin-top:auto;font:600 26px/1.15 'Cormorant Garamond',serif;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.stack-meta{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;font-size:13px;opacity:.95}
+.stack-next{margin-left:auto;min-height:44px;padding:0 4px 0 12px;border:0;background:none;color:#ffd979;font:700 14px Montserrat,sans-serif;cursor:pointer;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.js .stack-card{transition:opacity .2s}}
+.video{position:relative;margin-top:22px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .lightbox{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,8,6,.92)}
 .lightbox.open{display:flex}
 .lightbox img{max-height:86vh;border-radius:12px}
@@ -119,6 +142,15 @@ h2 em{color:${a}}
 .potd-pic{margin:0}
 .potd-pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;box-shadow:0 24px 50px -30px rgba(0,0,0,.5)}
 .potd-pic figcaption{margin-top:14px;font:italic 500 20px/1.4 'Cormorant Garamond',serif}
+.potd-share{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin-top:20px}
+.potd-share-label{flex-basis:100%;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${t.muted}}
+.share-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;color:#fff;cursor:pointer;box-shadow:0 10px 20px -12px rgba(0,0,0,.6);transition:transform .2s}
+.share-icon:hover{transform:translateY(-2px) scale(1.05)}
+.share-icon:disabled{opacity:.6}
+.share-ig{background:radial-gradient(circle at 30% 110%,#fdc468 0,#f77737 25%,#e1306c 55%,#c13584 75%,#833ab4 100%)}
+.share-wa{background:#25d366}
+/* photos can't be dragged, long-pressed or selected to save them (see the site script) */
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .potd-dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
 .potd-dots i{width:8px;height:8px;border-radius:50%;background:${a}33}
 .potd-dots i.on{background:${a}}

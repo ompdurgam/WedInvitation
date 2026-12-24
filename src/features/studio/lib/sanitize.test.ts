@@ -97,6 +97,22 @@ describe("sanitizeSiteData", () => {
     assert.deepEqual(clean.palette, ["#fff"]);
   });
 
+  it("moves an older single story photo into the photo list, and caps it", () => {
+    const rings = "/invites/photos/rings.webp";
+    const clean = sanitizeSiteData({
+      p1: "A", p2: "B",
+      milestones: [
+        { id: "old", title: "Met", photo: rings },
+        { id: "new", title: "Proposal", photos: [rings, "javascript:alert(1)", rings, rings, rings, rings] },
+      ],
+    });
+    assert.ok(clean);
+    assert.deepEqual(clean.milestones[0].photos, [rings]);
+    assert.equal("photo" in clean.milestones[0], false);
+    // capped at 4 entries, and the unsafe link among them is dropped
+    assert.deepEqual(clean.milestones[1].photos, [rings, rings, rings]);
+  });
+
   it("drops unsafe links and caps list sizes", () => {
     const clean = sanitizeSiteData({
       p1: "A",

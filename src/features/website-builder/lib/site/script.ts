@@ -119,11 +119,123 @@ export const SITE_SCRIPT = `
     }
   }
 
+  /* share today's photo: the phone's share sheet (Instagram, WhatsApp…) with the photo itself,
+     else a WhatsApp message with a link to this site */
+  var pageUrl = location.href.split("#")[0].replace(/[?&]embed\\b/, "");
+  var shareText = (cfg.couple || "We") + " are getting married! See today's photo: " + pageUrl;
+  var openWa = function () { window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener"); };
+  var todaysPic = function () { var f = potd && $$(".potd-pic", potd).filter(function (p) { return !p.hidden; })[0]; return f && $("img", f); };
+  /* the photo as a file: decoded from the page when it's embedded, else redrawn from the image on screen */
+  var photoFile = function (im) {
+    var src = im.currentSrc || im.src;
+    var m = /^data:(image\\/[a-z+]+);base64,(.*)$/i.exec(src);
+    if (m) {
+      var bin = atob(m[2]), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return Promise.resolve(new File([bytes], "pic-of-the-day." + (m[1].split("/")[1] || "jpg"), { type: m[1] }));
+    }
+    /* our own photos are WebP, which Instagram won't take: redraw them as JPEG */
+    return (im.decode ? im.decode() : Promise.resolve()).then(function () {
+      var c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext("2d").drawImage(im, 0, 0);
+      return new Promise(function (res, rej) {
+        c.toBlob(function (b) { if (b) res(new File([b], "pic-of-the-day.jpg", { type: "image/jpeg" })); else rej(new Error("no image")); }, "image/jpeg", 0.92);
+      });
+    });
+  };
+  /* phones can hand the photo itself to the share sheet; most computers can't */
+  var canSharePhoto = false;
+  try { canSharePhoto = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([""], "p.jpg", { type: "image/jpeg" })] })); } catch (e) {}
+  var sharePhoto = function (btn) {
+    var im = todaysPic();
+    if (!canSharePhoto || !im) { openWa(); return; }
+    btn.disabled = true;
+    photoFile(im).then(function (file) {
+      return navigator.share({ files: [file], text: shareText });
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") return; /* they closed the share sheet */
+      return navigator.share({ title: document.title, text: shareText, url: pageUrl }).catch(function () {});
+    }).then(function () { btn.disabled = false; });
+  };
+  var shareBtn = $("[data-potd-share]"), waBtn = $("[data-potd-wa]");
+  /* Instagram only takes photos from the share sheet: no photo sharing here, no Instagram icon */
+  if (shareBtn && !canSharePhoto) shareBtn.hidden = true;
+  if (shareBtn) shareBtn.addEventListener("click", function () { sharePhoto(shareBtn); });
+  /* WhatsApp: the photo on phones, a message with the link elsewhere */
+  if (waBtn) waBtn.addEventListener("click", function () { sharePhoto(waBtn); });
+
+  /* photos are for viewing here only: no "save image" menu, no dragging them out */
+  document.addEventListener("contextmenu", function (ev) { if (ev.target.tagName === "IMG") ev.preventDefault(); });
+  document.addEventListener("dragstart", function (ev) { if (ev.target.tagName === "IMG") ev.preventDefault(); });
+  document.addEventListener("copy", function (ev) {
+    var sel = window.getSelection && getSelection();
+    if (sel && sel.rangeCount && sel.getRangeAt(0).cloneContents().querySelector("img")) ev.preventDefault();
+  });
+
   /* event day tabs */
   $$(".tabs button").forEach(function (b) {
     b.addEventListener("click", function () {
       $$(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
       $$(".day").forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-panel") === b.getAttribute("data-day")); });
+    });
+  });
+
+  /* photo stacks: "Next", a swipe or the arrow keys send the top card to the back */
+  $$("[data-stack]").forEach(function (st) {
+    var cards = $$(".stack-card", st), n = cards.length, top = 0, busy = false;
+    var place = function () {
+      cards.forEach(function (c, i) { c.setAttribute("data-pos", String(Math.min((i - top + n) % n, 4))); c.style.transform = ""; });
+    };
+    var go = function (dir) {
+      if (busy) return;
+      if (dir < 0 || reduce) { top = (top + dir + n) % n; place(); return; }
+      busy = true;
+      var leaving = cards[top];
+      leaving.style.transform = "";
+      leaving.classList.add("leaving");
+      setTimeout(function () {
+        leaving.classList.add("drag");
+        top = (top + 1) % n; place();
+        leaving.classList.remove("leaving");
+        leaving.offsetWidth; /* commit the jump to the back before animating again */
+        leaving.classList.remove("drag");
+        busy = false;
+      }, 380);
+    };
+    st.addEventListener("click", function (ev) {
+      if (ev.target.closest(".stack-next")) { ev.stopPropagation(); go(1); }
+    });
+    /* swipe: drag the top card, let go past 60px to move on */
+    var x0 = null, dx = 0, moved = false;
+    st.addEventListener("pointerdown", function (ev) {
+      if (ev.target.closest("button")) return;
+      x0 = ev.clientX; dx = 0; moved = false;
+    });
+    st.addEventListener("pointermove", function (ev) {
+      if (x0 === null) return;
+      dx = ev.clientX - x0;
+      if (Math.abs(dx) > 8) {
+        /* capture only once it is a drag, so a plain tap still reaches the photo */
+        if (!moved) { try { st.setPointerCapture(ev.pointerId); } catch (e) { /* not supported */ } }
+        moved = true; cards[top].classList.add("drag"); cards[top].style.transform = "translateX(" + dx + "px) rotate(" + dx / 20 + "deg)"; }
+    });
+    var end = function () {
+      if (x0 === null) return;
+      x0 = null;
+      cards[top].classList.remove("drag");
+      if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); else cards[top].style.transform = "";
+    };
+    st.addEventListener("pointerup", end);
+    st.addEventListener("pointercancel", end);
+    st.addEventListener("pointerleave", end);
+    /* a swipe is not a tap: keep it from opening the photo viewer */
+    st.addEventListener("click", function (ev) { if (moved) { ev.stopPropagation(); moved = false; } }, true);
+    st.tabIndex = 0;
+    st.setAttribute("aria-label", "Photo stack, use the arrow keys to browse");
+    st.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight") go(1);
+      if (ev.key === "ArrowLeft") go(-1);
     });
   });
 
