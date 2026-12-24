@@ -81,25 +81,20 @@ export function InstallPrompt() {
 
   return (
     <div className={styles.sheet} role="dialog" aria-labelledby="install-title" aria-describedby="install-text">
+      {/* eslint-disable-next-line @next/next/no-img-element -- the app icon from /public */}
+      <img className={styles.icon} src="/android-chrome-192x192.png" alt="" width={40} height={40} />
+      <div className={styles.body}>
+        <p className={styles.title} id="install-title">{siteConfig.name}<span className={styles.app}> app</span></p>
+        {mode === "install" ? (
+          <p className={styles.text} id="install-text">Your invitations and studio, one tap away</p>
+        ) : (
+          <p className={styles.text} id="install-text">
+            Tap <ShareIcon /> then <b>Add to Home Screen</b>
+          </p>
+        )}
+      </div>
+      {mode === "install" && <button type="button" className={`btn btn-primary btn-sm ${styles.action}`} onClick={install}>Install</button>}
       <button type="button" className={styles.close} aria-label="Close" onClick={close}>✕</button>
-      <div className={styles.row}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- the app icon from /public */}
-        <img className={styles.icon} src="/android-chrome-192x192.png" alt="" width={52} height={52} />
-        <div>
-          <p className={styles.title} id="install-title">Install {siteConfig.name}</p>
-          {mode === "install" ? (
-            <p className={styles.text} id="install-text">Open your invitations and studio in one tap, right from your home screen.</p>
-          ) : (
-            <p className={styles.text} id="install-text">
-              Tap <ShareIcon /> <b>Share</b>, then <b>Add to Home Screen</b> to open it like an app.
-            </p>
-          )}
-        </div>
-      </div>
-      <div className={styles.actions}>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={close}>{mode === "install" ? "Not now" : "Got it"}</button>
-        {mode === "install" && <button type="button" className="btn btn-primary btn-sm" onClick={install}>Install</button>}
-      </div>
     </div>
   );
 }

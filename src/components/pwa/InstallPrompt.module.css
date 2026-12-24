@@ -1,25 +1,38 @@
-/* Bottom sheet on phones; a small card in the corner on wider screens. */
+/* A slim banner pinned to the bottom edge, full width on every screen. */
 .sheet {
-  position: fixed; z-index: 90; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
-  padding: 1rem 1rem .9rem; border-radius: 1.25rem; background: #fff; color: var(--ink);
-  box-shadow: 0 24px 60px -20px rgba(36, 26, 28, .45), 0 0 0 1px var(--hairline);
-  animation: install-up .45s cubic-bezier(.2, .8, .2, 1);
+  position: fixed; z-index: 90; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px); color: var(--ink);
+  border-top: 1px solid var(--hairline); box-shadow: 0 -12px 30px -18px rgba(36, 26, 28, .35);
+  animation: install-up .4s cubic-bezier(.2, .8, .2, 1);
 }
-@media (min-width: 640px) { .sheet { left: auto; right: 20px; bottom: 20px; width: 24rem } }
-@keyframes install-up { from { opacity: 0; transform: translateY(24px) } }
+@keyframes install-up { from { transform: translateY(100%) } }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none } }
 
-.row { display: flex; gap: 14px; align-items: center; padding-right: 28px }
-.icon { flex: none; border-radius: 14px; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .4) }
-.title { margin: 0; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; line-height: 1.2 }
-.text { margin: 4px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted) }
+.close {
+  flex: none; width: 36px; height: 44px; margin-right: -6px; border: 0; background: none;
+  color: var(--muted); font-size: .95rem; cursor: pointer;
+}
+.icon { flex: none; border-radius: 10px; box-shadow: 0 4px 10px -6px rgba(0, 0, 0, .4) }
+.body { flex: 1; min-width: 0 }
+.title { margin: 0; font-weight: 600; font-size: .95rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.text { margin: 2px 0 0; font-size: .8rem; line-height: 1.35; color: var(--muted) }
 .text b { color: var(--ink); font-weight: 600 }
 .share { vertical-align: -3px; color: #0a84ff }
+.action { flex: none; min-height: 40px; padding: 0 1rem; letter-spacing: .06em }
+/* small phones: name and button only */
+@media (max-width: 359px) {
+  .text, .app { display: none }
+  .sheet { gap: 9px; padding-left: 10px; padding-right: 10px }
+  .icon { width: 34px; height: 34px }
+  .title { font-size: .875rem }
+  .action { padding: 0 .8rem; letter-spacing: .04em }
+  .close { width: 32px }
+}
 
-.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px }
-.actions :global(.btn) { min-height: 44px }
-
-.close {
-  position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; border-radius: 50%;
-  background: none; color: var(--muted); font-size: 1rem; cursor: pointer;
+/* wider screens: keep the content to a readable width in the middle */
+@media (min-width: 720px) {
+  .sheet { justify-content: center; gap: 16px }
+  .body { flex: 0 1 30rem }
 }
