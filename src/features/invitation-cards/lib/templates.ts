@@ -15,6 +15,7 @@ export const CATEGORIES = [
   "Engagement & Ring",
   "Haldi & Festive",
   "Beach & Destination",
+  "Soft & Minimal",
 ] as const;
 
 /** [background top, background bottom, ink, accent] */
@@ -123,6 +124,16 @@ const STYLE_ROWS: Row[][] = [
     ["Begonia", "border", "shells", "script", ["#fdf1ea", "#f4c2a8", "#4d2216", "#e0704a"]],
     ["Agapanthus", "fullbleed", "sun", "caps", ["#1e2650", "#0e1430", "#eef0fb", "#7b8ae0"]],
     ["Protea", "medallion", "sun", "italic", ["#f6f3ea", "#ddd2b4", "#3b3220", "#c08a3e"]],
+  ],
+  [ // Soft & Minimal: pale paper, quiet ink, a whisper of colour
+    ["Magnolia", "minimal", "leaves", "italic", ["#fbf8f3", "#f1ebe1", "#4a3f35", "#b9a58c"]],
+    ["Sweet Pea", "arch", "florals", "script", ["#fcf6f6", "#f3e4e4", "#5b3a40", "#c98f99"], 1],
+    ["Baby's Breath", "border", "leaves", "caps", ["#f8f9f6", "#eceee8", "#3f4740", "#93a28d"]],
+    ["Cherry Blossom", "arch", "florals", "italic", ["#fdf7f9", "#f6e6ec", "#5a3346", "#d08fa8"], 0],
+    ["Edelweiss", "minimal", "rings", "caps", ["#f7f8fa", "#e9edf2", "#2f3a48", "#8798ad"]],
+    ["Freesia", "split", "lotus", "italic", ["#fffaf2", "#f7ecd9", "#4d3b23", "#c9a463"]],
+    ["Ranunculus", "arch", "paisley", "italic", ["#fbf5f0", "#f1e3d6", "#5a4030", "#c08a64"], 2],
+    ["Hydrangea", "border", "florals", "script", ["#f6f6fb", "#e7e7f3", "#3d3b5a", "#9592c7"]],
   ],
 ];
 
