@@ -14,7 +14,7 @@ import { isUuid } from "@/lib/ids";
 import { logEvent } from "@/lib/audit";
 import { findEditableSite } from "./lib/access";
 import { sanitizeInviteData, sanitizeSiteData } from "./lib/sanitize";
-import { baseOf, coupleSlug, publicPath, slugify } from "./lib/slug";
+import { coupleSlug, publicPath, slugCandidates, slugFits, slugify, type CoupleSlug } from "./lib/slug";
 
 /** Whole site per save, photos included. Matches experimental.serverActions.bodySizeLimit (8 MB). */
 const MAX_CONTENT_BYTES = 7.5 * 1024 * 1024;
@@ -130,8 +130,9 @@ export async function saveSite(id: string, content: unknown): Promise<SaveResult
 export type PublishState = { ok?: boolean; error?: string; slug?: string; url?: string } | undefined;
 
 /**
- * Publish at the couple's address, e.g. /website/meerawedsarjun14022027 or /invitation/meerawedsarjun14022027.
- * A live site keeps its address; it only moves when the names or date changed and this is called again.
+ * Publish at the couple's address, e.g. /website/meera-weds-arjun or /invitation/meera-weds-arjun
+ * (with the date added if another couple has it). A live site keeps its address; it only moves when
+ * the names (or the date in its address) changed and this is called again.
  */
 export async function publishSite(id: string, _prev: PublishState, _form: FormData): Promise<PublishState> {
   const me = await requireVerifiedUser();
@@ -145,8 +146,8 @@ export async function publishSite(id: string, _prev: PublishState, _form: FormDa
   const unpaid = await ensurePaid(me, site);
   if (unpaid) return { error: unpaid };
 
-  const keep = site.status === "published" && baseOf(site.slug) === want.slug;
-  const slug = keep ? site.slug : await freeSlug(want.slug, site);
+  const keep = site.status === "published" && slugFits(site.slug, want);
+  const slug = keep ? site.slug : await freeSlug(want, site);
   const now = new Date();
   const expires = new Date(now);
   expires.setFullYear(expires.getFullYear() + 1);
@@ -175,12 +176,11 @@ export async function publishSite(id: string, _prev: PublishState, _form: FormDa
 }
 
 /**
- * First free address for this site: base, base-2, base-3…
+ * First free address for this site: meera-weds-arjun, then meera-weds-arjun-14022027, then …-2, …-3.
  * A couple's own website and invitation may share one; nobody else's page may.
  */
-async function freeSlug(base: string, site: { id: string; kind: Kind; ownerId: string }): Promise<string> {
-  for (let n = 1; n < 1000; n++) {
-    const candidate = n === 1 ? base : `${base}-${n}`;
+async function freeSlug(want: Extract<CoupleSlug, { slug: string }>, site: { id: string; kind: Kind; ownerId: string }): Promise<string> {
+  for (const candidate of slugCandidates(want)) {
     const taken = await db
       .select({ id: schema.sites.id, kind: schema.sites.kind, ownerId: schema.sites.ownerId })
       .from(schema.sites)

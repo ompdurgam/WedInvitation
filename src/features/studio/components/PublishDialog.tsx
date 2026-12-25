@@ -7,7 +7,7 @@ import type { PaymentGate } from "@/features/payments/lib/gate";
 import type { Plan } from "@/features/payments/lib/plans";
 import { publishSite, unpublishSite } from "../actions";
 import type { Detail } from "../lib/details";
-import { baseOf, publicPath, type CoupleSlug } from "../lib/slug";
+import { publicPath, slugFits, type CoupleSlug } from "../lib/slug";
 import styles from "./studio.module.css";
 
 type Props = {
@@ -48,7 +48,7 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
   const url = `${origin}${publicPath(kind, current)}`;
   const preview = suggested.slug ? `${origin.replace(/^https?:\/\//, "")}${publicPath(kind, suggested.slug)}` : null;
   // names or date changed since it went live
-  const moved = isLive && !!suggested.slug && baseOf(current) !== suggested.slug;
+  const moved = isLive && !!suggested.slug && !slugFits(current, suggested);
 
   useEffect(() => { ref.current?.showModal(); }, []);
   useEffect(() => { if (state?.ok && state.slug) onChange({ slug: state.slug, live: true }); }, [state, onChange]);
@@ -78,6 +78,7 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
           </dl>
           <p className={styles.muted}>Your link:</p>
           {preview ? <Address value={preview} /> : <p className={styles.error} role="alert">{suggested.error}</p>}
+          {suggested.dated && <p className={styles.hint}>If another couple already has it: <b>{suggested.dated}</b></p>}
           <div className={styles.checkBtns}>
             <button type="button" className="btn btn-ghost" onClick={() => ref.current?.close()}>Edit details</button>
             <button type="button" className="btn btn-primary" onClick={() => setChecked(true)} disabled={!suggested.slug}>
@@ -103,7 +104,10 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
           {paid && <p className={styles.paidNote} role="status">Payment received ✓ Thank you!</p>}
           <p className={styles.muted}>Your guests will open:</p>
           {preview ? <Address value={preview} /> : <p className={styles.error} role="alert">{suggested.error}</p>}
-          <p className={styles.hint}>Made from your first names and wedding date. If another couple already has it, we add “-2”.</p>
+          <p className={styles.hint}>
+            Made from your first names. If another couple already has it, we add your wedding date
+            {suggested.dated ? <> (<b>{suggested.dated}</b>)</> : null}.
+          </p>
           {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
           <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 14 }} disabled={pending || !suggested.slug}>
             {pending ? "Publishing…" : "Publish now"}

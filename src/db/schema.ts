@@ -95,7 +95,7 @@ export const sites = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     /** public address: /<slug> for the website, /<slug>/invite for the invitation,
-     *  e.g. "meerawedsarjun14022027". A couple's website and invitation share it. */
+     *  e.g. "meera-weds-arjun", or "meera-weds-arjun-14022027" when taken. A couple's website and invitation share it. */
     slug: text().notNull(),
     kind: siteKind().notNull().default("website"),
     status: siteStatus().notNull().default("draft"),

@@ -11,7 +11,7 @@ const notFound = () =>
     { status: 404, headers: { "content-type": "text/html; charset=utf-8" } },
   );
 
-/** A couple's wedding website: /website/meerawedsarjun14022027 */
+/** A couple's wedding website: /website/meera-weds-arjun (older pages: /website/meerawedsarjun14022027) */
 export async function GET(req: Request, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params;
   if (!COUPLE_SLUG.test(slug)) return notFound();
