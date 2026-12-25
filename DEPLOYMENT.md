@@ -4,7 +4,7 @@ This guide puts WedInvitation on an **Ubuntu 24.04** server or VM, step by step,
 
 At the end you'll have:
 
-- **The app** running as a locked-down service that starts on boot, reachable only through nginx.
+- **The app** running on **PM2 in cluster mode** (one copy per CPU core, updates with no downtime), inside a locked-down service that starts on boot, reachable only through nginx.
 - **HTTPS** with a modern setup: TLS 1.2 and 1.3 only, a per-visitor rate limit, and hidden files blocked.
 - **PostgreSQL 16**, reachable only from the server itself.
 - **A firewall** that lets in only SSH and web traffic.
@@ -116,29 +116,30 @@ sudo -u wedinv HOME=/opt/wedinvitation npm run build
 
 **Check:** `db:migrate` ends with `migrations applied successfully!` and the build with `Compiled successfully`.
 
-### Step 7. Run the app as a locked-down service
+### Step 7. Run the app with PM2 in cluster mode
+
+PM2 keeps the app running, restarts it if it crashes, and runs **one copy per CPU core** (cluster mode) so it serves more visitors. It also updates the copies one at a time, so the site never goes down. Its settings are in [ecosystem.config.cjs](ecosystem.config.cjs), which came with the code from GitHub.
+
+Install PM2 and register it to start on boot as the app user. That creates the system service `pm2-wedinv`.
 
 ```bash
-sudo tee /etc/systemd/system/wedinvitation.service > /dev/null <<'EOF'
-[Unit]
-Description=WedInvitation (Next.js)
-After=network.target postgresql.service
-Requires=postgresql.service
+sudo npm install -g pm2@latest
+sudo env PATH="$PATH:/usr/bin" pm2 startup systemd -u wedinv --hp /opt/wedinvitation
+sudo pm2 kill                       # stop the root PM2 that the command above starts
+sudo install -d -o wedinv -g wedinv -m 750 /opt/wedinvitation/.pm2
+echo ".pm2/" | sudo -u wedinv tee -a /opt/wedinvitation/.git/info/exclude
+```
 
+Lock that service down. The app, and PM2 itself, can then read the code but only write the build cache (`.next`) and PM2's own folder (`.pm2`), so even a break-in through the app couldn't change its code, read your files or touch the rest of the system:
+
+```bash
+sudo mkdir -p /etc/systemd/system/pm2-wedinv.service.d
+sudo tee /etc/systemd/system/pm2-wedinv.service.d/hardening.conf > /dev/null <<'EOF'
 [Service]
-User=wedinv
-WorkingDirectory=/opt/wedinvitation
-EnvironmentFile=/opt/wedinvitation/.env.local
-Environment=NEXT_TELEMETRY_DISABLED=1
-# only nginx talks to the app
-ExecStart=/usr/bin/node /opt/wedinvitation/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
-Restart=always
-RestartSec=3
 UMask=0027
-MemoryMax=1536M
-# Sandbox: the app can read its code but only write its build cache (.next), even if it were compromised
+MemoryMax=1800M
 ProtectSystem=strict
-ReadWritePaths=/opt/wedinvitation/.next
+ReadWritePaths=/opt/wedinvitation/.next /opt/wedinvitation/.pm2
 ProtectHome=true
 PrivateTmp=true
 PrivateDevices=true
@@ -157,20 +158,42 @@ RestrictNamespaces=true
 LockPersonality=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 SystemCallArchitectures=native
-
-[Install]
-WantedBy=multi-user.target
 EOF
 sudo systemctl daemon-reload
-sudo systemctl enable --now wedinvitation
 ```
 
-The app listens only on `127.0.0.1`, so nobody can reach it except through nginx. The sandbox means that even a break-in through the app couldn't change its code, read your files or touch the rest of the system.
+PM2 commands are run as the app user. Keep a short name for them (add the line to `~/.bashrc` to keep it):
+
+```bash
+alias pm2app='sudo -u wedinv HOME=/opt/wedinvitation PM2_HOME=/opt/wedinvitation/.pm2 pm2'
+```
+
+Start the app, save PM2's list, then hand PM2 over to the locked-down service:
+
+```bash
+cd /opt/wedinvitation
+pm2app start ecosystem.config.cjs
+pm2app save
+pm2app kill
+sudo systemctl enable --now pm2-wedinv
+```
+
+Last, keep PM2's logs from filling the disk (20 MB per file, 14 files kept):
+
+```bash
+pm2app install pm2-logrotate
+pm2app set pm2-logrotate:max_size 20M
+pm2app set pm2-logrotate:retain 14
+pm2app save
+```
+
+The app listens only on `127.0.0.1`, so nobody can reach it except through nginx.
 
 **Check:**
 
+- `pm2app ls` shows `wedinvitation` once per core in `cluster` mode, all `online`.
 - `curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/` shows `200`.
-- `systemd-analyze security wedinvitation | tail -1` shows an exposure level of about `3.0 OK` (0 is safest, 10 is unprotected).
+- `systemd-analyze security pm2-wedinv | tail -1` shows an exposure level of about `3.0 OK` (0 is safest, 10 is unprotected).
 
 ### Step 8. Put nginx with HTTPS in front
 
@@ -384,7 +407,8 @@ Run these on the server any time to confirm it's still locked down:
 | Only SSH and web are open | `sudo ufw status` | `active`, `OpenSSH` and `Nginx Full` only |
 | App and database not exposed | `sudo ss -ltnp \| grep -E ':3000\|:5432'` | both on `127.0.0.1` |
 | fail2ban watching | `sudo fail2ban-client status` | `nginx-limit-req, sshd` |
-| Service sandboxed | `systemd-analyze security wedinvitation \| tail -1` | about `3.0 OK` |
+| App running in cluster mode | `pm2app ls` | `wedinvitation` once per core, `online` |
+| Service sandboxed | `systemd-analyze security pm2-wedinv \| tail -1` | about `3.0 OK` |
 | Settings file private | `ls -l /opt/wedinvitation/.env.local` | `-rw-------` |
 | No root SSH login | `sudo sshd -T \| grep permitrootlogin` | `permitrootlogin no` |
 | Hidden files blocked | `curl -sk -o /dev/null -w "%{http_code}" https://127.0.0.1/.env.local` | `403` |
@@ -402,10 +426,10 @@ Run these on the server any time to confirm it's still locked down:
    sudo -u wedinv HOME=/opt/wedinvitation npm ci --no-audit --no-fund
    sudo -u wedinv HOME=/opt/wedinvitation npm run db:migrate
    sudo -u wedinv HOME=/opt/wedinvitation npm run build
-   sudo systemctl restart wedinvitation
+   pm2app reload wedinvitation
    ```
 
-The site can show errors for the few minutes it takes to rebuild, so deploy at a quiet time. The database, `.env.local` and the certificate are kept.
+`pm2app reload` restarts the copies one at a time, so visitors don't see the restart: in testing, every request sent during a reload succeeded. The build itself replaces files the running copies use, so pages can still fail during the minute or two of the build. Deploy at a quiet time. The database, `.env.local` and the certificate are kept.
 
 To see which version is running: `sudo -u wedinv git -C /opt/wedinvitation log -1 --oneline`.
 
@@ -432,7 +456,7 @@ The app works without payment keys, but couples can't pay to publish. To take pa
 
 ```bash
 sudo nano /opt/wedinvitation/.env.local
-sudo systemctl restart wedinvitation
+pm2app reload wedinvitation --update-env
 ```
 
 Use your **live** keys only on a public server with a real certificate. Razorpay webhooks need a public HTTPS address, so they won't reach a VM that's only on your local network.
@@ -443,9 +467,11 @@ Use your **live** keys only on a public server with a real certificate. Razorpay
 
 | To | Run |
 | --- | --- |
-| See if it's running | `systemctl status wedinvitation` |
-| Restart the app | `sudo systemctl restart wedinvitation` |
-| Follow the app's log | `journalctl -u wedinvitation -f` |
+| See if it's running | `pm2app ls` |
+| Restart with no downtime | `pm2app reload wedinvitation` |
+| Follow the app's log | `pm2app logs wedinvitation` |
+| Live CPU and memory per copy | `pm2app monit` |
+| Restart PM2 itself | `sudo systemctl restart pm2-wedinv` |
 | Check nginx | `sudo nginx -t` then `sudo systemctl reload nginx` |
 | See who fail2ban has banned | `sudo fail2ban-client status sshd` |
 | Open the database | `sudo -u postgres psql wedinvitation` |
@@ -473,7 +499,9 @@ The app sends a strict HTTPS header (HSTS), so once a browser has visited over H
 
 | Problem | What to check |
 | --- | --- |
-| `502 Bad Gateway` | The app isn't running: `journalctl -u wedinvitation -n 50` |
+| `502 Bad Gateway` | The app isn't running: `pm2app ls` and `pm2app logs wedinvitation --lines 50`. If PM2 itself is down: `sudo systemctl status pm2-wedinv` |
+| `EACCES: permission denied … .pm2` | PM2's folder belongs to the wrong user: `sudo chown -R wedinv:wedinv /opt/wedinvitation/.pm2` |
+| A VirtualBox VM freezes (`soft lockup … stuck for 23s`) | VirtualBox runs slowly when Hyper-V is on in Windows (Docker Desktop and WSL turn it on), and heavy work like the build can freeze the VM. Reset it: the app comes back by itself after boot. To avoid it, turn Hyper-V off, or give the VM more CPU time. |
 | `429 Too Many Requests` | The rate limit. Normal visitors never hit it; raise `rate` or `burst` in step 8 if a real use case does. |
 | You can't SSH in after failed tries | fail2ban banned your address for an hour. Wait, or unban it from the server's console (step 10). |
 | Sign-in does nothing, or you're sent back to the sign-in page | You're on `http://` or a different address. Use `https://` and the address in `NEXT_PUBLIC_SITE_URL`. |
