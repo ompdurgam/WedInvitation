@@ -34,11 +34,13 @@ type Props = {
    */
   onCheckoutOpen?: () => void;
   onCheckoutClose?: () => void;
+  /** plan picked before the window opened (e.g. "combo" from the pricing card) */
+  initialPlan?: Plan;
 };
 
 /** Plan choice + Razorpay Checkout. Calls onPaid once the server has verified the payment. */
-export function PayPanel({ siteId, plans, onPaid, onCheckoutOpen, onCheckoutClose }: Props) {
-  const [plan, setPlan] = useState<Plan>(plans[0]?.plan ?? "single");
+export function PayPanel({ siteId, plans, onPaid, onCheckoutOpen, onCheckoutClose, initialPlan }: Props) {
+  const [plan, setPlan] = useState<Plan>(plans.find((p) => p.plan === initialPlan)?.plan ?? plans[0]?.plan ?? "single");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const chosen = plans.find((p) => p.plan === plan) ?? plans[0];

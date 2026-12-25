@@ -3,13 +3,13 @@ import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
 import { Petals } from "@/components/motion";
 import { JsonLd, serviceLd } from "@/components/seo/JsonLd";
-import { InvitationStudio, cardAlternates } from "@/features/invitation-cards";
+import { InvitationStudio, TEMPLATES, cardAlternates } from "@/features/invitation-cards";
 import { LanguageLinks } from "./LanguageLinks";
 import styles from "./cards.module.css";
 
 const base = pageMetadata({
   title: "Free Wedding Invitation Card Maker",
-  description: "Design a wedding invitation card online, free. 51 designs for every Indian tradition, in 10 languages. Download for WhatsApp or as a printable PDF.",
+  description: `Design a wedding invitation card online, free. ${TEMPLATES.length} designs for every Indian tradition, in 10 languages. Download for WhatsApp or as a printable PDF.`,
   path: "/cards",
 });
 export const metadata: Metadata = { ...base, alternates: { canonical: "/cards", languages: cardAlternates() } };

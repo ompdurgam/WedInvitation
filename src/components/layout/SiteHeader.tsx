@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { exploreLinks, navLinks } from "@/config/site";
+import { useMe } from "@/lib/client/me";
 import { ExploreIconSvg } from "./ExploreIcons";
 import { Logo } from "./Logo";
 
@@ -11,6 +12,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [explore, setExplore] = useState(false);
   const pathname = usePathname();
+  // asked again on every page, so the button follows signing in and out
+  const me = useMe(pathname);
+  const account = me?.signedIn ? (me.role === "admin" ? { href: "/admin", label: "Admin" } : { href: "/studio", label: "My studio" }) : null;
 
   return (
     <>
@@ -56,7 +60,7 @@ export function SiteHeader() {
               </ul>
             </div>
             <div className="nav-actions">
-              <Link className="btn btn-ghost btn-sm" href="/studio">Sign in</Link>
+              <Link className="btn btn-ghost btn-sm" href={account?.href ?? "/studio"}>{account?.label ?? "Sign in"}</Link>
               <Link className="btn btn-primary btn-sm" href="/cards#designs">Start designing</Link>
             </div>
           </nav>

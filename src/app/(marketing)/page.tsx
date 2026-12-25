@@ -10,7 +10,9 @@ import { DESIGNS, designSlug, mediaFor, OPENINGS } from "@/features/digital-invi
 import { discountLine, inr, priceLabel, salePrice, wasPrice, type Pricing, type ProductKey } from "@/features/pricing";
 import { getPricing } from "@/features/pricing/lib/store";
 import { sampleUrl, THEMES } from "@/features/website-builder";
+import { TEMPLATES } from "@/features/invitation-cards";
 import { HeroColours, HeroDemo, HeroPhone } from "./HeroDemo";
+import { PlanButton, type PlanProduct } from "./PlanButton";
 import { WebsiteDemo } from "./WebsiteDemo";
 import styles from "./home.module.css";
 
@@ -49,6 +51,7 @@ const steps = [
 
 type Plan = {
   tier: string;
+  product: PlanProduct;
   title: string;
   price: number;
   was: number | null;
@@ -64,14 +67,16 @@ function buildPlans(p: Pricing): Plan[] {
   return [
   {
     tier: "Card",
+    product: "card",
     title: "Invitation card",
     price: 0, was: null,
     href: "/cards#designs",
     cta: "Design a card",
-    points: ["51 designs, including every faith", "10 languages", "WhatsApp-ready image", "Printable PDF"],
+    points: [`${TEMPLATES.length} designs, including every faith`, "10 languages", "WhatsApp-ready image", "Printable PDF"],
   },
   {
     tier: "Animated",
+    product: "invitation",
     title: "Digital invitation",
     price: sale("invitation"), was: wasPrice(p.invitation),
     href: "/invitations",
@@ -80,6 +85,7 @@ function buildPlans(p: Pricing): Plan[] {
   },
   {
     tier: "Website",
+    product: "website",
     title: "Wedding website",
     price: sale("website"), was: wasPrice(p.website),
     href: "/websites/create",
@@ -89,6 +95,7 @@ function buildPlans(p: Pricing): Plan[] {
   },
   {
     tier: "Combo",
+    product: "combo",
     title: "Website + invitation",
     price: sale("combo"), was: wasPrice(p.combo),
     href: "/websites/create",
@@ -278,7 +285,7 @@ export default async function HomePage() {
                 <ul>
                   {p.points.map((pt) => <li key={pt}>{pt}</li>)}
                 </ul>
-                <Link className={`btn ${p.badge ? "btn-primary" : styles.ctaGhost}`} href={p.href}>{p.cta} →</Link>
+                <PlanButton product={p.product} price={p.price} href={p.href} cta={p.cta} className={`btn ${p.badge ? "btn-primary" : styles.ctaGhost}`} />
               </div>
             ))}
           </div>

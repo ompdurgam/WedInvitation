@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { PayPanel } from "@/features/payments";
 import { ShareButtons } from "./ShareButtons";
 import type { PaymentGate } from "@/features/payments/lib/gate";
+import type { Plan } from "@/features/payments/lib/plans";
 import { publishSite, unpublishSite } from "../actions";
 import type { Detail } from "../lib/details";
 import { baseOf, publicPath, type CoupleSlug } from "../lib/slug";
@@ -23,10 +24,12 @@ type Props = {
   details: Detail[];
   onClose: () => void;
   onChange: (next: { slug: string; live: boolean }) => void;
+  /** plan to have selected when the payment step shows */
+  plan?: Plan;
 };
 
 /** Go live at the couple's address, then copy / share the link. */
-export function PublishDialog({ siteId, kind, payment, slug, live, suggested, shareText, details, onClose, onChange }: Props) {
+export function PublishDialog({ siteId, kind, payment, slug, live, suggested, shareText, details, onClose, onChange, plan }: Props) {
   const [state, action, pending] = useActionState(publishSite.bind(null, siteId), undefined);
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState(false);
@@ -88,7 +91,7 @@ export function PublishDialog({ siteId, kind, payment, slug, live, suggested, sh
         <>
           {preview && <Address value={preview} />}
           {payment.ready ? (
-            <PayPanel siteId={siteId} plans={payment.plans} onPaid={() => setPaid(true)} onCheckoutOpen={hideForCheckout} onCheckoutClose={showAfterCheckout} />
+            <PayPanel siteId={siteId} plans={payment.plans} initialPlan={plan} onPaid={() => setPaid(true)} onCheckoutOpen={hideForCheckout} onCheckoutClose={showAfterCheckout} />
           ) : (
             <p className={styles.error} role="alert">Online payments aren&apos;t set up yet. Please contact us to publish.</p>
           )}

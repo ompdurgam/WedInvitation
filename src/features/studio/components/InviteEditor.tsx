@@ -10,7 +10,7 @@ import { InvitePreviewFrame } from "./InvitePreviewFrame";
 import { inviteDetails } from "../lib/details";
 import { PublishDialog } from "./PublishDialog";
 import { useAutosave } from "./useAutosave";
-import type { EditorSite } from "./WebsiteEditor";
+import { usePayOnArrival, type EditorSite } from "./WebsiteEditor";
 import styles from "./studio.module.css";
 
 /** Digital-invitation editor: steps on the left, the real invitation on a phone on the right. */
@@ -22,6 +22,7 @@ export function InviteEditor({ site }: { site: EditorSite<InviteData> }) {
   const set = (patch: Partial<InviteData>) => setData((d) => ({ ...d, ...patch }));
   const openPublish = async () => { await save.flush(); setOpen(true); };
   const onChange = useCallback((n: { slug: string; live: boolean }) => setPub(n), []);
+  usePayOnArrival(site.startPay, () => setOpen(true));
   const props = { data, set };
 
   return (
@@ -62,6 +63,7 @@ export function InviteEditor({ site }: { site: EditorSite<InviteData> }) {
           details={inviteDetails(data)}
           onClose={() => setOpen(false)}
           onChange={onChange}
+          plan={site.startPay}
         />
       )}
     </div>
