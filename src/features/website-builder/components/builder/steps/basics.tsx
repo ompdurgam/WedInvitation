@@ -5,7 +5,7 @@ import { THEME_KEYS, THEMES } from "../../../lib/themes";
 import type { Partner, SiteData } from "../../../lib/types";
 import { CoupleNames } from "../CoupleNames";
 import styles from "../../WebsiteBuilder.module.css";
-import { PhotoField, type StepProps, Text } from "../fields";
+import { hiddenSwitch, OptionalSection, PhotoField, type StepProps, Text } from "../fields";
 
 export function Dots({ colors }: { colors: readonly string[] }) {
   return (
@@ -63,6 +63,7 @@ function swapCouple(d: SiteData): Partial<SiteData> {
 
 /** Step 2: welcome message and meet the couple. */
 export function CoupleStep({ data, set }: StepProps) {
+  const sw = hiddenSwitch(data.hidden, set);
   const first = firstRoleOf(data);
   const partner = (key: "partner1" | "partner2", slot: 1 | 2) => {
     const p = data[key];
@@ -84,12 +85,14 @@ export function CoupleStep({ data, set }: StepProps) {
   };
   return (
     <>
-      <p className={styles.panelTitle}>Welcome</p>
-      <Text label="Blessing line" value={data.blessing} placeholder="With the blessings of our grandparents" onChange={(blessing) => set({ blessing })} />
-      <Text label="Welcome message" rows={3} value={data.welcome} onChange={(welcome) => set({ welcome })} />
-      <p className={styles.panelTitle} style={{ marginTop: 24 }}>Meet the couple</p>
-      {partner("partner1", 1)}
-      {partner("partner2", 2)}
+      <OptionalSection k="welcome" title="Welcome" first {...sw}>
+        <Text label="Blessing line" value={data.blessing} placeholder="With the blessings of our grandparents" onChange={(blessing) => set({ blessing })} />
+        <Text label="Welcome message" rows={3} value={data.welcome} onChange={(welcome) => set({ welcome })} />
+      </OptionalSection>
+      <OptionalSection k="couple" title="Meet the couple" {...sw}>
+        {partner("partner1", 1)}
+        {partner("partner2", 2)}
+      </OptionalSection>
     </>
   );
 }

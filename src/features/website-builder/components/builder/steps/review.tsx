@@ -4,14 +4,13 @@ import { formatDate } from "../../../lib/siteHtml";
 import { THEMES } from "../../../lib/themes";
 import { SECTION_LABELS, SECTION_ORDER, type SectionKey } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
-import { SectionToggles, type StepProps } from "../fields";
+import { hiddenSwitch, SectionToggles, type StepProps } from "../fields";
 
 /** Last step: summary, section switches and publish. */
 type PublishProps = { onPublish: () => void; publishLabel?: string; publishNote?: string | null };
 
 export function ReviewStep({ data, set, onPublish, publishLabel, publishNote }: StepProps & PublishProps) {
-  const toggle = (k: SectionKey) =>
-    set({ hidden: data.hidden.includes(k) ? data.hidden.filter((x) => x !== k) : [...data.hidden, k] });
+  const sw = hiddenSwitch<SectionKey>(data.hidden, set);
 
   return (
     <>
@@ -27,7 +26,7 @@ export function ReviewStep({ data, set, onPublish, publishLabel, publishNote }: 
 
       <p className={styles.panelTitle} style={{ marginTop: 24 }}>Sections on your site</p>
       <p className={styles.hint}>Switch off anything you don&apos;t want. Empty sections are hidden automatically.</p>
-      <SectionToggles className={styles.sectionToggles} keys={SECTION_ORDER} labels={SECTION_LABELS} hidden={data.hidden} onToggle={toggle} />
+      <SectionToggles className={styles.sectionToggles} keys={SECTION_ORDER} labels={SECTION_LABELS} {...sw} />
 
       <button type="button" className="btn btn-primary" style={{ marginTop: 24, width: "100%" }} onClick={onPublish}>
         {publishLabel ?? "Publish →"}

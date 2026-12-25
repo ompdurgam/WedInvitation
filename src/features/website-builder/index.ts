@@ -3,7 +3,7 @@ export { WebsiteStudio } from "./components/WebsiteStudio";
 export { WebsiteBuilder } from "./components/WebsiteBuilder";
 export { SHOW_PREVIEW_EVENT, StepEditor, editorStyles, type EditorStep } from "./components/StepEditor";
 /** Form building blocks, shared with the invitation editor. */
-export { Text, PhotoField, ItemTools, SectionToggles, move } from "./components/builder/fields";
+export { Text, PhotoField, ItemTools, SectionToggles, OptionalSection, hiddenSwitch, move } from "./components/builder/fields";
 export { HeroSample } from "./components/HeroSample";
 export { renderSiteHtml } from "./lib/siteHtml";
 export { siteHeaders } from "./lib/site/headers";

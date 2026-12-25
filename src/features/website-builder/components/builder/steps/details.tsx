@@ -3,7 +3,7 @@
 import { newId } from "../../../lib/defaults";
 import { MAX_DAILY_PICS, type GalleryStyle, type Wish } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
-import { PhotoList, type StepProps, Text } from "../fields";
+import { hiddenSwitch, OptionalSection, PhotoList, type StepProps, Text } from "../fields";
 
 const GALLERY_LOOKS: { id: GalleryStyle; label: string; hint: string }[] = [
   { id: "stack", label: "▤ Stacked cards", hint: "A pile of photo cards guests swipe through, one at a time." },
@@ -13,9 +13,10 @@ const GALLERY_LOOKS: { id: GalleryStyle; label: string; hint: string }[] = [
 /** Step 6: gallery photos. */
 export function GalleryStep({ data, set }: StepProps) {
   const pics = data.picOfDay ?? [];
+  const sw = hiddenSwitch(data.hidden, set);
   return (
     <>
-      <p className={styles.panelTitle}>Photo gallery</p>
+      <OptionalSection k="gallery" title="Photo gallery" first {...sw}>
       <p className={styles.hint}>Photos are resized in your browser before they&apos;re added, so your site stays fast.</p>
       <PhotoList label="Gallery photos" max={18} value={data.gallery} onChange={(gallery) => set({ gallery })} />
       <div className={styles.field}>
@@ -30,8 +31,9 @@ export function GalleryStep({ data, set }: StepProps) {
         </div>
         <p className={styles.hint}>{GALLERY_LOOKS.find((l) => l.id === data.galleryStyle)?.hint}</p>
       </div>
+      </OptionalSection>
 
-      <p className={styles.panelTitle} style={{ marginTop: 28 }}>Pic of the day</p>
+      <OptionalSection k="picofday" title="Pic of the day" {...sw}>
       <p className={styles.hint}>
         Add up to {MAX_DAILY_PICS} photos. Your site shows a different one each day, counting down to the wedding, and the
         section disappears after the big day.
@@ -50,6 +52,7 @@ export function GalleryStep({ data, set }: StepProps) {
           onChange={(caption) => set({ picOfDay: pics.map((x, j) => (j === i ? { ...x, caption } : x)) })}
         />
       ))}
+      </OptionalSection>
     </>
   );
 }
@@ -57,16 +60,18 @@ export function GalleryStep({ data, set }: StepProps) {
 /** Step 7: venue, directions and dress code. */
 export function VenueStep({ data, set }: StepProps) {
   const palette = data.palette;
+  const sw = hiddenSwitch(data.hidden, set);
   return (
     <>
-      <p className={styles.panelTitle}>Venue &amp; directions</p>
+      <OptionalSection k="venue" title="Venue & directions" first {...sw}>
       <div className="row">
         <Text label="Main venue" value={data.venueName} onChange={(venueName) => set({ venueName })} />
         <Text label="Address" value={data.venueAddress} onChange={(venueAddress) => set({ venueAddress })} />
       </div>
       <Text label="Travel & stay notes" rows={3} value={data.travel} placeholder="Nearest airport, hotel block, parking…" onChange={(travel) => set({ travel })} />
+      </OptionalSection>
 
-      <p className={styles.panelTitle} style={{ marginTop: 24 }}>Dress code</p>
+      <OptionalSection k="dress" title="Dress code" {...sw}>
       <Text label="General note" rows={2} value={data.dressCode} onChange={(dressCode) => set({ dressCode })} />
       <span className="field-label">Colour palette</span>
       <div className={styles.palette}>
@@ -81,6 +86,7 @@ export function VenueStep({ data, set }: StepProps) {
         )}
       </div>
       <p className={styles.hint}>Per-event dress codes come from the Events step.</p>
+      </OptionalSection>
     </>
   );
 }
@@ -89,9 +95,10 @@ export function VenueStep({ data, set }: StepProps) {
 export function GuestsStep({ data, set }: StepProps) {
   const wishes = data.wishes;
   const update = (id: string, patch: Partial<Wish>) => set({ wishes: wishes.map((w) => (w.id === id ? { ...w, ...patch } : w)) });
+  const sw = hiddenSwitch(data.hidden, set);
   return (
     <>
-      <p className={styles.panelTitle}>RSVP</p>
+      <OptionalSection k="rsvp" title="RSVP" first {...sw}>
       <div className="row">
         <Text label="WhatsApp number" type="tel" value={data.wa} placeholder="91XXXXXXXXXX" onChange={(wa) => set({ wa })} />
         <Text label="Reply by" type="date" value={data.rsvpBy} onChange={(rsvpBy) => set({ rsvpBy })} />
@@ -104,8 +111,9 @@ export function GuestsStep({ data, set }: StepProps) {
         hint="With a WhatsApp number, guests fill an RSVP form (events, guests, meal) that arrives in your WhatsApp ready to read."
         onChange={(form) => set({ form })}
       />
+      </OptionalSection>
 
-      <p className={styles.panelTitle} style={{ marginTop: 24 }}>Guest wishes</p>
+      <OptionalSection k="wishes" title="Guest wishes" {...sw}>
       <p className={styles.hint}>Guests send wishes to your WhatsApp. Add your favourites here to show them on the wishes wall.</p>
       {wishes.map((w) => (
         <div className={styles.familyRow} key={w.id}>
@@ -115,12 +123,16 @@ export function GuestsStep({ data, set }: StepProps) {
         </div>
       ))}
       <button type="button" className="link-cta" onClick={() => set({ wishes: [...wishes, { id: newId("w"), name: "", text: "" }] })}>+ Add a wish</button>
+      </OptionalSection>
 
-      <p className={styles.panelTitle} style={{ marginTop: 24 }}>Shagun &amp; gifts</p>
+      <OptionalSection k="gifts" title="Shagun & gifts" {...sw}>
       <div className="row">
         <Text label="UPI ID" value={data.upi} placeholder="name@bank" onChange={(upi) => set({ upi })} />
         <Text label="Gift registry link" type="url" value={data.registry} placeholder="https://…" onChange={(registry) => set({ registry })} />
       </div>
+      </OptionalSection>
+
+      <p className={styles.panelTitle} style={{ marginTop: 28 }}>Thank-you note</p>
       <Text label="Thank-you message" rows={2} value={data.thanks} onChange={(thanks) => set({ thanks })} />
     </>
   );

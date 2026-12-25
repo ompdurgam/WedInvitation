@@ -3,7 +3,7 @@
 import { newId } from "../../../lib/defaults";
 import { MAX_STORY_PHOTOS, type Milestone } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
-import { ItemTools, move, PhotoList, type StepProps, Text } from "../fields";
+import { hiddenSwitch, ItemTools, move, OptionalSection, PhotoList, type StepProps, Text } from "../fields";
 
 const IDEAS = ["How we met", "First conversation", "First date", "Our journey", "The proposal", "Engagement"];
 
@@ -13,10 +13,11 @@ export function StoryStep({ data, set }: StepProps) {
   const update = (id: string, patch: Partial<Milestone>) => set({ milestones: list.map((m) => (m.id === id ? { ...m, ...patch } : m)) });
   const add = (title = "") => set({ milestones: [...list, { id: newId("m"), when: "", title, text: "", photos: [] }] });
   const missing = IDEAS.filter((i) => !list.some((m) => m.title.toLowerCase() === i.toLowerCase()));
+  const sw = hiddenSwitch(data.hidden, set);
 
   return (
     <>
-      <p className={styles.panelTitle}>Our love story</p>
+      <OptionalSection k="story" title="Our love story" first {...sw}>
       <Text label="Intro line" value={data.story} onChange={(story) => set({ story })} />
       {list.map((m, i) => (
         <div className={styles.item} key={m.id}>
@@ -40,8 +41,9 @@ export function StoryStep({ data, set }: StepProps) {
           <button key={t} type="button" className="pill" onClick={() => add(t)}>+ {t}</button>
         ))}
       </div>
+      </OptionalSection>
 
-      <p className={styles.panelTitle} style={{ marginTop: 28 }}>Pre-wedding shoot</p>
+      <OptionalSection k="prewedding" title="Pre-wedding shoot" {...sw}>
       <PhotoList label="Pre-wedding photos" max={6} value={data.preweddingPhotos} onChange={(preweddingPhotos) => set({ preweddingPhotos })} />
       <Text
         label="Pre-wedding film"
@@ -51,6 +53,7 @@ export function StoryStep({ data, set }: StepProps) {
         hint="Paste a YouTube or Vimeo link; it plays right on your site."
         onChange={(preweddingVideo) => set({ preweddingVideo })}
       />
+      </OptionalSection>
     </>
   );
 }

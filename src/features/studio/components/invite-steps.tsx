@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { DESIGNS, designSlug, FAITH_LABELS, OPENING_LABELS, OPENINGS, type Faith, type InviteData, type InviteSection } from "@/features/digital-invite";
 import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
-import { CoupleNames, editorStyles as f, firstRoleOf, ItemTools, move, PhotoField, roleAt, SectionToggles, SHOW_PREVIEW_EVENT, Text } from "@/features/website-builder";
+import { CoupleNames, editorStyles as f, firstRoleOf, hiddenSwitch, ItemTools, move, OptionalSection, PhotoField, roleAt, SectionToggles, SHOW_PREVIEW_EVENT, Text } from "@/features/website-builder";
 import { PLAY_OPENING_EVENT } from "./InvitePreviewFrame";
 import styles from "./studio.module.css";
 
@@ -182,13 +182,15 @@ export function VenuesStep({ data, set }: InviteStepProps) {
 export function TravelStep({ data, set }: InviteStepProps) {
   const s = listOps(data, set, "shuttle");
   const h = listOps(data, set, "hotels");
+  const sw = hiddenSwitch(data.hidden, set);
   return (
     <>
-      <p className={f.panelTitle}>Dress code</p>
-      <Text label="Style" value={data.dressTitle} onChange={(dressTitle) => set({ dressTitle })} placeholder="Festive" />
-      <Text label="Details" rows={2} value={data.dressText} onChange={(dressText) => set({ dressText })} />
+      <OptionalSection k="dress" title="Dress code" first {...sw}>
+        <Text label="Style" value={data.dressTitle} onChange={(dressTitle) => set({ dressTitle })} placeholder="Festive" />
+        <Text label="Details" rows={2} value={data.dressText} onChange={(dressText) => set({ dressText })} />
+      </OptionalSection>
 
-      <p className={f.panelTitle} style={{ marginTop: 24 }}>Shuttle</p>
+      <OptionalSection k="shuttle" title="Shuttle" {...sw}>
       <Text label="Intro" rows={2} value={data.shuttleIntro} onChange={(shuttleIntro) => set({ shuttleIntro })} />
       {s.list.map((x) => (
         <div className={f.item} key={x.id}>
@@ -202,8 +204,9 @@ export function TravelStep({ data, set }: InviteStepProps) {
         </div>
       ))}
       <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => s.add({ label: "", route: "", time: "", maps: "" })}>+ Add a shuttle</button>
+      </OptionalSection>
 
-      <p className={f.panelTitle} style={{ marginTop: 24 }}>Where to stay</p>
+      <OptionalSection k="stays" title="Where to stay" {...sw}>
       <Text label="Intro" rows={2} value={data.staysIntro} onChange={(staysIntro) => set({ staysIntro })} />
       {h.list.map((x) => (
         <div className={f.item} key={x.id}>
@@ -216,6 +219,7 @@ export function TravelStep({ data, set }: InviteStepProps) {
         </div>
       ))}
       <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => h.add({ name: "", phone: "", maps: "" })}>+ Add a hotel</button>
+      </OptionalSection>
     </>
   );
 }
@@ -231,9 +235,10 @@ const ICONS: { id: IconName; label: string }[] = [
 export function PlanStep({ data, set }: InviteStepProps) {
   const it = listOps(data, set, "itinerary");
   const m = listOps(data, set, "memories");
+  const sw = hiddenSwitch(data.hidden, set);
   return (
     <>
-      <p className={f.panelTitle}>Itinerary</p>
+      <OptionalSection k="itinerary" title="Itinerary" first {...sw}>
       {it.list.map((x, i) => (
         <div className={f.item} key={x.id}>
           <ItemTools label={x.label || "item"} onUp={i ? () => it.up(i) : undefined} onDown={i < it.list.length - 1 ? () => it.down(i) : undefined} onRemove={() => it.remove(x.id)} />
@@ -252,8 +257,9 @@ export function PlanStep({ data, set }: InviteStepProps) {
         </div>
       ))}
       <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => it.add({ time: "", label: "", icon: "party" })}>+ Add to the day</button>
+      </OptionalSection>
 
-      <p className={f.panelTitle} style={{ marginTop: 24 }}>Our memories</p>
+      <OptionalSection k="memories" title="Our memories" {...sw}>
       <p className={f.hint}>Three photos look best. Empty photos use the design&apos;s pictures.</p>
       {m.list.map((x) => (
         <div className={f.item} key={x.id}>
@@ -265,41 +271,46 @@ export function PlanStep({ data, set }: InviteStepProps) {
       {m.list.length < 6 && (
         <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => m.add({ src: "", caption: "" })}>+ Add a memory</button>
       )}
+      </OptionalSection>
     </>
   );
 }
 
 // ---------- 6. gift & album ----------
 export function GiftStep({ data, set }: InviteStepProps) {
+  const sw = hiddenSwitch(data.hidden, set);
   return (
     <>
-      <p className={f.panelTitle}>RSVP</p>
+      <OptionalSection k="rsvp" title="RSVP" first {...sw}>
       <Text label="WhatsApp number for replies" type="tel" value={data.whatsapp} onChange={(whatsapp) => set({ whatsapp: whatsapp.replace(/[^\d]/g, "") })} placeholder="919876543210" hint="With country code, digits only. Guests' replies open a WhatsApp chat with this number." />
+      </OptionalSection>
 
-      <p className={f.panelTitle} style={{ marginTop: 24 }}>Gift (shagun)</p>
+      <OptionalSection k="gift" title="Gift (shagun)" {...sw}>
       <Text label="Message" rows={2} value={data.giftText} onChange={(giftText) => set({ giftText })} />
       <Text label="UPI ID" value={data.upi} onChange={(upi) => set({ upi: upi.trim() })} placeholder="name@upi" />
       <div className="row">
         <Text label="Account holder" value={data.holder} onChange={(holder) => set({ holder })} />
         <Text label="Account number" value={data.account} onChange={(account) => set({ account })} />
       </div>
+      </OptionalSection>
 
-      <p className={f.panelTitle} style={{ marginTop: 24 }}>Shared photo album</p>
+      <OptionalSection k="album" title="Shared photo album" {...sw}>
       <Text label="Album link" type="url" value={data.albumUrl} onChange={(albumUrl) => set({ albumUrl: albumUrl.trim() })} placeholder="https://photos.app.goo.gl/…" />
       <Text label="Album code (optional)" value={data.albumCode} onChange={(albumCode) => set({ albumCode })} />
+      </OptionalSection>
     </>
   );
 }
 
 // ---------- 7. sections & publish ----------
 export function FinishStep({ data, set, onPublish, live }: InviteStepProps & { onPublish: () => void; live: boolean }) {
-  const toggle = (k: InviteSection) => set({ hidden: data.hidden.includes(k) ? data.hidden.filter((x) => x !== k) : [...data.hidden, k] });
+  const sw = hiddenSwitch<InviteSection>(data.hidden, set);
   return (
     <>
       <p className={f.panelTitle}>Sections</p>
       <p className={f.hint}>Switch off anything you don&apos;t need. Empty lists are hidden automatically.</p>
       <div style={{ marginTop: 12 }}>
-        <SectionToggles className={styles.chips} keys={INVITE_SECTIONS} labels={INVITE_SECTION_LABELS} hidden={data.hidden} onToggle={toggle} />
+        <SectionToggles className={styles.chips} keys={INVITE_SECTIONS} labels={INVITE_SECTION_LABELS} {...sw} />
       </div>
       <button type="button" className="btn btn-primary" style={{ marginTop: 24, width: "100%" }} onClick={onPublish}>
         {live ? "Share your invitation →" : "Publish your invitation →"}
