@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import { logEvent } from "@/lib/audit";
-import { getCurrentUser, homeFor, requireUser } from "./dal";
+import { homeFor, requireUser } from "./dal";
 import { safeNext } from "./redirect";
 import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from "./password";
 import { clientIp } from "./client-ip";
@@ -57,10 +57,10 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   redirect(safeNext(form.get("next")) ?? homeFor(user.role));
 }
 
+/** Sign out, then land on the home page (customers and admins alike). */
 export async function logout() {
-  const me = await getCurrentUser();
   await destroySession();
-  redirect(me?.role === "admin" ? "/admin/login" : "/login");
+  redirect("/");
 }
 
 export type PasswordState = { error?: string; ok?: boolean } | undefined;
