@@ -122,3 +122,21 @@
   .familyRow { grid-template-columns: 1fr 44px; row-gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
   .familyRow > :first-child { grid-column: 1 / -1 }
 }
+
+/* optional sections: a Show / Skip switch beside the title */
+.optional { min-width: 0 }
+.optionalGap { margin-top: 28px }
+.optionalHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: .75rem }
+.optionalHead .panelTitle { margin: 0 }
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px 0 8px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; flex-shrink: 0 }
+.switchTrack { position: relative; width: 42px; height: 24px; border-radius: 999px; background: var(--primary); transition: background .2s }
+.switchKnob { position: absolute; top: 3px; left: 21px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s }
+.switch[aria-checked="false"] { color: var(--muted) }
+.switch[aria-checked="false"] .switchTrack { background: var(--line) }
+.switch[aria-checked="false"] .switchKnob { left: 3px }
+.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px }
+.optionalOff { padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px }
+.optionalOff .optionalHead { margin-bottom: 4px }
+.optionalOff .panelTitle { color: var(--muted) }
+.skipNote { margin: 0; font-size: .8rem; color: var(--muted) }
+@media (prefers-reduced-motion: reduce) { .switchTrack, .switchKnob { transition: none } }

@@ -4,7 +4,7 @@ import { newId } from "../../../lib/defaults";
 import { firstRoleOf, ROLE_LABEL, roleAt, type Role } from "../../../lib/roles";
 import type { FamilyMember, WeddingEvent } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
-import { ItemTools, type StepProps, Text } from "../fields";
+import { hiddenSwitch, ItemTools, OptionalSection, type StepProps, Text } from "../fields";
 
 const SUGGESTED = ["Haldi", "Mehendi", "Sangeet", "Wedding", "Reception", "Cocktail"];
 
@@ -17,7 +17,7 @@ export function EventsStep({ data, set }: StepProps) {
 
   return (
     <>
-      <p className={styles.panelTitle}>Events &amp; schedule</p>
+      <OptionalSection k="events" title="Events & schedule" first {...hiddenSwitch(data.hidden, set)}>
       <p className={styles.hint}>Events on the same date are grouped into one day on your site, in time order.</p>
       {list.map((ev) => (
         <div className={styles.item} key={ev.id}>
@@ -39,6 +39,7 @@ export function EventsStep({ data, set }: StepProps) {
           <button key={n} type="button" className="pill" onClick={() => add(n)}>+ {n}</button>
         ))}
       </div>
+      </OptionalSection>
     </>
   );
 }
@@ -65,9 +66,10 @@ export function FamilyStep({ data, set }: StepProps) {
   );
   return (
     <>
-      <p className={styles.panelTitle}>Family introduction</p>
-      {side("p1", familyTitle(roleAt(firstRoleOf(data), 1), data.p1))}
-      {side("p2", familyTitle(roleAt(firstRoleOf(data), 2), data.p2))}
+      <OptionalSection k="family" title="Family introduction" first {...hiddenSwitch(data.hidden, set)}>
+        {side("p1", familyTitle(roleAt(firstRoleOf(data), 1), data.p1))}
+        {side("p2", familyTitle(roleAt(firstRoleOf(data), 2), data.p2))}
+      </OptionalSection>
     </>
   );
 }

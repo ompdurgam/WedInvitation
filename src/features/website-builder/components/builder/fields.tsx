@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { photoToDataUrl } from "../../lib/image";
 import type { SiteData } from "../../lib/types";
 import styles from "../WebsiteBuilder.module.css";
@@ -118,6 +118,43 @@ export function ItemTools({ onUp, onDown, onRemove, label }: { onUp?: () => void
       {onDown && <button type="button" aria-label={`Move ${label} down`} onClick={onDown}>↓</button>}
       <button type="button" aria-label={`Remove ${label}`} onClick={onRemove}>✕</button>
     </div>
+  );
+}
+
+/** Flip one section in a page's `hidden` list; spread the result into OptionalSection. */
+export function hiddenSwitch<K extends string>(hidden: readonly K[], set: (patch: { hidden: K[] }) => void) {
+  return { hidden, onToggle: (k: K) => set({ hidden: hidden.includes(k) ? hidden.filter((x) => x !== k) : [...hidden, k] }) };
+}
+
+/**
+ * A section of the editor with a Show / Skip switch beside its title. Skipped, its fields fold away and guests
+ * don't see it; what was filled in is kept, so switching it back on brings everything back.
+ */
+export function OptionalSection<K extends string>({ k, title, hidden, onToggle, first, children }: {
+  k: K;
+  title: string;
+  hidden: readonly K[];
+  onToggle: (k: K) => void;
+  /** the first block of a step, so it sits flush at the top */
+  first?: boolean;
+  children: ReactNode;
+}) {
+  const off = hidden.includes(k);
+  return (
+    <section className={`${styles.optional} ${first ? "" : styles.optionalGap} ${off ? styles.optionalOff : ""}`}>
+      <div className={styles.optionalHead}>
+        <p className={styles.panelTitle}>{title}</p>
+        <button type="button" role="switch" aria-checked={!off} aria-label={`Show ${title} on your page`} className={styles.switch} onClick={() => onToggle(k)}>
+          <span className={styles.switchText} aria-hidden>{off ? "Skipped" : "Shown"}</span>
+          <span className={styles.switchTrack} aria-hidden><span className={styles.switchKnob} /></span>
+        </button>
+      </div>
+      {off ? (
+        <p className={styles.skipNote}>Guests won&apos;t see this. Switch it on any time; anything you filled in is kept.</p>
+      ) : (
+        children
+      )}
+    </section>
   );
 }
 
