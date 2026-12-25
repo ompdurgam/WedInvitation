@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { DESIGNS, designSlug, FAITH_LABELS, OPENING_LABELS, OPENINGS, type InviteData, type InviteSection } from "@/features/digital-invite";
+import { useMemo, useState } from "react";
+import { DESIGNS, designSlug, FAITH_LABELS, OPENING_LABELS, OPENINGS, type Faith, type InviteData, type InviteSection } from "@/features/digital-invite";
 import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
 import { editorStyles as f, ItemTools, move, PhotoField, SectionToggles, Text } from "@/features/website-builder";
 import styles from "./studio.module.css";
@@ -26,13 +26,41 @@ function listOps<K extends "places" | "shuttle" | "hotels" | "itinerary" | "memo
 }
 
 // ---------- 1. design ----------
+/** How many designs show before "Show all", so phones don't scroll past 34 cards. */
+const FIRST_DESIGNS = 8;
+
 export function DesignStep({ data, set }: InviteStepProps) {
+  const [faith, setFaith] = useState<Faith | "any">("any");
+  const [all, setAll] = useState(false);
+  const current = DESIGNS.find((d) => d.id === data.design) ?? DESIGNS[0];
+  const colour = current.colors.find((c) => c.id === data.color) ?? current.colors[0];
+  // only offer filters for faiths that have designs
+  const faiths = useMemo(() => [...new Set(DESIGNS.map((d) => d.faith))].filter((x) => x !== "all"), []);
+  const matching = faith === "any" ? DESIGNS : DESIGNS.filter((d) => d.faith === faith);
+  const shown = all || faith !== "any" ? matching : matching.slice(0, FIRST_DESIGNS);
+
   return (
     <>
       <p className={f.panelTitle}>Design &amp; colour</p>
-      <p className={f.hint}>Tap a colour to try it. <Link href="/invitations" target="_blank">See every design full size ↗</Link></p>
+      <div className={styles.current}>
+        <i style={{ background: colour.swatch }} aria-hidden />
+        <div>
+          <small>Your design</small>
+          <b>{current.name} · {colour.label}</b>
+        </div>
+        <a href={`/demo/${designSlug(current.id, colour.id)}`} target="_blank" rel="noopener noreferrer">See it full size ↗</a>
+      </div>
+
+      <div className={styles.filters} role="radiogroup" aria-label="Show designs for">
+        {(["any", "all", ...faiths] as const).map((x) => (
+          <button key={x} type="button" role="radio" aria-checked={faith === x} className={`pill ${faith === x ? "on" : ""}`} onClick={() => { setFaith(x); setAll(false); }}>
+            {x === "any" ? "All designs" : x === "all" ? "Any wedding" : FAITH_LABELS[x].split(" · ")[0]}
+          </button>
+        ))}
+      </div>
+
       <div className={styles.designs}>
-        {DESIGNS.map((d) => {
+        {shown.map((d) => {
           const on = d.id === data.design;
           return (
             <div key={d.id} className={`${styles.designOpt} ${on ? styles.designOn : ""}`}>
@@ -48,17 +76,21 @@ export function DesignStep({ data, set }: InviteStepProps) {
                     className={styles.dot}
                     style={{ background: c.swatch }}
                     aria-label={`${d.name}, ${c.label}`}
-                    aria-pressed={on && (data.color || d.colors[0].id) === c.id}
+                    aria-pressed={on && colour.id === c.id}
                     title={c.label}
                     onClick={() => set({ design: d.id, color: c.id })}
                   />
                 ))}
               </div>
-              {on && <a className={styles.demoLink} href={`/demo/${designSlug(d.id, data.color)}`} target="_blank" rel="noopener noreferrer">Demo ↗</a>}
             </div>
           );
         })}
       </div>
+      {shown.length < matching.length && (
+        <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={() => setAll(true)}>
+          Show all {matching.length} designs
+        </button>
+      )}
       <OpeningPicker data={data} set={set} />
     </>
   );

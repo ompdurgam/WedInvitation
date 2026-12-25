@@ -74,7 +74,7 @@ export function StepEditor({ steps, preview, devices = ["phone", "desktop"], pre
           <button type="button" className={`btn btn-ghost btn-sm ${styles.previewBtn}`} onClick={() => setSheet(true)}>Preview</button>
           {step < last && !isLocked(step) && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => go(step + 1)}>
-              Next<span className={styles.nextLabel}>: {steps[step + 1].label}</span>
+              <span>Next<span className={styles.nextLabel}>: {steps[step + 1].label}</span></span>
             </button>
           )}
         </div>
