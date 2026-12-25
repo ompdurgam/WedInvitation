@@ -128,6 +128,8 @@ export type SiteData = {
   // hero / invitation
   p1: string;
   p2: string;
+  /** whose name p1 is; p2 is the other. Missing on older pages: the bride. */
+  firstRole?: "bride" | "groom";
   date: string; // main wedding day, YYYY-MM-DD
   city: string;
   cover: string;

@@ -1,7 +1,9 @@
 "use client";
 
+import { firstRoleOf, PARENTS_HINT, ROLE_LABEL, roleAt } from "../../../lib/roles";
 import { THEME_KEYS, THEMES } from "../../../lib/themes";
-import type { Partner } from "../../../lib/types";
+import type { Partner, SiteData } from "../../../lib/types";
+import { CoupleNames } from "../CoupleNames";
 import styles from "../../WebsiteBuilder.module.css";
 import { PhotoField, type StepProps, Text } from "../fields";
 
@@ -31,10 +33,13 @@ export function LookStep({ data, set }: StepProps) {
         })}
       </div>
       <p className={styles.panelTitle} style={{ marginTop: 28 }}>Hero &amp; invitation</p>
-      <div className="row">
-        <Text label="Partner one (first name)" value={data.p1} onChange={(p1) => set({ p1 })} />
-        <Text label="Partner two (first name)" value={data.p2} onChange={(p2) => set({ p2 })} />
-      </div>
+      <CoupleNames
+        first={firstRoleOf(data)}
+        one={data.p1}
+        two={data.p2}
+        onNames={(p1, p2) => set({ p1, p2 })}
+        onSwap={() => set(swapCouple(data))}
+      />
       <div className="row">
         <Text label="Wedding day" type="date" value={data.date} onChange={(date) => set({ date })} />
         <Text label="City" value={data.city} onChange={(city) => set({ city })} />
@@ -44,20 +49,36 @@ export function LookStep({ data, set }: StepProps) {
   );
 }
 
+/** Both names and everything tied to each side change places, so each detail stays with its person. */
+function swapCouple(d: SiteData): Partial<SiteData> {
+  return {
+    firstRole: roleAt(firstRoleOf(d), 2),
+    p1: d.p2,
+    p2: d.p1,
+    partner1: d.partner2,
+    partner2: d.partner1,
+    family: d.family.map((f) => ({ ...f, side: f.side === "p1" ? "p2" : "p1" })),
+  };
+}
+
 /** Step 2: welcome message and meet the couple. */
 export function CoupleStep({ data, set }: StepProps) {
-  const partner = (key: "partner1" | "partner2", label: string) => {
+  const first = firstRoleOf(data);
+  const partner = (key: "partner1" | "partner2", slot: 1 | 2) => {
     const p = data[key];
+    const role = roleAt(first, slot);
+    const who = ROLE_LABEL[role];
+    const name = slot === 1 ? data.p1 : data.p2;
     const up = (patch: Partial<Partner>) => set({ [key]: { ...p, ...patch } });
     return (
       <div className={styles.item}>
-        <p className={styles.itemTitle}>{label}</p>
+        <p className={styles.itemTitle}>{who}{name ? ` · ${name}` : ""}</p>
         <div className="row">
-          <Text label="Full name" value={p.name} onChange={(name) => up({ name })} />
-          <Text label="Parents" value={p.parents} placeholder="Daughter of Mrs. & Mr. …" onChange={(parents) => up({ parents })} />
+          <Text label={`${who}'s full name`} value={p.name} onChange={(name) => up({ name })} />
+          <Text label={`${who}'s parents`} value={p.parents} placeholder={PARENTS_HINT[role]} onChange={(parents) => up({ parents })} />
         </div>
-        <Text label="A few lines about them" rows={2} value={p.bio} onChange={(bio) => up({ bio })} />
-        <PhotoField label="Portrait" round value={p.photo} onChange={(photo) => up({ photo })} />
+        <Text label={`A few lines about the ${role}`} rows={2} value={p.bio} onChange={(bio) => up({ bio })} />
+        <PhotoField label={`${who}'s photo`} round value={p.photo} onChange={(photo) => up({ photo })} />
       </div>
     );
   };
@@ -67,8 +88,8 @@ export function CoupleStep({ data, set }: StepProps) {
       <Text label="Blessing line" value={data.blessing} placeholder="With the blessings of our grandparents" onChange={(blessing) => set({ blessing })} />
       <Text label="Welcome message" rows={3} value={data.welcome} onChange={(welcome) => set({ welcome })} />
       <p className={styles.panelTitle} style={{ marginTop: 24 }}>Meet the couple</p>
-      {partner("partner1", data.p1 || "Partner one")}
-      {partner("partner2", data.p2 || "Partner two")}
+      {partner("partner1", 1)}
+      {partner("partner2", 2)}
     </>
   );
 }

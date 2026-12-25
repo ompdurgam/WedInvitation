@@ -9,5 +9,7 @@ export { renderSiteHtml } from "./lib/siteHtml";
 export { siteHeaders } from "./lib/site/headers";
 export { sampleSiteData, sampleUrl, SAMPLE_SLUGS } from "./lib/samples";
 export { THEMES } from "./lib/themes";
+export { firstRoleOf, roleAt, ROLE_LABEL, ROLES, type Role } from "./lib/roles";
+export { CoupleNames } from "./components/builder/CoupleNames";
 export { defaultSiteData } from "./lib/defaults";
 export type { SiteData, ThemeKey, WeddingEvent, SectionKey, CustomPage } from "./lib/types";

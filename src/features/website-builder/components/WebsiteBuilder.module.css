@@ -62,7 +62,7 @@
 .addCell { display: grid; place-items: center; aspect-ratio: 1; border: 1.5px dashed var(--accent); border-radius: 10px; font-size: .75rem; font-weight: 600; color: var(--accent-text); cursor: pointer; text-align: center; padding: 6px }
 
 .familyCol { margin-top: 10px }
-.familyRow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-top: 8px }
+.familyRow { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 8px; align-items: center; margin-top: 8px }
 
 .palette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px }
 .swatch { position: relative }
@@ -81,7 +81,7 @@
   .stepper { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem 1.25rem; padding: 2px 1rem; scrollbar-width: none; scroll-snap-type: x proximity }
   .stepper::-webkit-scrollbar { display: none }
   .stepper > * { flex: none; scroll-snap-align: center }
-  .familyRow { grid-template-columns: 1fr 1fr 44px }
+  .familyRow { grid-template-columns: 1.6fr 1fr 44px }
   .tools button, .textBtn { min-width: 44px; min-height: 44px }
 
   /* Back · Preview · Next stay under the thumb */
@@ -116,3 +116,9 @@
 .gateBtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 1.25rem }
 .gateBtns > a { flex: 0 1 220px }
 @media (max-width: 480px) { .gateBtns > a { flex: 1 1 100% } }
+
+/* phones: the name gets its own full-width line, relation and remove sit under it */
+@media (max-width: 599px) {
+  .familyRow { grid-template-columns: 1fr 44px; row-gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
+  .familyRow > :first-child { grid-column: 1 / -1 }
+}

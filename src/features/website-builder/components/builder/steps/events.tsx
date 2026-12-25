@@ -1,6 +1,7 @@
 "use client";
 
 import { newId } from "../../../lib/defaults";
+import { firstRoleOf, ROLE_LABEL, roleAt, type Role } from "../../../lib/roles";
 import type { FamilyMember, WeddingEvent } from "../../../lib/types";
 import styles from "../../WebsiteBuilder.module.css";
 import { ItemTools, type StepProps, Text } from "../fields";
@@ -42,6 +43,9 @@ export function EventsStep({ data, set }: StepProps) {
   );
 }
 
+/** "Bride's family (Ananya)" */
+const familyTitle = (role: Role, name: string) => `${ROLE_LABEL[role]}'s family${name ? ` (${name})` : ""}`;
+
 /** Step 5: both families. */
 export function FamilyStep({ data, set }: StepProps) {
   const list = data.family;
@@ -62,8 +66,8 @@ export function FamilyStep({ data, set }: StepProps) {
   return (
     <>
       <p className={styles.panelTitle}>Family introduction</p>
-      {side("p1", `${data.p1 || "Partner one"}'s family`)}
-      {side("p2", `${data.p2 || "Partner two"}'s family`)}
+      {side("p1", familyTitle(roleAt(firstRoleOf(data), 1), data.p1))}
+      {side("p2", familyTitle(roleAt(firstRoleOf(data), 2), data.p2))}
     </>
   );
 }

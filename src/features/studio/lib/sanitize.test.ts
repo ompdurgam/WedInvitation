@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { defaultInviteData } from "@/features/digital-invite/lib/invite";
 import { defaultSiteData } from "@/features/website-builder/lib/defaults";
+import { firstRoleOf, roleAt } from "@/features/website-builder/lib/roles";
 import { date, dateTime, digits, httpUrl, image, sanitizeInviteData, sanitizeSiteData, text, time } from "./sanitize";
 
 describe("primitives", () => {
@@ -178,5 +179,24 @@ describe("sanitizeInviteData", () => {
     assert.equal(clean.memories[0].src, "");
     assert.equal(clean.itinerary[0].icon, "ceremony");
     assert.equal(clean.whatsapp, "919876543210");
+  });
+});
+
+describe("bride and groom order", () => {
+  it("keeps a valid order and defaults older or junk values to the bride first", () => {
+    const site = defaultSiteData(new Date("2026-01-01T00:00:00Z"));
+    assert.equal(sanitizeSiteData({ ...site, firstRole: "groom" })?.firstRole, "groom");
+    assert.equal(sanitizeSiteData({ ...site, firstRole: undefined })?.firstRole, "bride");
+    assert.equal(sanitizeSiteData({ ...site, firstRole: "<x>" })?.firstRole, "bride");
+    assert.equal(sanitizeInviteData({ ...defaultInviteData(), firstRole: "groom" })?.firstRole, "groom");
+    assert.equal(sanitizeInviteData({ ...defaultInviteData(), firstRole: 5 })?.firstRole, "bride");
+  });
+
+  it("labels each slot by role", () => {
+    assert.equal(firstRoleOf({}), "bride");
+    assert.equal(firstRoleOf({ firstRole: "groom" }), "groom");
+    assert.equal(roleAt("bride", 2), "groom");
+    assert.equal(roleAt("groom", 2), "bride");
+    assert.equal(roleAt("groom", 1), "groom");
   });
 });
