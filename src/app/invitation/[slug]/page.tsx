@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-/** A couple's digital invitation: /invitation/meerawedsarjun14022027 */
+/** A couple's digital invitation: /invitation/meera-weds-arjun (older pages: /invitation/meerawedsarjun14022027) */
 export default async function InvitationPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const data = await load(slug);

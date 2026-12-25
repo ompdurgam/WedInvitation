@@ -214,8 +214,8 @@ Lost the admin password? `npm run admin:create -- --username admin --reset`.
 | `/studio/website/<id>` | The website builder. Every change saves about a second after typing stops ("Editing… → Saved"); leaving with unsaved changes asks first. |
 | `/studio/invitation/<id>` | Digital-invitation editor: design and colour, couple and date, venues, dress code and travel, day plan and photos, RSVP and gift, sections. The phone preview is the real invitation running in an iframe. |
 | `/studio/account` | Change password. |
-| `/website/meerawedsarjun14022027` | The couple's published **website**. The name part is always first name + "weds" + first name + wedding date (DDMMYYYY). |
-| `/invitation/meerawedsarjun14022027` | The couple's published **digital invitation** (same name part). |
+| `/website/meera-weds-arjun` | The couple's published **website**: first name + "-weds-" + first name. If another couple already has it, the wedding date is added (`meera-weds-arjun-14022027`), then `-2`, `-3`. Pages published before this format keep their `meerawedsarjun14022027` address. |
+| `/invitation/meera-weds-arjun` | The couple's published **digital invitation** (same address rules). |
 
 *Publish* shows the address (made from the names and date; another couple with the same names and date gets `-2`), and then offers Copy link and Share (WhatsApp or the phone's share sheet). *Take offline* hides it again and keeps the content. A live page keeps its address when names or the date are edited; the publish dialog offers to move it (old link stops working). Sample sites stay at `/w/sample-…`. Addresses are unique per kind (migration `0002`), so a couple's website and invitation share one. Published pages stay online for 12 months (`sites.expires_at`). Payment is not checked: anyone with a login can publish.
 
