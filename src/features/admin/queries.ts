@@ -7,8 +7,9 @@ import { AUDIT_GROUPS } from "@/lib/audit";
 import { isUuid } from "@/lib/ids";
 import { PAGE_SIZE, type Page } from "./lib/params";
 import type { Range } from "./lib/range";
+import { istDay } from "@/features/visits/lib/pure";
 
-const { users: u, sites: s, orders: o, auditEvents: e, sessions: ss, payments: p } = schema;
+const { users: u, sites: s, orders: o, auditEvents: e, sessions: ss, payments: p, siteVisitDays: vd } = schema;
 
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
@@ -85,11 +86,42 @@ export async function getOverview(r: Range) {
 
   const [{ sessions }] = await db.select({ sessions: count() }).from(ss).where(gt(ss.expiresAt, new Date()));
 
+  // guest visits are stored per Indian calendar day, so the range is turned into days
+  const dayFrom = istDay(r.start);
+  const dayTo = istDay(new Date(r.end.getTime() - 1));
+  const prevFrom = istDay(r.prevStart);
+  const prevTo = istDay(new Date(r.prevEnd.getTime() - 1));
+  const [visits] = await db
+    .select({
+      visitorsR: sql<number>`coalesce(sum(${vd.visitors}) filter (where ${vd.day} between ${dayFrom} and ${dayTo}), 0)`,
+      viewsR: sql<number>`coalesce(sum(${vd.views}) filter (where ${vd.day} between ${dayFrom} and ${dayTo}), 0)`,
+      prevR: sql<number>`coalesce(sum(${vd.visitors}) filter (where ${vd.day} between ${prevFrom} and ${prevTo}), 0)`,
+      today: sql<number>`coalesce(sum(${vd.visitors}) filter (where ${vd.day} = ${istDay()}), 0)`,
+      total: sql<number>`coalesce(sum(${vd.visitors}), 0)`,
+      pagesR: sql<number>`count(distinct ${vd.siteId}) filter (where ${vd.day} between ${dayFrom} and ${dayTo} and ${vd.visitors} > 0)`,
+    })
+    .from(vd);
+
+  const topPages = await db
+    .select({
+      id: s.id, kind: s.kind, slug: s.slug, ownerId: s.ownerId, owner: u.name, username: u.username,
+      visitors: sql<number>`sum(${vd.visitors})`.mapWith(Number),
+      views: sql<number>`sum(${vd.views})`.mapWith(Number),
+    })
+    .from(vd)
+    .innerJoin(s, eq(s.id, vd.siteId))
+    .innerJoin(u, eq(u.id, s.ownerId))
+    .where(and(gte(vd.day, dayFrom), lte(vd.day, dayTo)))
+    .groupBy(s.id, u.id)
+    .having(sql`sum(${vd.visitors}) > 0`)
+    .orderBy(desc(sql`sum(${vd.visitors})`), desc(sql`sum(${vd.views})`))
+    .limit(6);
+
   // one bar per day, week (Monday) or month of the range, in Indian time
   const unit = sql.raw(`'${r.bucket}'`);
   const step = sql.raw(`interval '1 ${r.bucket}'`);
   const local = (col: AnyColumn) => sql`(${col} at time zone 'Asia/Kolkata')`;
-  const rows = await db.execute<{ key: string; revenue: string; signups: string }>(sql`
+  const rows = await db.execute<{ key: string; revenue: string; signups: string; visitors: string }>(sql`
     with b as (
       select generate_series(
         date_trunc(${unit}, ${ts(r.start)} at time zone 'Asia/Kolkata'),
@@ -100,9 +132,11 @@ export async function getOverview(r: Range) {
       coalesce((select sum(${o.amountPaise}) from ${o} where ${o.status} = 'paid' and ${inR(o.paidAt)}
         and ${local(o.paidAt)} >= b.t and ${local(o.paidAt)} < b.t + ${step}), 0) as revenue,
       (select count(*) from ${u} where ${u.role} = 'customer' and ${inR(u.createdAt)}
-        and ${local(u.createdAt)} >= b.t and ${local(u.createdAt)} < b.t + ${step}) as signups
+        and ${local(u.createdAt)} >= b.t and ${local(u.createdAt)} < b.t + ${step}) as signups,
+      coalesce((select sum(${vd.visitors}) from ${vd} where ${vd.day} >= ${dayFrom} and ${vd.day} <= ${dayTo}
+        and ${vd.day} >= b.t::date and ${vd.day} < (b.t + ${step})::date), 0) as visitors
     from b order by b.t`);
-  const series = (key: "revenue" | "signups"): SeriesRow[] => [...rows].map((x) => ({ key: x.key, value: n(x[key]) }));
+  const series = (key: "revenue" | "signups" | "visitors"): SeriesRow[] => [...rows].map((x) => ({ key: x.key, value: n(x[key]) }));
 
   const byProduct = await db
     .select({ product: o.product, orders: count(), amount: sql<number>`coalesce(sum(${o.amountPaise}), 0)` })
@@ -149,6 +183,9 @@ export async function getOverview(r: Range) {
     sessions: n(sessions),
     revenueSeries: series("revenue"),
     signupSeries: series("signups"),
+    visitorSeries: series("visitors"),
+    visits: mapNums(visits),
+    topPages,
     byProduct: byProduct.map((x) => ({ product: x.product, orders: n(x.orders), amount: n(x.amount) })),
     upcoming,
     expiring: expiring.map((x) => ({ ...x, remindedAt: reminded.get(x.id) ?? null })),
@@ -304,7 +341,7 @@ export async function getCustomerFull(id: string) {
 
 // ---------------------------------------------------------------- sites
 
-export type SiteFilter = { q: string; kind: "" | "website" | "digital_invite"; state: "" | SiteState | "expiring"; paid: "" | "yes" | "no"; sort: "edited" | "new" | "wedding" | "expiry"; page: number };
+export type SiteFilter = { q: string; kind: "" | "website" | "digital_invite"; state: "" | SiteState | "expiring"; paid: "" | "yes" | "no"; sort: "edited" | "new" | "wedding" | "expiry" | "visitors"; page: number };
 
 export async function listSitesPage(f: SiteFilter) {
   await requireAdmin();
@@ -326,6 +363,7 @@ export async function listSitesPage(f: SiteFilter) {
     new: [desc(s.createdAt)],
     wedding: [sql`${s.weddingDate} asc nulls last`],
     expiry: [sql`${s.expiresAt} asc nulls last`],
+    visitors: [desc(sql`(select coalesce(sum(${vd.visitors}), 0) from ${vd} where ${vd.siteId} = "sites"."id")`), desc(s.updatedAt)],
   }[f.sort];
 
   const cond = where.length ? and(...where) : undefined;

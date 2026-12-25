@@ -33,7 +33,7 @@ export const metadata: Metadata = { title: "Admin · Websites & invitations" };
 const KINDS = ["", "website", "digital_invite"] as const;
 const STATES = ["", "live", "draft", "expired", "expiring"] as const;
 const PAID = ["", "yes", "no"] as const;
-const SORTS = ["edited", "new", "wedding", "expiry"] as const;
+const SORTS = ["edited", "new", "wedding", "expiry", "visitors"] as const;
 
 export default async function SitesPage({ searchParams }: { searchParams: Promise<RawParams> }) {
   await requireAdmin();
@@ -85,6 +85,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
               { value: "new", label: "Newest" },
               { value: "wedding", label: "Wedding date" },
               { value: "expiry", label: "Goes offline first" },
+              { value: "visitors", label: "Most visitors" },
             ],
           },
         ]}

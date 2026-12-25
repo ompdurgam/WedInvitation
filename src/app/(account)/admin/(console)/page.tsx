@@ -44,6 +44,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const avgOrder = d.money.paidOrders ? d.money.revenue / d.money.paidOrders : 0;
   const revenue = labelBuckets(d.revenueSeries, range.bucket);
   const signups = labelBuckets(d.signupSeries, range.bucket);
+  const visitors = labelBuckets(d.visitorSeries, range.bucket);
   const per = BAR[range.bucket];
   const lower = range.label.charAt(0).toLowerCase() + range.label.slice(1);
 
@@ -88,6 +89,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           { icon: "users", label: "Customers", value: num(d.people.total), foot: `${num(d.people.seen7)} seen this week`, href: "/admin/customers" },
           { icon: "live", label: "Pages live now", value: num(d.pages.live), foot: `of ${num(d.pages.total)} made`, href: "/admin/sites?state=live" },
           { icon: "percent", label: "Pages paid for", value: `${pct(d.pages.paid, d.pages.total)}%`, foot: `${num(d.pages.paid)} of ${num(d.pages.total)}`, href: "/admin/sites?paid=no" },
+          { icon: "eye", label: "Guest visitors", value: num(d.visits.total), foot: `${num(d.visits.today)} today`, href: "/admin/sites?state=live&sort=visitors" },
           { icon: "device", label: "Signed in now", value: num(d.sessions), foot: "open sessions", href: "/admin/security" },
         ]}
       />
@@ -114,6 +116,31 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
             <Link href="/admin/customers?sort=new">All customers</Link>
           </div>
           <ColumnChart label={`New customers per ${per}, ${lower}`} points={signups} format={num} whole valueName="New customers" keyName={per[0].toUpperCase() + per.slice(1)} />
+        </section>
+      </div>
+
+      <div className={`${styles.cols} ${styles.cols2}`}>
+        <section className={styles.panel} aria-labelledby="vis-h">
+          <div className={styles.panelHead}>
+            <div>
+              <h2 id="vis-h">Guest visitors per {per}</h2>
+              <p className={styles.sub}>People opening couples&apos; websites and invitations, {lower}</p>
+              <span className={styles.chartTotal}>{num(d.visits.visitorsR)}</span>
+              <span className={styles.chartDelta}>{visitDelta(d.visits.visitorsR, d.visits.prevR, range.compare)}</span>
+            </div>
+            <Link href="/admin/sites?state=live&sort=visitors">By page</Link>
+          </div>
+          <ColumnChart label={`Guest visitors per ${per}, ${lower}`} points={visitors} format={num} whole valueName="Visitors" keyName={per[0].toUpperCase() + per.slice(1)} />
+          <p className={styles.note}>{num(d.visits.viewsR)} views across {num(d.visits.pagesR)} {d.visits.pagesR === 1 ? "page" : "pages"}. Each person counts once a day per page; couples and admins aren&apos;t counted.</p>
+        </section>
+        <section className={styles.panel} aria-labelledby="top-h">
+          <PanelHead id="top-h" title="Most visited pages" sub={range.label} href="/admin/sites?state=live&sort=visitors" />
+          <PeopleList
+            rows={d.topPages}
+            empty="No guest visits in this range yet."
+            detail={(x) => `${KIND_LABEL[x.kind]} · ${x.slug}`}
+            end={(x) => <div className={styles.itemEnd}><b>{num(x.visitors)}</b> <span className={styles.muted}>{x.visitors === 1 ? "visitor" : "visitors"}</span></div>}
+          />
         </section>
       </div>
 
@@ -155,6 +182,13 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
       </div>
     </>
   );
+}
+
+/** "+12% vs previous 30 days", or nothing when there's nothing to compare. */
+function visitDelta(now: number, before: number, period: string) {
+  if (!before) return now ? `New ${period.replace(/^vs /, "since ")}` : "";
+  const change = Math.round(((now - before) / before) * 100);
+  return `${change > 0 ? "+" : ""}${change}% ${period}`;
 }
 
 /** The heading row of an overview panel, with its "See all" link. */
