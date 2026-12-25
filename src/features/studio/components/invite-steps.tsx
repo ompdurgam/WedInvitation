@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { DESIGNS, designSlug, FAITH_LABELS, OPENING_LABELS, OPENINGS, type Faith, type InviteData, type InviteSection } from "@/features/digital-invite";
 import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
-import { editorStyles as f, ItemTools, move, PhotoField, SectionToggles, SHOW_PREVIEW_EVENT, Text } from "@/features/website-builder";
+import { CoupleNames, editorStyles as f, firstRoleOf, ItemTools, move, PhotoField, roleAt, SectionToggles, SHOW_PREVIEW_EVENT, Text } from "@/features/website-builder";
 import { PLAY_OPENING_EVENT } from "./InvitePreviewFrame";
 import styles from "./studio.module.css";
 
@@ -139,10 +139,13 @@ export function CoupleStep({ data, set }: InviteStepProps) {
   return (
     <>
       <p className={f.panelTitle}>Couple &amp; date</p>
-      <div className="row">
-        <Text label="First name" value={data.one} onChange={(one) => set({ one })} />
-        <Text label="Second name" value={data.two} onChange={(two) => set({ two })} />
-      </div>
+      <CoupleNames
+        first={firstRoleOf(data)}
+        one={data.one}
+        two={data.two}
+        onNames={(one, two) => set({ one, two })}
+        onSwap={() => set({ firstRole: roleAt(firstRoleOf(data), 2), one: data.two, two: data.one })}
+      />
       <Text label="Wedding date and time" type="datetime-local" value={data.date} onChange={(date) => set({ date })} hint="The countdown runs to this moment (India time)." />
       <PhotoField label="Cover photo" value={data.cover} onChange={(cover) => set({ cover })} />
       <p className={f.hint}>Leave empty to use the design&apos;s own photo.</p>

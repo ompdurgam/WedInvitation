@@ -15,6 +15,8 @@ export type InviteData = {
   opening: string;
   one: string;
   two: string;
+  /** whose name `one` is; `two` is the other. Missing on older invitations: the bride. */
+  firstRole?: "bride" | "groom";
   /** local date and time of the wedding, "YYYY-MM-DDTHH:mm" (India time) */
   date: string;
   /** WhatsApp number that receives RSVPs, digits only, e.g. "919876543210" */
