@@ -86,9 +86,12 @@ if [ -f /etc/systemd/system/wedinvitation.service ]; then
   systemctl disable --now wedinvitation >/dev/null 2>&1 || true
   rm -f /etc/systemd/system/wedinvitation.service
 fi
-export PM2_HOME="$APP/.pm2"
-# PM2's own boot service for the app user (pm2-wedinv), then the sandbox around it
+# PM2's own boot service for the app user (pm2-wedinv), then the sandbox around it.
+# (run as root, so stop the root PM2 it starts and hand PM2's state folder back to the app user)
 env PATH="$PATH:/usr/bin" pm2 startup systemd -u "$SVC" --hp "$APP" >/dev/null
+pm2 kill >/dev/null 2>&1 || true
+install -d -o "$SVC" -g "$SVC" -m 750 "$APP/.pm2"
+chown -R "$SVC:$SVC" "$APP/.pm2"
 mkdir -p /etc/systemd/system/pm2-$SVC.service.d
 cat > /etc/systemd/system/pm2-$SVC.service.d/hardening.conf <<UNIT
 [Service]
