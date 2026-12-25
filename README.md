@@ -17,6 +17,8 @@ Wedding tools built with **Next.js 16 (App Router)**, **React 19** and **TypeScr
 
 ## Getting started
 
+To deploy to a server, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 Requires Node.js 20.9 or newer.
 
 ```bash
