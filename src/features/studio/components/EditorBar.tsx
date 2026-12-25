@@ -21,7 +21,7 @@ export function EditorBar({ title, status, error, onRetry, live, onPublish, back
   return (
     <>
       <header className={styles.bar}>
-        <Link href={back.href} className={styles.back} aria-label={`Back to ${back.label}`}>←<span> {back.label}</span></Link>
+        <Link href={back.href} className={styles.back} aria-label={`Back to ${back.label}`}>←<span>{back.label}</span></Link>
         <div className={styles.barTitle}>
           <b>{title}</b>
           <span className={`${styles.save} ${styles[status]}`} role="status" aria-live="polite">{LABEL[status]}</span>

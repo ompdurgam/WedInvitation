@@ -44,7 +44,7 @@ export const FAITH_LABELS: Record<Faith, string> = {
 };
 
 /** How the invitation opens when a guest first taps it. */
-export const OPENINGS = ["envelope", "curtain", "doors", "scroll", "gatefold", "iris"] as const;
+export const OPENINGS = ["envelope", "curtain", "doors", "scroll", "gatefold", "iris", "petals", "book", "veil", "diya"] as const;
 export type Opening = (typeof OPENINGS)[number];
 
 export const OPENING_LABELS: Record<Opening, string> = {
@@ -54,6 +54,10 @@ export const OPENING_LABELS: Record<Opening, string> = {
   scroll: "Scroll rolls up",
   gatefold: "Ribbon-tied card unfolds",
   iris: "Glowing light reveal",
+  petals: "Rose petals shower",
+  book: "Storybook cover opens",
+  veil: "Lace veil lifts",
+  diya: "Diya lights the way",
 };
 
 export type DesignSpec = {

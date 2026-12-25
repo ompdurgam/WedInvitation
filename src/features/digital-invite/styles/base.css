@@ -18,7 +18,7 @@
 /* ---------- envelope ---------- */
 .env-screen { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; pointer-events: none }
 .envelope {
-  pointer-events: auto; position: relative; width: 100%; max-width: 28rem; height: 100vh; overflow: hidden; border: 0; padding: 0; cursor: pointer;
+  pointer-events: auto; position: relative; width: 100%; max-width: 28rem; height: 100vh; height: 100dvh; overflow: hidden; border: 0; padding: 0; cursor: pointer;
   background: var(--env); transition: transform 1.3s cubic-bezier(.7, 0, .3, 1) .55s;
 }
 .envelope.opening { transform: translateY(105%) }

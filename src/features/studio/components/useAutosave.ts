@@ -14,7 +14,8 @@ export function useAutosave<T>(siteId: string, data: T, delay = 1200) {
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const latest = useRef(data);
-  const first = useRef(true);
+  // the content as loaded: never saved back unchanged (React may run effects twice on mount)
+  const initial = useRef(data);
   const inFlight = useRef(false);
   const again = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -43,7 +44,7 @@ export function useAutosave<T>(siteId: string, data: T, delay = 1200) {
 
   useEffect(() => {
     latest.current = data;
-    if (first.current) { first.current = false; return; }
+    if (data === initial.current) return;
     setStatus("unsaved");
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(save, delay);

@@ -22,6 +22,9 @@ type Props = {
  * Step-by-step form beside a live preview. Phones: steps scroll sideways, Back/Preview/Next stick
  * to the bottom, and the preview opens as a full-screen sheet. Shared by every editor.
  */
+/** Dispatch on window to bring the live preview into view (opens the full-screen sheet on phones). */
+export const SHOW_PREVIEW_EVENT = "builder:show-preview";
+
 export function StepEditor({ steps, preview, devices = ["phone", "desktop"], previewLabel = "Live preview", lockedFrom, locked }: Props) {
   const [step, setStep] = useState(0);
   const [device, setDevice] = useState<Device>("phone");
@@ -45,6 +48,13 @@ export function StepEditor({ steps, preview, devices = ["phone", "desktop"], pre
     if (!bar || !pill || bar.scrollWidth <= bar.clientWidth) return;
     bar.scrollTo({ left: pill.offsetLeft - bar.clientWidth / 2 + pill.clientWidth / 2, behavior: "smooth" });
   }, [step]);
+
+  // a step can ask to show the preview (e.g. "Watch it" for the opening): on phones that opens the sheet
+  useEffect(() => {
+    const show = () => { if (window.matchMedia("(max-width: 1023px)").matches) setSheet(true); };
+    window.addEventListener(SHOW_PREVIEW_EVENT, show);
+    return () => window.removeEventListener(SHOW_PREVIEW_EVENT, show);
+  }, []);
 
   // lock page scroll while the preview sheet is open
   useEffect(() => {
@@ -74,7 +84,7 @@ export function StepEditor({ steps, preview, devices = ["phone", "desktop"], pre
           <button type="button" className={`btn btn-ghost btn-sm ${styles.previewBtn}`} onClick={() => setSheet(true)}>Preview</button>
           {step < last && !isLocked(step) && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => go(step + 1)}>
-              Next<span className={styles.nextLabel}>: {steps[step + 1].label}</span>
+              <span>Next<span className={styles.nextLabel}>: {steps[step + 1].label}</span></span>
             </button>
           )}
         </div>

@@ -6,7 +6,7 @@ import { Faq, type FaqItem } from "@/components/ui/Faq";
 import { pageMetadata } from "@/config/seo";
 import { ExploreIconSvg } from "@/components/layout/ExploreIcons";
 import { navLinks, siteConfig } from "@/config/site";
-import { DESIGNS, designSlug, mediaFor } from "@/features/digital-invite";
+import { DESIGNS, designSlug, mediaFor, OPENINGS } from "@/features/digital-invite";
 import { discountLine, inr, priceLabel, salePrice, wasPrice, type Pricing, type ProductKey } from "@/features/pricing";
 import { getPricing } from "@/features/pricing/lib/store";
 import { sampleUrl, THEMES } from "@/features/website-builder";
@@ -76,7 +76,7 @@ function buildPlans(p: Pricing): Plan[] {
     price: sale("invitation"), was: wasPrice(p.invitation),
     href: "/invitations",
     cta: "See invitations",
-    points: [`${DESIGNS.length} designs, 6 opening animations`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
+    points: [`${DESIGNS.length} designs, ${OPENINGS.length} opening animations`, "Background music", "Live countdown", "RSVP, maps and itinerary"],
   },
   {
     tier: "Website",

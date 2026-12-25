@@ -90,11 +90,11 @@ async function insertSite(
     .insert(schema.sites)
     .values({ kind, slug, content, ownerId: me.id, weddingDate: weddingDate(content) })
     .returning({ id: schema.sites.id });
-  const what = kind === "website" ? "website" : "invitation";
+  const what = kind === "website" ? "a website" : "an invitation";
   await logEvent({
     actor: by,
     action: "site.created",
-    summary: by.id === me.id ? `Started a ${what}` : `Started a ${what} for ${me.username}`,
+    summary: by.id === me.id ? `Started ${what}` : `Started ${what} for ${me.username}`,
     target: { type: "site", id: site.id },
     meta: { kind, ownerId: me.id },
   });

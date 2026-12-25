@@ -4,11 +4,12 @@ import { publicPath } from "../lib/slug";
 import type { StudioSite } from "../queries";
 import { VisitSummary } from "@/features/visits/components/VisitSummary";
 import type { VisitStats } from "@/features/visits/server";
+import { CopyLinkButton } from "./CopyLinkButton";
 import styles from "./studio.module.css";
 
 const KINDS = [
   { kind: "website" as const, title: "Wedding website", text: "Your story, events, venue, RSVP and guest wishes on one page.", path: "website" },
-  { kind: "digital_invite" as const, title: "Digital invitation", text: "An invitation that opens from an envelope, with RSVP, maps and countdown.", path: "invitation" },
+  { kind: "digital_invite" as const, title: "Digital invitation", text: "An animated invitation with RSVP, maps and a countdown.", path: "invitation" },
 ];
 
 const updated = (iso: string) =>
@@ -42,7 +43,10 @@ export function StudioHome({ sites, visits = {} }: { sites: StudioSite[]; visits
                     <div className={styles.siteActions}>
                       <Link className="btn btn-primary btn-sm" href={`/studio/${k.path}/${s.id}`}>Edit</Link>
                       {s.status === "published" && (
-                        <a className="btn btn-ghost btn-sm" href={publicPath(s.kind, s.slug)} target="_blank" rel="noopener noreferrer">View ↗</a>
+                        <>
+                          <a className="btn btn-ghost btn-sm" href={publicPath(s.kind, s.slug)} target="_blank" rel="noopener noreferrer">View ↗</a>
+                          <CopyLinkButton path={publicPath(s.kind, s.slug)} title={s.title} />
+                        </>
                       )}
                     </div>
                   </li>

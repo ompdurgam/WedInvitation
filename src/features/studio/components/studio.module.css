@@ -11,7 +11,10 @@
 .siteTop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px }
 .siteTop b { font-family: var(--serif); font-size: 1.3rem }
 .siteMeta { margin: 4px 0 0; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere }
-.siteActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .75rem }
+/* Edit · View · Copy link share one row, even on small phones */
+.siteActions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 6px; margin-top: .75rem }
+.siteActions > :global(.btn) { justify-content: center; padding-inline: 6px; letter-spacing: .06em; white-space: nowrap }
+@media (min-width: 860px) { .siteActions { display: flex; flex-wrap: wrap; gap: 8px } .siteActions > :global(.btn) { padding-inline: 18px; letter-spacing: inherit } }
 .badge { flex: none; padding: 2px 10px; border-radius: 999px; background: #f1f1f1; color: #666; font-size: .75rem; font-weight: 600 }
 .live { background: #eaf6ec; color: #1f6a35 }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink) }
@@ -25,7 +28,7 @@
   padding: calc(8px + env(safe-area-inset-top)) 1rem 8px; background: rgba(253, 251, 247, .95);
   backdrop-filter: blur(10px); border-bottom: 1px solid var(--hairline);
 }
-.back { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap }
+.back { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 6px; color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap }
 .back span { display: none }
 @media (min-width: 640px) { .back span { display: inline } }
 .barTitle { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25 }
@@ -40,17 +43,29 @@
 .saveError button { min-height: 32px; margin-left: 6px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer }
 
 /* ---------- invitation steps ---------- */
-.designs { display: grid; gap: 10px; margin-top: 12px }
-@media (min-width: 520px) { .designs { grid-template-columns: 1fr 1fr } }
-.designOpt { position: relative; padding: 12px; border-radius: 14px; border: 1px solid var(--hairline); background: #fff }
+/* the chosen design, always visible above the list */
+.current { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--accent); background: #fffaf0 }
+.current > i { flex: none; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, .1) }
+.current > div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25 }
+.current small { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.current b { font-family: var(--serif); font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.current a { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: .8rem; font-weight: 600; color: var(--accent-text) }
+/* faith filters: one sideways-scrolling row on phones */
+.filters { display: flex; gap: 8px; margin: 12px -1rem 0; padding: 0 1rem 4px; overflow-x: auto; scrollbar-width: none }
+.filters::-webkit-scrollbar { display: none }
+.filters > * { flex: none }
+@media (min-width: 640px) { .filters { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible } }
+/* two compact columns even on phones */
+.designs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px }
+.designOpt { position: relative; padding: 10px; border-radius: 14px; border: 1px solid var(--hairline); background: #fff }
 .designOn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(197, 160, 89, .35) }
 .designName { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--ink) }
-.designName b { display: block; font-family: var(--serif); font-size: 1.2rem }
-.designName span { display: block; font-size: .8rem; color: var(--muted) }
-.dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
-.dot { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); cursor: pointer; padding: 0 }
+.designName b { display: block; font-family: var(--serif); font-size: 1.1rem }
+.designName span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .74rem; line-height: 1.35; color: var(--muted) }
+@media (min-width: 520px) { .designName b { font-size: 1.2rem } .designName span { font-size: .8rem } }
+.dots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.dot { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); cursor: pointer; padding: 0 }
 .dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink) }
-.demoLink { position: absolute; top: 2px; right: 4px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: .8rem; color: var(--accent-text) }
 .dot::after { content: ""; position: absolute; inset: -6px }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
 .add { width: 100%; margin-top: 12px }
@@ -105,3 +120,4 @@
 .social:hover > span, .social:focus-visible > span { transform: translateY(-2px) }
 .shareNote { min-height: 1.2em; margin: .5rem 0 0; font-size: .8rem; color: var(--muted) }
 .moveBox b { overflow-wrap: anywhere }
+@media (max-width: 359px) { .siteActions > :global(.btn) { padding-inline: 4px; font-size: .66rem; letter-spacing: .02em } }

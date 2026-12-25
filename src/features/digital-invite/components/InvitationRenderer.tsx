@@ -30,6 +30,8 @@ type Props = {
   data?: InviteData;
   /** show the colour switcher that links between demo pages */
   demo?: boolean;
+  /** studio preview: play the opening once more each time this number goes up (0 = don't) */
+  playOpening?: number;
 };
 
 const SAMPLE = defaultInviteData();
@@ -39,7 +41,7 @@ function Title({ children }: { children: string }) {
 }
 
 /** One invitation, rendered in any design + colour. Looks come from CSS scoped by data-design. */
-export function InvitationRenderer({ design, color, startOpen = false, embed = false, data = SAMPLE, demo = false }: Props) {
+export function InvitationRenderer({ design, color, startOpen = false, embed = false, data = SAMPLE, demo = false, playOpening = 0 }: Props) {
   const [copied, setCopied] = useState(false);
   // Entrance animations wait until the envelope has been opened.
   const [opened, setOpened] = useState(startOpen || embed);
@@ -83,6 +85,10 @@ export function InvitationRenderer({ design, color, startOpen = false, embed = f
 
       {!startOpen && !embed && (
         <Opener kind={opening} names={[couple.one, couple.two]} initials={initials(couple.one, couple.two)} onOpen={() => { setOpened(true); chime.start(); }} />
+      )}
+      {/* studio preview: replay the chosen opening on request (no music) */}
+      {embed && playOpening > 0 && (
+        <Opener key={playOpening} kind={opening} names={[couple.one, couple.two]} initials={initials(couple.one, couple.two)} onOpen={() => {}} />
       )}
 
       <button type="button" className="music" aria-label={chime.playing ? "Pause music" : "Play music"} onClick={chime.toggle}>

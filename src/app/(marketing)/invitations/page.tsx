@@ -7,7 +7,7 @@ import { FaqSection, type FaqItem } from "@/components/ui/Faq";
 import { FeatureGrid } from "@/components/ui/FeatureGrid";
 import { inr, salePrice, wasPrice } from "@/features/pricing";
 import { getPricing } from "@/features/pricing/lib/store";
-import { DESIGNS, DesignCatalog } from "@/features/digital-invite";
+import { DESIGNS, DesignCatalog, OPENINGS } from "@/features/digital-invite";
 
 export async function generateMetadata(): Promise<Metadata> {
   const price = salePrice((await getPricing()).invitation);
@@ -73,7 +73,7 @@ export default async function DigitalInvitationsPage() {
         </div>
       </section>
 
-      <Marquee items={["6 opening animations", "RSVP inside the invite", "Background music", "Live countdown", "Venue maps", "Shagun UPI QR", "Shared photo album", "Shuttle & stays"]} />
+      <Marquee items={[`${OPENINGS.length} opening animations`, "RSVP inside the invite", "Background music", "Live countdown", "Venue maps", "Shagun UPI QR", "Shared photo album", "Shuttle & stays"]} />
 
       <section id="designs" className="section" style={{ scrollMarginTop: 90 }}>
         <div className="wrap">
