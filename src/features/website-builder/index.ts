@@ -1,7 +1,7 @@
 // Public API of the website-builder feature. Import from "@/features/website-builder" only.
 export { WebsiteStudio } from "./components/WebsiteStudio";
 export { WebsiteBuilder } from "./components/WebsiteBuilder";
-export { StepEditor, editorStyles, type EditorStep } from "./components/StepEditor";
+export { SHOW_PREVIEW_EVENT, StepEditor, editorStyles, type EditorStep } from "./components/StepEditor";
 /** Form building blocks, shared with the invitation editor. */
 export { Text, PhotoField, ItemTools, SectionToggles, move } from "./components/builder/fields";
 export { HeroSample } from "./components/HeroSample";

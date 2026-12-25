@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { DESIGNS, designSlug, FAITH_LABELS, OPENING_LABELS, OPENINGS, type Faith, type InviteData, type InviteSection } from "@/features/digital-invite";
 import { INVITE_SECTION_LABELS, INVITE_SECTIONS, type IconName } from "@/features/digital-invite/lib/types";
-import { editorStyles as f, ItemTools, move, PhotoField, SectionToggles, Text } from "@/features/website-builder";
+import { editorStyles as f, ItemTools, move, PhotoField, SectionToggles, SHOW_PREVIEW_EVENT, Text } from "@/features/website-builder";
+import { PLAY_OPENING_EVENT } from "./InvitePreviewFrame";
 import styles from "./studio.module.css";
 
 export type InviteStepProps = { data: InviteData; set: (patch: Partial<InviteData>) => void };
@@ -48,7 +49,7 @@ export function DesignStep({ data, set }: InviteStepProps) {
           <small>Your design</small>
           <b>{current.name} · {colour.label}</b>
         </div>
-        <a href={`/demo/${designSlug(current.id, colour.id)}`} target="_blank" rel="noopener noreferrer">See it full size ↗</a>
+        <a href={`/demo/${designSlug(current.id, colour.id)}${data.opening ? `?opening=${data.opening}` : ""}`} target="_blank" rel="noopener noreferrer">See it full size ↗</a>
       </div>
 
       <div className={styles.filters} role="radiogroup" aria-label="Show designs for">
@@ -96,25 +97,39 @@ export function DesignStep({ data, set }: InviteStepProps) {
   );
 }
 
+/** Play the chosen opening in the live preview (on phones, the preview sheet opens first). */
+const watchOpening = () => {
+  window.dispatchEvent(new Event(SHOW_PREVIEW_EVENT));
+  window.dispatchEvent(new Event(PLAY_OPENING_EVENT));
+};
+
 /** The opening animation: the design's own, or any other the couple prefers. */
 function OpeningPicker({ data, set }: InviteStepProps) {
   const design = DESIGNS.find((d) => d.id === data.design) ?? DESIGNS[0];
   const own = design.opening ?? "envelope";
+  const current = (OPENINGS as readonly string[]).includes(data.opening) ? data.opening : own;
   return (
     <>
       <p className={f.panelTitle} style={{ marginTop: 20 }}>Opening animation</p>
-      <p className={f.hint}>What guests see first, before they tap. Try it on the demo.</p>
+      <p className={f.hint}>What guests see first, before they tap. Pick one and it plays in the preview.</p>
       <div className={styles.chips} role="radiogroup" aria-label="Opening animation">
         {OPENINGS.map((o) => {
-          const on = (data.opening || own) === o;
+          const on = current === o;
           return (
             <button key={o} type="button" role="radio" aria-checked={on} className={`pill ${on ? "on" : ""}`}
-              onClick={() => set({ opening: o === own ? "" : o })}>
+              onClick={() => {
+                set({ opening: o === own ? "" : o });
+                // on a big screen the preview is beside the form: play it straight away
+                if (window.matchMedia("(min-width: 1024px)").matches) window.dispatchEvent(new Event(PLAY_OPENING_EVENT));
+              }}>
               {OPENING_LABELS[o]}{o === own && <small> · design&apos;s own</small>}
             </button>
           );
         })}
       </div>
+      <button type="button" className={`btn btn-ghost btn-sm ${styles.add}`} onClick={watchOpening}>
+        ▶ Watch “{OPENING_LABELS[current as keyof typeof OPENING_LABELS]}” with your names
+      </button>
     </>
   );
 }

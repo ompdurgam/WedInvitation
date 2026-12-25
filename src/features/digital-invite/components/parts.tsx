@@ -109,6 +109,16 @@ function Plaque({ names, kicker }: { names: [string, string]; kicker?: string })
   );
 }
 
+/** Fixed petal positions (no randomness, so server and browser render the same). */
+const PETALS = Array.from({ length: 18 }, (_, k) => ({
+  "--x": `${(k * 37) % 100}%`,
+  "--y": `${8 + ((k * 53) % 84)}%`,
+  "--r": `${(k * 47) % 360}deg`,
+  "--d": `${(k % 6) * 0.06}s`,
+  "--s": `${0.7 + ((k * 29) % 50) / 100}`,
+  "--dx": `${((k * 61) % 160) - 80}vw`,
+} as React.CSSProperties));
+
 /** The artwork of each opening; the screen around it is shared (see Opener). */
 function OpenerArt({ kind, names, seal }: { kind: Opening; names: [string, string]; seal: string }) {
   switch (kind) {
@@ -165,6 +175,43 @@ function OpenerArt({ kind, names, seal }: { kind: Opening; names: [string, strin
           <div className="env-names">{names[0]}<br />&amp;<br />{names[1]}</div>
         </>
       );
+    case "petals":
+      return (
+        <>
+          {PETALS.map((p, k) => <i key={k} className="petal" style={p} />)}
+          <Plaque names={names} kicker="With love and blessings" />
+        </>
+      );
+    case "book":
+      return (
+        <>
+          <span className="pages" />
+          <div className="book-cover">
+            <span className="spine" />
+            <small>Our story begins</small>
+            <b>{names[0]}</b>
+            <i>&amp;</i>
+            <b>{names[1]}</b>
+            <span className="crest">{seal}</span>
+          </div>
+        </>
+      );
+    case "veil":
+      return (
+        <>
+          <span className="lace" />
+          <div className="env-names">{names[0]}<br />&amp;<br />{names[1]}</div>
+        </>
+      );
+    case "diya":
+      return (
+        <>
+          {[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="ember" style={{ "--k": k } as React.CSSProperties} />)}
+          <div className="env-names">{names[0]}<br />&amp;<br />{names[1]}</div>
+          <span className="light" />
+          <div className="lamp"><span className="flame" /></div>
+        </>
+      );
     default:
       return (
         <>
@@ -191,6 +238,10 @@ const CTA: Record<Opening, string> = {
   scroll: "Tap to unroll",
   gatefold: "Tap to untie the ribbon",
   iris: "Tap to begin",
+  petals: "Tap to shower the petals",
+  book: "Tap to open the book",
+  veil: "Tap to lift the veil",
+  diya: "Tap to light the diya",
 };
 
 /** Full-screen opening over the invitation (envelope, curtains, doors…). Tap (or swipe) to open it. */
@@ -201,6 +252,7 @@ export function Opener({ kind, names, initials, onOpen }: { kind: Opening; names
   const open = () => {
     if (state !== "closed") return;
     setState("opening");
+    navigator.vibrate?.(25); // a soft tap on Android phones
     onOpen();
     setTimeout(() => setState("gone"), 2100);
   };
