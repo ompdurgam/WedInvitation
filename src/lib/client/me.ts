@@ -11,7 +11,8 @@ export type Me = { signedIn: false; pages: [] } | { signedIn: true; role: "admin
 let cached: { at: number; req: Promise<Me | null> } | null = null;
 
 export function loadMe(): Promise<Me | null> {
-  if (cached && Date.now() - cached.at < 5000) return cached.req;
+  // shared only by the parts of one page asking at the same moment
+  if (cached && Date.now() - cached.at < 1500) return cached.req;
   const req = fetch("/api/me/pages", { cache: "no-store", credentials: "same-origin" })
     .then((r) => (r.ok ? (r.json() as Promise<Me>) : null))
     .catch(() => null);
